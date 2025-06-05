@@ -101,7 +101,10 @@ export default function ReviewCampaignPage() {
             <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
               Book
             </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+            <Button 
+              onClick={() => setLocation("/negotiation")}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium"
+            >
               Negotiation
             </Button>
           </div>
