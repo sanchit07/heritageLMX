@@ -16,8 +16,12 @@ function Router() {
       <Route path="/registry" component={() => <PlaceholderPage title="Registry" />} />
       <Route path="/connect" component={() => <PlaceholderPage title="Connect" />} />
       <Route path="/deals" component={() => <PlaceholderPage title="Deals" />} />
-      <Route path="/content" component={() => <PlaceholderPage title="Content" />} />
+      <Route path="/deals/quick-quotation" component={() => <PlaceholderPage title="Quick Quotation" />} />
+      <Route path="/deals/plan-campaign" component={() => <PlaceholderPage title="Plan a Campaign" />} />
+      <Route path="/measure" component={() => <PlaceholderPage title="Measure" />} />
+      <Route path="/content" component={() => <PlaceholderPage title="Content Suite" />} />
       <Route path="/manage-dsp" component={() => <PlaceholderPage title="Manage DSP" />} />
+      <Route path="/configuration" component={() => <PlaceholderPage title="Configuration" />} />
       <Route component={NotFound} />
     </Switch>
   );
