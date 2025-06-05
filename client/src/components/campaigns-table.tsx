@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import {
   Table,
   TableBody,
@@ -17,6 +18,8 @@ interface CampaignsTableProps {
 }
 
 export function CampaignsTable({ campaigns, isLoading }: CampaignsTableProps) {
+  const [, setLocation] = useLocation();
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -28,7 +31,7 @@ export function CampaignsTable({ campaigns, isLoading }: CampaignsTableProps) {
   }
 
   const handleReview = (campaign: Campaign) => {
-    console.log(`Review action for campaign:`, campaign.name);
+    setLocation(`/campaigns/review/${campaign.id}`);
   };
 
   return (
