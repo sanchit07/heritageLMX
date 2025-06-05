@@ -2,20 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import { Sidebar } from "@/components/sidebar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bell, User, ArrowLeft, Download, Send, Eye } from "lucide-react";
+import { Bell, User, ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import type { Campaign } from "@shared/schema";
 
 export default function ReviewCampaignPage() {
   const [, setLocation] = useLocation();
 
-  // In a real app, you'd get the campaign ID from the URL params
   const { data: campaigns } = useQuery<Campaign[]>({
     queryKey: ["/api/campaigns"],
   });
 
-  const campaign = campaigns?.[0]; // Using first campaign for demo
+  const campaign = campaigns?.[0];
 
   if (!campaign) {
     return <div>Loading...</div>;
@@ -36,7 +34,10 @@ export default function ReviewCampaignPage() {
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <span className="text-mw-red text-xl font-semibold">Campaign Review</span>
+              <div>
+                <div className="text-sm text-gray-500">PREMIUM FAST</div>
+                <div className="text-mw-red text-xl font-semibold">PROPOSAL</div>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
               <Select>
@@ -60,266 +61,171 @@ export default function ReviewCampaignPage() {
           </div>
         </header>
 
+        {/* Campaign Info Box */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="bg-gray-50 rounded-lg p-4">
+            <div className="grid grid-cols-4 gap-4 text-sm">
+              <div>
+                <span className="text-gray-500">Campaign:</span>
+                <div className="font-medium">{campaign.name}</div>
+              </div>
+              <div>
+                <span className="text-gray-500">Client:</span>
+                <div className="font-medium">{campaign.client}</div>
+              </div>
+              <div>
+                <span className="text-gray-500">Period:</span>
+                <div className="font-medium">{campaign.startDate} - {campaign.endDate}</div>
+              </div>
+              <div>
+                <span className="text-gray-500">Budget:</span>
+                <div className="font-medium">$50,000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Action Buttons */}
         <div className="bg-white border-b border-gray-200 px-6 py-3">
-          <div className="flex space-x-3">
-            <Button className="bg-mw-blue hover:bg-blue-600 text-white">
-              <Download className="w-4 h-4 mr-2" />
+          <div className="flex justify-end space-x-3">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
+              Share Link
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
+              Email
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
               Download
             </Button>
-            <Button className="bg-mw-blue hover:bg-blue-600 text-white">
-              <Send className="w-4 h-4 mr-2" />
-              Send
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
+              Print
             </Button>
-            <Button className="bg-mw-blue hover:bg-blue-600 text-white">
-              <Eye className="w-4 h-4 mr-2" />
-              Preview
-            </Button>
-            <Button variant="outline" className="border-mw-blue text-mw-blue hover:bg-blue-50">
-              Copy Link
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
+              Send Quote
             </Button>
           </div>
         </div>
 
         {/* Main Content */}
         <div className="flex-1 bg-white px-6 py-6 overflow-auto">
-          {/* Campaign Header */}
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">{campaign.name}</h1>
-            <p className="text-gray-600">Campaign Review and Proposal</p>
+          <div className="max-w-4xl mx-auto space-y-6">
+            
+            {/* Section 1: New Tradition Header */}
+            <div className="relative bg-black rounded-lg overflow-hidden h-80">
+              <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent z-10"></div>
+              <div className="absolute inset-0" style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400'%3E%3Crect width='800' height='400' fill='%23222'/%3E%3Ctext x='50' y='200' fill='%2300ff88' font-family='Arial, sans-serif' font-size='48' font-weight='bold'%3ENEW%3C/text%3E%3Ctext x='50' y='250' fill='white' font-family='Arial, sans-serif' font-size='48' font-weight='bold'%3ETRADITION%3C/text%3E%3Crect x='600' y='100' width='150' height='200' fill='%230088ff' rx='10'/%3E%3C/svg%3E")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center'
+              }}>
+              </div>
+              <div className="relative z-20 p-8 h-full flex items-center">
+                <div>
+                  <h1 className="text-6xl font-bold">
+                    <span className="text-green-400">NEW</span>
+                  </h1>
+                  <h1 className="text-6xl font-bold text-white -mt-2">TRADITION</h1>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: New York Header */}
+            <div className="relative bg-gray-800 rounded-lg overflow-hidden h-80">
+              <div className="absolute inset-0" style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400'%3E%3Crect width='800' height='400' fill='%23333'/%3E%3Ctext x='50' y='200' fill='white' font-family='Arial, sans-serif' font-size='48' font-weight='bold'%3ENEW YORK%3C/text%3E%3Ctext x='50' y='250' fill='%2300aaff' font-family='Arial, sans-serif' font-size='24'%3ENEW YORK%3C/text%3E%3C/svg%3E")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center'
+              }}>
+              </div>
+              <div className="relative z-20 p-8 h-full flex items-center">
+                <div>
+                  <h2 className="text-5xl font-bold text-white">NEW YORK</h2>
+                  <p className="text-blue-400 text-xl mt-2">NEW YORK</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Image Grid */}
+            <div className="grid grid-cols-2 gap-6 h-80">
+              <div className="relative bg-gradient-to-br from-blue-400 to-purple-600 rounded-lg overflow-hidden">
+                <div className="absolute inset-0" style={{
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320'%3E%3Crect width='400' height='320' fill='url(%23grad1)'/%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%2300aaff;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23aa00ff;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='50' y='160' fill='%2300ff88' font-family='Arial, sans-serif' font-size='36' font-weight='bold'%3ENEW YORK%3C/text%3E%3C/svg%3E")`,
+                  backgroundSize: 'cover'
+                }}>
+                </div>
+                <div className="relative z-10 p-6 h-full flex items-center">
+                  <h3 className="text-4xl font-bold text-green-400">NEW YORK</h3>
+                </div>
+              </div>
+              
+              <div className="bg-gray-100 rounded-lg p-6 flex items-center justify-center">
+                <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 rounded flex items-center justify-center">
+                  <span className="text-gray-500">Map Visualization</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 4: Statistics */}
+            <div className="bg-white border border-gray-200 rounded-lg p-6">
+              <div className="grid grid-cols-4 gap-8">
+                <div className="text-center">
+                  <div className="text-4xl font-bold text-green-400">$1070</div>
+                  <div className="text-sm text-gray-500 mt-2">DIGITAL VALUE</div>
+                </div>
+                <div>
+                  <h4 className="font-semibold mb-3">QUICK FACTS</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span>Impressions</span>
+                      <span className="font-medium">120K</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Reach</span>
+                      <span className="font-medium">480K</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-blue-600 text-white p-4 rounded">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold">15</div>
+                    <div className="text-sm">SCREENS</div>
+                  </div>
+                </div>
+                <div className="bg-gray-100 p-4 rounded flex items-center justify-center">
+                  <span className="text-gray-500">Additional Content</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 5: Street View */}
+            <div className="relative bg-yellow-400 rounded-lg overflow-hidden h-64">
+              <div className="absolute inset-0" style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 256'%3E%3Crect width='800' height='256' fill='%23ffaa00'/%3E%3Crect x='100' y='50' width='600' height='156' fill='%23333' rx='10'/%3E%3Ctext x='120' y='140' fill='white' font-family='Arial, sans-serif' font-size='24'%3EStreet View Content%3C/text%3E%3C/svg%3E")`,
+                backgroundSize: 'cover'
+              }}>
+              </div>
+            </div>
+
+            {/* Section 6: Contact Section */}
+            <div className="bg-black text-white rounded-lg p-8 text-center">
+              <h3 className="text-3xl font-bold mb-4">LIKE WHAT YOU SEE?</h3>
+              <h4 className="text-2xl font-bold mb-6">LET'S TALK!</h4>
+              
+              <div className="bg-white text-black inline-block p-4 rounded-lg">
+                <div className="text-xl font-bold">
+                  <span className="text-green-400">NEW</span>
+                  <br />
+                  <span>TRADITION</span>
+                </div>
+              </div>
+              
+              <div className="mt-6 text-right">
+                <div className="text-4xl font-bold">THANK</div>
+                <div className="text-4xl font-bold">YOU!</div>
+              </div>
+            </div>
+
           </div>
-
-          {/* City Image Section */}
-          <Card className="mb-6">
-            <CardContent className="p-6">
-              <div className="w-full h-64 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <div className="text-center text-white">
-                  <h3 className="text-3xl font-bold mb-2">Times Square</h3>
-                  <p className="text-lg">New York City</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Campaign Details Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {/* Campaign Information */}
-            <Card>
-              <CardHeader className="bg-mw-red text-white">
-                <CardTitle>Campaign Information</CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm text-gray-500">Campaign Name</label>
-                      <p className="font-medium">{campaign.name}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">Client</label>
-                      <p className="font-medium">{campaign.client}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">Agency</label>
-                      <p className="font-medium">{campaign.agency}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">Deal Type</label>
-                      <p className="font-medium">{campaign.dealType}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">Start Date</label>
-                      <p className="font-medium">{campaign.startDate}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">End Date</label>
-                      <p className="font-medium">{campaign.endDate}</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Budget Information */}
-            <Card>
-              <CardHeader className="bg-gray-100">
-                <CardTitle className="text-gray-800">Budget Information</CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm text-gray-500">Total Budget</label>
-                      <p className="font-medium text-xl">$50,000</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">Spent</label>
-                      <p className="font-medium text-xl">$12,000</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">Remaining</label>
-                      <p className="font-medium text-xl">$38,000</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-500">CPM</label>
-                      <p className="font-medium text-xl">$5.50</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Performance Metrics */}
-          <Card className="mb-6">
-            <CardHeader className="bg-mw-blue text-white">
-              <CardTitle>Performance Metrics</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="grid grid-cols-4 gap-6">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-mw-blue">1.2M</p>
-                  <p className="text-sm text-gray-500">Impressions</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-mw-blue">15,420</p>
-                  <p className="text-sm text-gray-500">Clicks</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-mw-blue">1.28%</p>
-                  <p className="text-sm text-gray-500">CTR</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-mw-blue">342</p>
-                  <p className="text-sm text-gray-500">Conversions</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Audience Demographics */}
-          <Card className="mb-6">
-            <CardHeader className="bg-mw-blue text-white">
-              <CardTitle>Audience Demographics</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="grid grid-cols-3 gap-6">
-                <div>
-                  <h4 className="font-semibold mb-3">Age Groups</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span>18-24</span>
-                      <span className="font-medium">25%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>25-34</span>
-                      <span className="font-medium">35%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>35-44</span>
-                      <span className="font-medium">25%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>45+</span>
-                      <span className="font-medium">15%</span>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-3">Gender</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span>Male</span>
-                      <span className="font-medium">52%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Female</span>
-                      <span className="font-medium">48%</span>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-3">Top Locations</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span>New York</span>
-                      <span className="font-medium">40%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Los Angeles</span>
-                      <span className="font-medium">25%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Chicago</span>
-                      <span className="font-medium">20%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Other</span>
-                      <span className="font-medium">15%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Charts Section */}
-          <Card className="mb-6">
-            <CardHeader className="bg-mw-red text-white">
-              <CardTitle>Performance Charts</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="grid grid-cols-2 gap-6">
-                <div>
-                  <h4 className="font-semibold mb-4">Daily Impressions</h4>
-                  <div className="h-48 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <span className="text-gray-500">Chart Placeholder</span>
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-4">Click Through Rate</h4>
-                  <div className="h-48 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <span className="text-gray-500">Chart Placeholder</span>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Location Map */}
-          <Card className="mb-6">
-            <CardHeader className="bg-mw-blue text-white">
-              <CardTitle>Campaign Locations</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-                <span className="text-gray-500">Interactive Map Placeholder</span>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Recommendations */}
-          <Card>
-            <CardHeader className="bg-mw-blue text-white">
-              <CardTitle>Recommendations</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                <div className="p-4 bg-yellow-50 border-l-4 border-yellow-400">
-                  <h5 className="font-semibold">Optimize Timing</h5>
-                  <p className="text-sm text-gray-600">Consider adjusting ad scheduling to peak hours (6-9 PM) for better engagement.</p>
-                </div>
-                <div className="p-4 bg-blue-50 border-l-4 border-blue-400">
-                  <h5 className="font-semibold">Audience Expansion</h5>
-                  <p className="text-sm text-gray-600">Expand to similar demographics in nearby metropolitan areas.</p>
-                </div>
-                <div className="p-4 bg-green-50 border-l-4 border-green-400">
-                  <h5 className="font-semibold">Budget Reallocation</h5>
-                  <p className="text-sm text-gray-600">Shift 20% of budget to high-performing age group (25-34).</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
