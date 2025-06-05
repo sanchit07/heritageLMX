@@ -407,9 +407,7 @@ export default function NegotiationPage() {
                     </div>
                   </DialogContent>
                 </Dialog>
-                <Button size="sm" variant="ghost">
-                  <HelpCircle className="w-4 h-4" />
-                </Button>
+
               </div>
             </div>
           </div>
