@@ -159,7 +159,6 @@ export default function NegotiationPage() {
                           <div className="w-16 h-12 bg-blue-900 rounded flex items-center justify-center">
                             <span className="text-white text-xs font-bold">{item.id}</span>
                           </div>
-                          <Badge className="ml-2 bg-gray-800 text-white">DATAPAIRED</Badge>
                         </div>
                       </td>
                       <td className="px-4 py-4">
