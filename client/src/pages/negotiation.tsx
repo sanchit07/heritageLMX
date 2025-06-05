@@ -64,6 +64,14 @@ export default function NegotiationPage() {
     3: "500.00"
   });
 
+  // Discount types state (percentage or amount)
+  const [discountTypes, setDiscountTypes] = useState<{ [key: number]: string }>({
+    0: "percent",
+    1: "percent",
+    2: "percent",
+    3: "percent"
+  });
+
   const inventoryData = [
     {
       id: "18 secs",
@@ -160,6 +168,9 @@ export default function NegotiationPage() {
       ...prev,
       [index]: formattedValue
     }));
+    
+    // Calculate proposed price when current price changes
+    setTimeout(() => calculateProposedPrice(index, formattedValue), 0);
   };
 
   const handleDiscountChange = (index: number, value: string) => {
@@ -173,6 +184,45 @@ export default function NegotiationPage() {
       ...prev,
       [index]: formattedValue
     }));
+    
+    // Calculate proposed price when discount changes
+    setTimeout(() => calculateProposedPrice(index, undefined, formattedValue), 0);
+  };
+
+  const handleDiscountTypeChange = (index: number, type: string) => {
+    setDiscountTypes(prev => ({
+      ...prev,
+      [index]: type
+    }));
+    
+    // Recalculate proposed price when discount type changes
+    setTimeout(() => calculateProposedPrice(index, undefined, undefined, type), 0);
+  };
+
+  const calculateProposedPrice = (index: number, currentPrice?: string, discount?: string, discountType?: string) => {
+    const currentPriceValue = parseFloat(currentPrice || currentPrices[index] || "0");
+    const discountValue = parseFloat(discount || discountValues[index] || "0");
+    const type = discountType || discountTypes[index] || "percent";
+    
+    if (currentPriceValue > 0 && discountValue > 0) {
+      let proposedPrice: number;
+      
+      if (type === "percent") {
+        // Percentage discount: Proposed Price = Current Price - (Current Price * Discount / 100)
+        proposedPrice = currentPriceValue - (currentPriceValue * discountValue / 100);
+      } else {
+        // Absolute discount: Proposed Price = Current Price - Discount
+        proposedPrice = currentPriceValue - discountValue;
+      }
+      
+      // Ensure proposed price is not negative
+      proposedPrice = Math.max(0, proposedPrice);
+      
+      setProposedPrices(prev => ({
+        ...prev,
+        [index]: proposedPrice.toFixed(2)
+      }));
+    }
   };
 
   const handleProposedPriceChange = (index: number, value: string) => {
@@ -370,7 +420,10 @@ export default function NegotiationPage() {
                               onChange={(e) => handleDiscountChange(index, e.target.value)}
                               className="w-24 text-sm"
                             />
-                            <Select>
+                            <Select 
+                              value={discountTypes[index]} 
+                              onValueChange={(value) => handleDiscountTypeChange(index, value)}
+                            >
                               <SelectTrigger className="w-16">
                                 <SelectValue placeholder="%" />
                               </SelectTrigger>
@@ -387,9 +440,9 @@ export default function NegotiationPage() {
                           <Input
                             type="text"
                             value={proposedPrices[index] || ""}
-                            onChange={(e) => handleProposedPriceChange(index, e.target.value)}
-                            className="w-32 text-sm"
-                            placeholder="Enter price"
+                            className="w-32 text-sm bg-gray-50"
+                            placeholder="Calculated automatically"
+                            readOnly
                           />
                         </td>
                       )}
