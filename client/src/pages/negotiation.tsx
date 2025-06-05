@@ -255,7 +255,6 @@ export default function NegotiationPage() {
                     {visibleColumns.subTotal && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sub-Total</th>}
                     {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
                     {visibleColumns.proposedPrice && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Proposed Price</th>}
-                    {visibleColumns.negotiationStatus && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Status</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -310,13 +309,7 @@ export default function NegotiationPage() {
                           />
                         </td>
                       )}
-                      {visibleColumns.negotiationStatus && (
-                        <td className="px-4 py-4">
-                          <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
-                            {item.status}
-                          </Badge>
-                        </td>
-                      )}
+
                     </tr>
                   ))}
                 </tbody>
