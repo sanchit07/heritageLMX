@@ -48,6 +48,22 @@ export default function NegotiationPage() {
     3: "890.00"
   });
 
+  // Discount values state
+  const [discountValues, setDiscountValues] = useState<{ [key: number]: string }>({
+    0: "",
+    1: "",
+    2: "",
+    3: ""
+  });
+
+  // Proposed prices state
+  const [proposedPrices, setProposedPrices] = useState<{ [key: number]: string }>({
+    0: "500.00",
+    1: "500.00",
+    2: "500.00",
+    3: "500.00"
+  });
+
   const inventoryData = [
     {
       id: "18 secs",
@@ -141,6 +157,32 @@ export default function NegotiationPage() {
     const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
     
     setCurrentPrices(prev => ({
+      ...prev,
+      [index]: formattedValue
+    }));
+  };
+
+  const handleDiscountChange = (index: number, value: string) => {
+    // Allow only numbers and decimal point
+    const numericValue = value.replace(/[^0-9.]/g, '');
+    // Prevent multiple decimal points
+    const parts = numericValue.split('.');
+    const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
+    
+    setDiscountValues(prev => ({
+      ...prev,
+      [index]: formattedValue
+    }));
+  };
+
+  const handleProposedPriceChange = (index: number, value: string) => {
+    // Allow only numbers and decimal point
+    const numericValue = value.replace(/[^0-9.]/g, '');
+    // Prevent multiple decimal points
+    const parts = numericValue.split('.');
+    const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
+    
+    setProposedPrices(prev => ({
       ...prev,
       [index]: formattedValue
     }));
@@ -324,7 +366,8 @@ export default function NegotiationPage() {
                             <Input
                               type="text"
                               placeholder="Amount or %"
-                              value={item.discount}
+                              value={discountValues[index] || ""}
+                              onChange={(e) => handleDiscountChange(index, e.target.value)}
                               className="w-24 text-sm"
                             />
                             <Select>
@@ -343,8 +386,10 @@ export default function NegotiationPage() {
                         <td className="px-4 py-4">
                           <Input
                             type="text"
-                            value={item.proposedPrice}
+                            value={proposedPrices[index] || ""}
+                            onChange={(e) => handleProposedPriceChange(index, e.target.value)}
                             className="w-32 text-sm"
+                            placeholder="Enter price"
                           />
                         </td>
                       )}
