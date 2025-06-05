@@ -331,7 +331,7 @@ export default function NegotiationPage() {
               {/* Custom Fees Table */}
               <div className="bg-white border rounded-lg">
                 <div className="flex items-center justify-between p-4 border-b">
-                  <h3 className="font-semibold">Custom Fees</h3>
+                  <h3 className="font-semibold">Manage Custom Fees of Proposal</h3>
                   <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white">
                     Add
                   </Button>
