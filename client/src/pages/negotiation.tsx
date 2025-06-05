@@ -157,6 +157,16 @@ export default function NegotiationPage() {
     setCustomFees(prevFees => prevFees.filter((_, i) => i !== index));
   };
 
+  const addCustomFee = () => {
+    const newFee = {
+      name: "New Fee",
+      percentage: 0,
+      chargedOn: "Media Cost",
+      invoiced: false
+    };
+    setCustomFees(prevFees => [...prevFees, newFee]);
+  };
+
   const handleCurrentPriceChange = (index: number, value: string) => {
     // Allow only numbers and decimal point
     const numericValue = value.replace(/[^0-9.]/g, '');
@@ -467,7 +477,11 @@ export default function NegotiationPage() {
               <div className="bg-white border rounded-lg">
                 <div className="flex items-center justify-between p-4 border-b">
                   <h3 className="font-semibold">Manage Custom Fees of Proposal</h3>
-                  <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white">
+                  <Button 
+                    size="sm" 
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                    onClick={addCustomFee}
+                  >
                     Add
                   </Button>
                 </div>
