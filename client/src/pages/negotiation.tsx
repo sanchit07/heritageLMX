@@ -502,7 +502,6 @@ export default function NegotiationPage() {
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Charged on</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Invoiced (?)</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Action</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Preview</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -537,16 +536,6 @@ export default function NegotiationPage() {
                             <Button size="sm" variant="ghost" className="text-red-500">
                               <X className="w-4 h-4" />
                             </Button>
-                          </td>
-                          <td className="px-4 py-3">
-                            <Select>
-                              <SelectTrigger className="w-20">
-                                <SelectValue placeholder="Preview" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="preview">Preview</SelectItem>
-                              </SelectContent>
-                            </Select>
                           </td>
                         </tr>
                       ))}
