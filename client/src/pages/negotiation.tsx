@@ -325,68 +325,7 @@ export default function NegotiationPage() {
           </div>
         </div>
 
-        {/* Right Sidebar - Chat & Stats */}
-        <div className="w-80 bg-white border-l border-gray-200 flex flex-col">
-          {/* Stats Section */}
-          <div className="p-4 border-b">
-            <div className="mb-4">
-              <div className="text-sm text-gray-600">Spots / Hour</div>
-              <div className="text-2xl font-bold">240</div>
-            </div>
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <div className="text-xs text-gray-500">Daily Ad Plays</div>
-                <div className="font-semibold">19,887</div>
-              </div>
-              <div>
-                <div className="text-xs text-gray-500">Total Ad Plays</div>
-                <div className="font-semibold">132,209</div>
-              </div>
-            </div>
-            <div className="mb-4">
-              <div className="flex items-center text-sm text-gray-600 mb-2">
-                <HelpCircle className="w-4 h-4 mr-1" />
-                Preferred Price
-              </div>
-              <div className="text-2xl font-bold">500</div>
-              <div className="text-xs text-gray-500 mb-2">
-                Provide preferred price against current Sub-Total.
-                Prices have the potential to be negotiated.
-                Let us know the budget you want & our sales
-                guys will get back with the best deals we can offer.
-              </div>
-              <div className="bg-green-100 rounded p-2 text-center">
-                <div className="text-xs text-gray-600">Current Sub-Total Price</div>
-                <div className="font-bold">MYR 500</div>
-              </div>
-            </div>
-          </div>
 
-          {/* Chat Section */}
-          <div className="flex-1 flex flex-col">
-            <div className="p-4 border-b">
-              <h3 className="font-semibold">Chat History</h3>
-            </div>
-            
-            <div className="flex-1 p-4 space-y-4">
-            </div>
-
-            {/* Chat Input */}
-            <div className="p-4 border-t">
-              <div className="flex items-center space-x-2">
-                <Input
-                  placeholder="Write Your Message"
-                  value={chatMessage}
-                  onChange={(e) => setChatMessage(e.target.value)}
-                  className="flex-1"
-                />
-                <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                  <Send className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* Custom Fees Dialog */}
         <Dialog open={showCustomFees} onOpenChange={setShowCustomFees}>
