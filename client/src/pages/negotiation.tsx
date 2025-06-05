@@ -294,7 +294,7 @@ export default function NegotiationPage() {
               
               <div className="flex items-center space-x-2">
                 <Button onClick={() => setShowCustomFees(true)} className="bg-red-600 hover:bg-red-700 text-white">
-                  Add/Edit Custom Fees
+                  Update cost on campaign level
                 </Button>
                 <div className="flex items-center space-x-2">
                   <Button onClick={() => applyBulkDiscount("digital")} size="sm" variant="outline">
