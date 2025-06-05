@@ -13,6 +13,7 @@ export default function NegotiationPage() {
   const [, setLocation] = useLocation();
   const [chatMessage, setChatMessage] = useState("");
   const [selectedRateCard, setSelectedRateCard] = useState("4-week");
+  const [selectedSOV, setSelectedSOV] = useState("10");
   const [showCustomFees, setShowCustomFees] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [discountLevel, setDiscountLevel] = useState("inventory");
@@ -71,6 +72,16 @@ export default function NegotiationPage() {
     2: "percent",
     3: "percent"
   });
+
+  // Calculate rate card values based on SOV percentage
+  const calculateRateCardValues = (basePrice: number, sovPercent: number) => {
+    const rateCardValue = basePrice * (sovPercent / 100);
+    const discountValue = rateCardValue * 0.8; // 20% discount on rate card
+    return {
+      rateCard: rateCardValue.toFixed(2),
+      discount: discountValue.toFixed(2)
+    };
+  };
 
   const inventoryData = [
     {
@@ -307,6 +318,24 @@ export default function NegotiationPage() {
                     </SelectContent>
                   </Select>
                 </div>
+                
+                {selectedRateCard === "4-week" && (
+                  <div>
+                    <Label className="text-sm font-medium">SOV %:</Label>
+                    <Select value={selectedSOV} onValueChange={setSelectedSOV}>
+                      <SelectTrigger className="w-24">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="2.5">2.5%</SelectItem>
+                        <SelectItem value="5">5%</SelectItem>
+                        <SelectItem value="10">10%</SelectItem>
+                        <SelectItem value="15">15%</SelectItem>
+                        <SelectItem value="20">20%</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </div>
               
               <div className="flex items-center space-x-2">
@@ -422,8 +451,22 @@ export default function NegotiationPage() {
                       {visibleColumns.totalAdPlays && <td className="px-4 py-4 text-sm text-gray-900">{item.totalAdPlays}</td>}
                       {visibleColumns.adPlaysPerDay && <td className="px-4 py-4 text-sm text-gray-900">{item.adPlaysPerDay}</td>}
                       {visibleColumns.sovPercent && <td className="px-4 py-4 text-sm text-gray-900">{item.sovPercent}</td>}
-                      {visibleColumns.rateCard4Week && <td className="px-4 py-4 text-sm text-gray-900">{item.rateCard4Week}</td>}
-                      {visibleColumns.rateCardDiscount && <td className="px-4 py-4 text-sm text-gray-900">{item.rateCardDiscount}</td>}
+                      {visibleColumns.rateCard4Week && (
+                        <td className="px-4 py-4 text-sm text-gray-900">
+                          {selectedRateCard === "4-week" 
+                            ? `MYR ${calculateRateCardValues(parseFloat(currentPrices[index] || "0"), parseFloat(selectedSOV)).rateCard}`
+                            : item.rateCard4Week
+                          }
+                        </td>
+                      )}
+                      {visibleColumns.rateCardDiscount && (
+                        <td className="px-4 py-4 text-sm text-gray-900">
+                          {selectedRateCard === "4-week" 
+                            ? `MYR ${calculateRateCardValues(parseFloat(currentPrices[index] || "0"), parseFloat(selectedSOV)).discount}`
+                            : item.rateCardDiscount
+                          }
+                        </td>
+                      )}
                       {visibleColumns.mediaCost && <td className="px-4 py-4 text-sm text-gray-900">{item.mediaCost}</td>}
                       {visibleColumns.subTotal && <td className="px-4 py-4 text-sm text-gray-900">{item.subTotal}</td>}
                       {visibleColumns.discount && (
