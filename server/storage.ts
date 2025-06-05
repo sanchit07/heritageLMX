@@ -28,22 +28,96 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSampleData() {
-    const sampleCampaign: Campaign = {
-      id: this.currentCampaignId++,
-      name: "Campaign_26",
-      dealType: "Traditional Booking",
-      agency: "Not Disclosed",
-      inventories: 2,
-      client: "Dominos",
-      bookingSource: "LMX",
-      startDate: "Jan 1, 2025",
-      endDate: "Feb 1, 2025",
-      createdBy: "Sanchi",
-      createdDate: "Jan 1, 2025",
-      status: "active",
-    };
+    const sampleCampaigns: Campaign[] = [
+      {
+        id: this.currentCampaignId++,
+        name: "Campaign_3924",
+        dealType: "Traditional Booking",
+        agency: "AUTO",
+        inventories: 1,
+        client: "LMX",
+        bookingSource: "Jul 1, 2025",
+        startDate: "Jul 7, 2025",
+        endDate: "Outgangne",
+        createdBy: "Jun 3, 2025",
+        createdDate: "Jun 3, 2025",
+        status: "generated",
+      },
+      {
+        id: this.currentCampaignId++,
+        name: "Campaign_3923",
+        dealType: "Traditional Booking",
+        agency: "AUTO",
+        inventories: 1,
+        client: "LMX",
+        bookingSource: "Jul 1, 2025",
+        startDate: "Jul 7, 2025",
+        endDate: "Outgangne",
+        createdBy: "Jun 3, 2025",
+        createdDate: "Jun 3, 2025",
+        status: "negotiation",
+      },
+      {
+        id: this.currentCampaignId++,
+        name: "Campaign_3920",
+        dealType: "Traditional Booking",
+        agency: "AUTO",
+        inventories: 1,
+        client: "LMX",
+        bookingSource: "Jul 1, 2025",
+        startDate: "Jul 7, 2025",
+        endDate: "Outgangne",
+        createdBy: "Jun 3, 2025",
+        createdDate: "Jun 3, 2025",
+        status: "payment",
+      },
+      {
+        id: this.currentCampaignId++,
+        name: "Campaign_69",
+        dealType: "Traditional Booking",
+        agency: "Demo Brand",
+        inventories: 3,
+        client: "LMX",
+        bookingSource: "Jun 3, 2025",
+        startDate: "Jun 17, 2025",
+        endDate: "Gemonys",
+        createdBy: "Jun 3, 2025",
+        createdDate: "Jun 3, 2025",
+        status: "booked",
+      },
+      {
+        id: this.currentCampaignId++,
+        name: "Campaign_3918",
+        dealType: "Traditional Booking",
+        agency: "Lemone",
+        inventories: 1,
+        client: "LMX",
+        bookingSource: "Jun 3, 2025",
+        startDate: "Jul 1, 2025",
+        endDate: "Outgangne",
+        createdBy: "Jun 3, 2025",
+        createdDate: "Jun 3, 2025",
+        status: "live",
+      },
+      {
+        id: this.currentCampaignId++,
+        name: "Campaign_3914",
+        dealType: "Traditional Booking",
+        agency: "AUTO",
+        inventories: 1,
+        client: "LMX",
+        bookingSource: "Jun 2, 2025",
+        startDate: "Jul 1, 2025",
+        endDate: "Outgangne",
+        createdBy: "Jun 2, 2025",
+        createdDate: "Jun 2, 2025",
+        status: "completed",
+      }
+    ];
     
-    this.campaigns.set(sampleCampaign.id, sampleCampaign);
+    sampleCampaigns.forEach(campaign => {
+      this.campaigns.set(campaign.id, campaign);
+    });
   }
 
   async getUser(id: number): Promise<User | undefined> {
