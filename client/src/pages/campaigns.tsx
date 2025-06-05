@@ -29,7 +29,6 @@ export default function CampaignsPage() {
         <header className="bg-white border-b border-gray-200 px-6 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <span className="text-gray-400">Campaigns</span>
               <span className="text-mw-red text-xl font-semibold">All Campaigns</span>
             </div>
             <div className="flex items-center space-x-4">
