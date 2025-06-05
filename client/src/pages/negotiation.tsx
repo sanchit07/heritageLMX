@@ -278,18 +278,6 @@ export default function NegotiationPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-4">
                 <div>
-                  <Label className="text-sm font-medium">Discount Level:</Label>
-                  <Select value={discountLevel} onValueChange={setDiscountLevel}>
-                    <SelectTrigger className="w-40">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="campaign">Campaign</SelectItem>
-                      <SelectItem value="inventory">Inventory</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
                   <Label className="text-sm font-medium">Rate Card:</Label>
                   <Select value={selectedRateCard} onValueChange={setSelectedRateCard}>
                     <SelectTrigger className="w-40">
