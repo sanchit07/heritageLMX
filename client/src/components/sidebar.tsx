@@ -60,7 +60,7 @@ export function Sidebar() {
           <div className="w-8 h-8 bg-mw-blue rounded flex items-center justify-center">
             <span className="text-white font-bold text-sm">MW</span>
           </div>
-          <span className="text-mw-blue font-semibold text-sm">MOVING WALLS</span>
+          <span className="text-mw-red font-semibold text-sm">MOVING WALLS</span>
         </div>
       </div>
       
@@ -80,7 +80,7 @@ export function Sidebar() {
                     <div
                       className={`flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${
                         itemIsActive && !hasSubItems
-                          ? "bg-mw-blue text-white"
+                          ? "bg-mw-red text-white"
                           : "text-gray-600 hover:bg-gray-50"
                       }`}
                     >
@@ -110,7 +110,7 @@ export function Sidebar() {
                         <div
                           className={`flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${
                             location === subItem.path
-                              ? "bg-mw-blue text-white"
+                              ? "bg-mw-red text-white"
                               : "text-gray-600 hover:bg-gray-50"
                           }`}
                         >
