@@ -25,35 +25,35 @@ export function CampaignStats({ campaigns }: CampaignStatsProps) {
   };
 
   return (
-    <div className="bg-white border-b border-gray-200 px-6 py-6">
+    <div className="bg-white border-b border-gray-200 px-6 py-3">
       <div className="flex items-center justify-between">
         {/* Navigation Arrows */}
-        <button className="text-mw-blue hover:text-blue-800 p-2 flex-shrink-0">
-          <ChevronLeft className="w-5 h-5" />
+        <button className="text-mw-blue hover:text-blue-800 p-1 flex-shrink-0">
+          <ChevronLeft className="w-4 h-4" />
         </button>
         
         {/* Status Cards */}
-        <div className="flex items-center space-x-8 overflow-x-auto">
+        <div className="flex items-center space-x-6 overflow-x-auto">
           {statusCards.map((card) => {
             const Icon = card.icon;
             const count = getStatusCount(card.status);
             
             return (
               <div key={card.status} className="flex flex-col items-center min-w-max">
-                <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${getColorClasses(card.color)} mb-2`}>
-                  <Icon className="w-6 h-6" />
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getColorClasses(card.color)} mb-1`}>
+                  <Icon className="w-5 h-5" />
                 </div>
                 <div className="text-center">
-                  <div className="text-xl font-bold text-text-primary">{count}</div>
-                  <div className="text-sm text-text-secondary">{card.label}</div>
+                  <div className="text-lg font-bold text-text-primary">{count}</div>
+                  <div className="text-xs text-text-secondary">{card.label}</div>
                 </div>
               </div>
             );
           })}
         </div>
         
-        <button className="text-mw-blue hover:text-blue-800 p-2 flex-shrink-0">
-          <ChevronRight className="w-5 h-5" />
+        <button className="text-mw-blue hover:text-blue-800 p-1 flex-shrink-0">
+          <ChevronRight className="w-4 h-4" />
         </button>
       </div>
     </div>

@@ -53,14 +53,14 @@ export function Sidebar() {
   };
 
   return (
-    <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+    <div className="w-52 bg-white border-r border-gray-200 flex flex-col">
       {/* Logo */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 bg-mw-blue rounded flex items-center justify-center">
             <span className="text-white font-bold text-sm">MW</span>
           </div>
-          <span className="text-mw-blue font-semibold text-lg">MARINE WARE</span>
+          <span className="text-mw-blue font-semibold text-sm">MOVING WALLS</span>
         </div>
       </div>
       
