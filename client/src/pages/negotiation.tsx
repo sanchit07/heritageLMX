@@ -149,8 +149,25 @@ export default function NegotiationPage() {
 
   const applyBulkDiscount = (assetType: string) => {
     const discount = assetType === "digital" ? 20 : 15;
-    // Logic to apply discount to all items of specified type
-    console.log(`Applying ${discount}% discount to ${assetType} assets`);
+    
+    // Apply discount to all inventory items
+    const newDiscountValues: { [key: number]: string } = {};
+    const newDiscountTypes: { [key: number]: string } = {};
+    
+    inventoryData.forEach((_, index) => {
+      newDiscountValues[index] = discount.toString();
+      newDiscountTypes[index] = "percent";
+    });
+    
+    setDiscountValues(newDiscountValues);
+    setDiscountTypes(newDiscountTypes);
+    
+    // Trigger calculation for all items
+    setTimeout(() => {
+      inventoryData.forEach((_, index) => {
+        calculateProposedPrice(index, undefined, discount.toString(), "percent");
+      });
+    }, 0);
   };
 
   const removeCustomFee = (index: number) => {
