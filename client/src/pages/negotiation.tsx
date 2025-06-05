@@ -388,12 +388,7 @@ export default function NegotiationPage() {
                 </div>
                 
 
-                
-                <div className="p-4 border-t flex justify-end">
-                  <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                    Update
-                  </Button>
-                </div>
+
               </div>
               
               <div className="text-center text-sm text-gray-600">
