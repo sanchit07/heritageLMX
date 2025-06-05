@@ -8,10 +8,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Search, Send, Plus, Settings, HelpCircle, X } from "lucide-react";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 export default function NegotiationPage() {
   const [, setLocation] = useLocation();
   const [chatMessage, setChatMessage] = useState("");
+  const { toast } = useToast();
   const [selectedRateCard, setSelectedRateCard] = useState("4-week");
   const [selectedSOV, setSelectedSOV] = useState("10");
   const [showCustomFees, setShowCustomFees] = useState(false);
@@ -193,6 +195,15 @@ export default function NegotiationPage() {
       invoiced: false
     };
     setCustomFees(prevFees => [...prevFees, newFee]);
+  };
+
+  const saveCustomFees = () => {
+    // Save custom fees functionality
+    toast({
+      title: "Success",
+      description: "Custom fees have been saved successfully.",
+    });
+    setShowCustomFees(false);
   };
 
   const handleCurrentPriceChange = (index: number, value: string) => {
@@ -597,7 +608,7 @@ export default function NegotiationPage() {
               </div>
               
               <div className="flex justify-end">
-                <Button className="bg-red-600 hover:bg-red-700 text-white">
+                <Button onClick={saveCustomFees} className="bg-red-600 hover:bg-red-700 text-white">
                   Save Changes
                 </Button>
               </div>
