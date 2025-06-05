@@ -73,7 +73,11 @@ export class MemStorage implements IStorage {
 
   async createCampaign(insertCampaign: InsertCampaign): Promise<Campaign> {
     const id = this.currentCampaignId++;
-    const campaign: Campaign = { ...insertCampaign, id };
+    const campaign: Campaign = { 
+      ...insertCampaign, 
+      id,
+      status: insertCampaign.status || "active"
+    };
     this.campaigns.set(id, campaign);
     return campaign;
   }

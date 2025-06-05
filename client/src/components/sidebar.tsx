@@ -16,6 +16,7 @@ const navigationItems = [
   { icon: Handshake, label: "Deals", path: "/deals" },
   { icon: FileText, label: "Content", path: "/content" },
   { icon: Settings, label: "Manage DSP", path: "/manage-dsp" },
+  { icon: FileText, label: "All Campaigns", path: "/campaigns" },
 ];
 
 export function Sidebar() {
@@ -33,7 +34,7 @@ export function Sidebar() {
         <div className="space-y-1 px-3">
           {navigationItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location === item.path || (item.path === "/dashboard" && location === "/");
+            const isActive = location === item.path || (item.path === "/campaigns" && location === "/");
             
             return (
               <Link key={item.path} href={item.path}>
