@@ -295,11 +295,9 @@ export default function NegotiationPage() {
               </div>
               
               <div className="flex items-center space-x-2">
-                {discountLevel === "campaign" && (
-                  <Button onClick={() => setShowCustomFees(true)} className="bg-red-600 hover:bg-red-700 text-white">
-                    Add/Edit Custom Fees
-                  </Button>
-                )}
+                <Button onClick={() => setShowCustomFees(true)} className="bg-red-600 hover:bg-red-700 text-white">
+                  Add/Edit Custom Fees
+                </Button>
                 <div className="flex items-center space-x-2">
                   <Button onClick={() => applyBulkDiscount("digital")} size="sm" variant="outline">
                     Digital 20% Off
