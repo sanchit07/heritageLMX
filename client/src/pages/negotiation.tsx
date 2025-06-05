@@ -18,6 +18,7 @@ export default function NegotiationPage() {
   const [selectedSOV, setSelectedSOV] = useState("10");
   const [showCustomFees, setShowCustomFees] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
   const [discountLevel, setDiscountLevel] = useState("inventory");
   const [campaignDiscount, setCampaignDiscount] = useState("");
   
@@ -206,6 +207,33 @@ export default function NegotiationPage() {
     setShowCustomFees(false);
   };
 
+  const saveNegotiation = () => {
+    // Save negotiation and navigate to review page
+    toast({
+      title: "Success",
+      description: "Negotiation saved successfully.",
+    });
+    setShowSummary(false);
+    setLocation("/campaigns/review/254");
+  };
+
+  const calculateTotals = () => {
+    // Calculate summary totals
+    const mediaCost = Object.values(currentPrices).reduce((sum, price) => sum + parseFloat(price || "0"), 0);
+    const customFeeTotal = customFees.reduce((sum, fee) => sum + (mediaCost * fee.percentage / 100), 0);
+    const subTotal = mediaCost;
+    const grossTotal = mediaCost + customFeeTotal;
+    const netTotal = grossTotal;
+    
+    return {
+      mediaCost: mediaCost.toFixed(2),
+      subTotal: subTotal.toFixed(2),
+      grossTotal: grossTotal.toFixed(2),
+      netTotal: netTotal.toFixed(2),
+      grandTotal: netTotal.toFixed(2)
+    };
+  };
+
   const handleCurrentPriceChange = (index: number, value: string) => {
     // Allow only numbers and decimal point
     const numericValue = value.replace(/[^0-9.]/g, '');
@@ -295,13 +323,21 @@ export default function NegotiationPage() {
           <div className="flex items-center space-x-4">
             <h1 className="text-xl font-semibold text-gray-900">Negotiation</h1>
           </div>
-          <Button
-            onClick={() => setLocation("/campaigns")}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back
-          </Button>
+          <div className="flex items-center space-x-2">
+            <Button
+              onClick={() => setShowSummary(true)}
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md"
+            >
+              Save
+            </Button>
+            <Button
+              onClick={() => setLocation("/campaigns")}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          </div>
         </div>
         <div className="mt-2">
           <span className="text-sm text-gray-600">Campaign 254</span>
@@ -523,7 +559,163 @@ export default function NegotiationPage() {
           </div>
         </div>
 
+        {/* Summary Side Panel */}
+        {showSummary && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 z-50">
+            <div className="absolute right-0 top-0 h-full w-96 bg-white shadow-xl">
+              <div className="flex flex-col h-full">
+                {/* Header */}
+                <div className="flex items-center justify-between p-4 border-b">
+                  <h2 className="text-lg font-semibold">Negotiation Summary</h2>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowSummary(false)}
+                    className="text-red-600"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-1" />
+                    Back
+                  </Button>
+                </div>
 
+                {/* Content */}
+                <div className="flex-1 p-4 overflow-y-auto">
+                  <div className="space-y-4">
+                    {/* Price Comparison Header */}
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="text-center">
+                        <h3 className="font-medium text-gray-700">Current Price</h3>
+                      </div>
+                      <div className="text-center">
+                        <h3 className="font-medium text-gray-700">Preferred Price</h3>
+                      </div>
+                    </div>
+
+                    {/* Media Cost */}
+                    <div className="bg-gray-50 p-3 rounded">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium">Media Cost</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center">MYR {calculateTotals().mediaCost}</div>
+                        <div className="text-center">MYR {calculateTotals().mediaCost}</div>
+                      </div>
+                      {customFees.filter(fee => fee.chargedOn === "Media Cost").map((fee, index) => (
+                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
+                          <div className="grid grid-cols-2 gap-4 w-48">
+                            <div className="text-center">MYR 0.00</div>
+                            <div className="text-center">MYR 0.00</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Sub Total */}
+                    <div className="bg-gray-50 p-3 rounded">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium">Sub Total</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center">MYR {calculateTotals().subTotal}</div>
+                        <div className="text-center">MYR {calculateTotals().subTotal}</div>
+                      </div>
+                      {customFees.filter(fee => fee.chargedOn === "Sub Total").map((fee, index) => (
+                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
+                          <div className="grid grid-cols-2 gap-4 w-48">
+                            <div className="text-center">MYR 0.00</div>
+                            <div className="text-center">MYR 0.00</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Gross Total */}
+                    <div className="bg-gray-50 p-3 rounded">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium">Gross Total</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center">MYR {calculateTotals().grossTotal}</div>
+                        <div className="text-center">MYR {calculateTotals().grossTotal}</div>
+                      </div>
+                      {customFees.filter(fee => fee.chargedOn === "Gross Total").map((fee, index) => (
+                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
+                          <div className="grid grid-cols-2 gap-4 w-48">
+                            <div className="text-center">MYR 0.00</div>
+                            <div className="text-center">MYR 0.00</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Net Total */}
+                    <div className="bg-gray-50 p-3 rounded">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium">Nett Total</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center">MYR {calculateTotals().netTotal}</div>
+                        <div className="text-center">MYR {calculateTotals().netTotal}</div>
+                      </div>
+                      {customFees.filter(fee => fee.chargedOn === "Net Total").map((fee, index) => (
+                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
+                          <div className="grid grid-cols-2 gap-4 w-48">
+                            <div className="text-center">MYR 0.00</div>
+                            <div className="text-center">MYR 0.00</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Payment Terms */}
+                    <div className="bg-gray-50 p-3 rounded">
+                      <h3 className="font-medium mb-2">Payment Terms</h3>
+                      <p className="text-sm text-gray-600">
+                        Payment to be cleared within 45 days of the invoice prepared date
+                      </p>
+                    </div>
+
+                    {/* Grand Total */}
+                    <div className="bg-blue-100 p-3 rounded border border-blue-200">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold">Grand Total</span>
+                        <div className="grid grid-cols-2 gap-4 w-48">
+                          <div className="text-center font-bold">MYR {calculateTotals().grandTotal}</div>
+                          <div className="text-center font-bold">MYR {calculateTotals().grandTotal}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Footer Note */}
+                    <div className="text-xs text-gray-500 text-center mt-4">
+                      Your proposal will be adjusted based on the preferred price you provided. Custom fees can't be edited after proposal is sent to advertiser.
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="border-t p-4 flex justify-end space-x-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowSummary(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={saveNegotiation}
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    Save Changes
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Custom Fees Dialog */}
         <Dialog open={showCustomFees} onOpenChange={setShowCustomFees}>
