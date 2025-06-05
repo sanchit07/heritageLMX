@@ -40,6 +40,14 @@ export default function NegotiationPage() {
     { name: "Discount", percentage: -12, chargedOn: "Net Total", invoiced: false }
   ]);
 
+  // Current prices state for editable fields
+  const [currentPrices, setCurrentPrices] = useState<{ [key: number]: string }>({
+    0: "850.00",
+    1: "920.00", 
+    2: "780.00",
+    3: "890.00"
+  });
+
   const inventoryData = [
     {
       id: "18 secs",
@@ -123,6 +131,19 @@ export default function NegotiationPage() {
 
   const removeCustomFee = (index: number) => {
     setCustomFees(prevFees => prevFees.filter((_, i) => i !== index));
+  };
+
+  const handleCurrentPriceChange = (index: number, value: string) => {
+    // Allow only numbers and decimal point
+    const numericValue = value.replace(/[^0-9.]/g, '');
+    // Prevent multiple decimal points
+    const parts = numericValue.split('.');
+    const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
+    
+    setCurrentPrices(prev => ({
+      ...prev,
+      [index]: formattedValue
+    }));
   };
 
   return (
@@ -284,9 +305,10 @@ export default function NegotiationPage() {
                       <td className="px-4 py-4">
                         <Input
                           type="text"
-                          value={item.currentPrice}
+                          value={currentPrices[index] || "0.00"}
+                          onChange={(e) => handleCurrentPriceChange(index, e.target.value)}
                           className="w-32 text-sm"
-                          readOnly
+                          placeholder="Enter price"
                         />
                       </td>
                       {visibleColumns.totalAdPlays && <td className="px-4 py-4 text-sm text-gray-900">{item.totalAdPlays}</td>}
