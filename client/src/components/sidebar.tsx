@@ -1,54 +1,127 @@
-import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { 
-  ChartLine, 
+  BarChart3, 
   ClipboardList, 
-  Link as LinkIcon, 
-  Handshake, 
+  Target, 
+  MessageSquare, 
   FileText, 
-  Settings 
+  Ruler,
+  Settings,
+  ChevronRight,
+  ChevronDown
 } from "lucide-react";
+import { useState } from "react";
 
 const navigationItems = [
-  { icon: ChartLine, label: "Dashboard", path: "/dashboard" },
+  { icon: BarChart3, label: "Dashboard", path: "/dashboard" },
   { icon: ClipboardList, label: "Registry", path: "/registry" },
-  { icon: LinkIcon, label: "Connect", path: "/connect" },
-  { icon: Handshake, label: "Deals", path: "/deals" },
-  { icon: FileText, label: "Content", path: "/content" },
+  { 
+    icon: Target, 
+    label: "Deals", 
+    path: "/deals",
+    subItems: [
+      { label: "Quick Quotation", path: "/deals/quick-quotation" },
+      { label: "Plan a Campaign", path: "/deals/plan-campaign" },
+      { label: "All Campaigns", path: "/campaigns" }
+    ]
+  },
+  { icon: MessageSquare, label: "Connect", path: "/connect" },
+  { icon: Ruler, label: "Measure", path: "/measure" },
+  { icon: FileText, label: "Content Suite", path: "/content" },
   { icon: Settings, label: "Manage DSP", path: "/manage-dsp" },
-  { icon: FileText, label: "All Campaigns", path: "/campaigns" },
+  { icon: Settings, label: "Configuration", path: "/configuration" },
 ];
 
 export function Sidebar() {
   const [location] = useLocation();
+  const [expandedItems, setExpandedItems] = useState<string[]>(["Deals"]);
+
+  const toggleExpanded = (label: string) => {
+    setExpandedItems(prev => 
+      prev.includes(label) 
+        ? prev.filter(item => item !== label)
+        : [...prev, label]
+    );
+  };
+
+  const isActive = (path: string, subItems?: any[]) => {
+    if (location === path) return true;
+    if (subItems) {
+      return subItems.some(sub => location === sub.path);
+    }
+    return false;
+  };
 
   return (
-    <div className="w-60 bg-white border-r border-slate-200 flex flex-col">
+    <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
       {/* Logo */}
-      <div className="p-6 border-b border-slate-200">
-        <div className="text-lmx-red text-2xl font-bold">LMX</div>
+      <div className="p-4 border-b border-gray-200">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-mw-blue rounded flex items-center justify-center">
+            <span className="text-white font-bold text-sm">MW</span>
+          </div>
+          <span className="text-mw-blue font-semibold text-lg">MARINE WARE</span>
+        </div>
       </div>
       
       {/* Navigation */}
-      <nav className="flex-1 py-4">
-        <div className="space-y-1 px-3">
+      <nav className="flex-1 py-2">
+        <div className="space-y-1 px-2">
           {navigationItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location === item.path || (item.path === "/campaigns" && location === "/");
+            const hasSubItems = item.subItems && item.subItems.length > 0;
+            const isExpanded = expandedItems.includes(item.label);
+            const itemIsActive = isActive(item.path, item.subItems);
             
             return (
-              <Link key={item.path} href={item.path}>
-                <div
-                  className={`flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${
-                    isActive
-                      ? "bg-lmx-blue text-white"
-                      : "text-text-secondary hover:bg-gray-50"
-                  }`}
-                >
-                  <Icon className="w-5 h-5 mr-3" />
-                  <span>{item.label}</span>
+              <div key={item.label}>
+                <div className="flex items-center">
+                  <Link href={item.path} className="flex-1">
+                    <div
+                      className={`flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${
+                        itemIsActive && !hasSubItems
+                          ? "bg-mw-blue text-white"
+                          : "text-gray-600 hover:bg-gray-50"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 mr-3" />
+                      <span className="flex-1">{item.label}</span>
+                    </div>
+                  </Link>
+                  {hasSubItems && (
+                    <button
+                      onClick={() => toggleExpanded(item.label)}
+                      className="p-1 text-gray-400 hover:text-gray-600"
+                    >
+                      {isExpanded ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" />
+                      )}
+                    </button>
+                  )}
                 </div>
-              </Link>
+                
+                {/* Sub Items */}
+                {hasSubItems && isExpanded && (
+                  <div className="ml-6 mt-1 space-y-1">
+                    {item.subItems?.map((subItem) => (
+                      <Link key={subItem.path} href={subItem.path}>
+                        <div
+                          className={`flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${
+                            location === subItem.path
+                              ? "bg-mw-blue text-white"
+                              : "text-gray-600 hover:bg-gray-50"
+                          }`}
+                        >
+                          <ChevronRight className="w-3 h-3 mr-2" />
+                          <span>{subItem.label}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
