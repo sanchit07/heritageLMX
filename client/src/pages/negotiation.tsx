@@ -348,7 +348,6 @@ export default function NegotiationPage() {
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Fee Name</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Percentage</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Charged on</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Invoiced (?)</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Action</th>
                       </tr>
                     </thead>
@@ -376,9 +375,6 @@ export default function NegotiationPage() {
                                 <SelectItem value="Net Total">Net Total</SelectItem>
                               </SelectContent>
                             </Select>
-                          </td>
-                          <td className="px-4 py-3">
-                            <Checkbox checked={fee.invoiced} />
                           </td>
                           <td className="px-4 py-3">
                             <Button 
