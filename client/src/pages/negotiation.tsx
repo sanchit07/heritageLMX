@@ -117,6 +117,10 @@ export default function NegotiationPage() {
     console.log(`Applying ${discount}% discount to ${assetType} assets`);
   };
 
+  const removeCustomFee = (index: number) => {
+    setCustomFees(prevFees => prevFees.filter((_, i) => i !== index));
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -377,7 +381,12 @@ export default function NegotiationPage() {
                             <Checkbox checked={fee.invoiced} />
                           </td>
                           <td className="px-4 py-3">
-                            <Button size="sm" variant="ghost" className="text-red-500">
+                            <Button 
+                              size="sm" 
+                              variant="ghost" 
+                              className="text-red-500"
+                              onClick={() => removeCustomFee(index)}
+                            >
                               <X className="w-4 h-4" />
                             </Button>
                           </td>
