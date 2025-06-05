@@ -387,9 +387,7 @@ export default function NegotiationPage() {
                   </table>
                 </div>
                 
-                <div className="p-4 border-t text-sm text-gray-600">
-                  Fees created below will be applied on your proposals and programmatic campaigns. You can change them on campaign level if required.
-                </div>
+
                 
                 <div className="p-4 border-t flex justify-end">
                   <Button className="bg-blue-600 hover:bg-blue-700 text-white">
