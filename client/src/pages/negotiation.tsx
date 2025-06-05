@@ -562,7 +562,7 @@ export default function NegotiationPage() {
         {/* Summary Side Panel */}
         {showSummary && (
           <div className="fixed inset-0 bg-black bg-opacity-50 z-50">
-            <div className="absolute right-0 top-0 h-full w-96 bg-white shadow-xl">
+            <div className="absolute right-0 top-0 h-full w-[500px] bg-white shadow-xl">
               <div className="flex flex-col h-full">
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b">
@@ -587,7 +587,7 @@ export default function NegotiationPage() {
                         <h3 className="font-medium text-gray-700">Current Price</h3>
                       </div>
                       <div className="text-center">
-                        <h3 className="font-medium text-gray-700">Preferred Price</h3>
+                        <h3 className="font-medium text-gray-700">Proposed Price</h3>
                       </div>
                     </div>
 
