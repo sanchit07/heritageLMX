@@ -86,22 +86,37 @@ export default function ReviewCampaignPage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="bg-white border-b border-gray-200 px-6 py-3">
-          <div className="flex justify-end space-x-3">
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
-              Share Link
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          {/* Main Action Buttons */}
+          <div className="flex justify-center space-x-4 mb-4">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Sync to SF
             </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
-              Email
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Reject
             </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Reserve
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Book
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Negotiation
+            </Button>
+          </div>
+          
+          {/* Secondary Buttons */}
+          <div className="flex justify-end space-x-4">
+            <div className="flex items-center text-gray-500 text-sm">
+              <span className="mr-2">🔄</span>
+              <span className="text-red-400">Deal History</span>
+            </div>
+            <Button variant="outline" className="border-red-300 text-red-500 hover:bg-red-50 px-6 py-2 rounded-full">
+              Edit
+            </Button>
+            <Button variant="outline" className="border-gray-300 text-gray-600 hover:bg-gray-50 px-6 py-2 rounded-full">
               Download
-            </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
-              Print
-            </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
-              Send Quote
             </Button>
           </div>
         </div>
