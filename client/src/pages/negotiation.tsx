@@ -46,6 +46,7 @@ export default function NegotiationPage() {
       siteName: "INTAN DAMANSARA",
       location: "Selangor",
       dates: "Jul 25, 2022 - Jul 31, 2022",
+      currentPrice: "MYR 850.00",
       totalAdPlays: "28,560",
       adPlaysPerDay: "4,080",
       sovPercent: "15%",
@@ -63,6 +64,7 @@ export default function NegotiationPage() {
       siteName: "INTAN DAMANSARA",
       location: "Selangor", 
       dates: "Jul 25, 2022 - Jul 31, 2022",
+      currentPrice: "MYR 920.00",
       totalAdPlays: "28,560",
       adPlaysPerDay: "4,080",
       sovPercent: "15%",
@@ -79,7 +81,8 @@ export default function NegotiationPage() {
       id: "18 secs",
       siteName: "INTAN DAMANSARA",
       location: "Selangor",
-      dates: "Jul 25, 2022 - Jul 31, 2022", 
+      dates: "Jul 25, 2022 - Jul 31, 2022",
+      currentPrice: "MYR 780.00", 
       totalAdPlays: "28,560",
       adPlaysPerDay: "4,080",
       sovPercent: "15%",
@@ -97,6 +100,7 @@ export default function NegotiationPage() {
       siteName: "INTAN DAMANSARA", 
       location: "Selangor",
       dates: "Jul 25, 2022 - Jul 31, 2022",
+      currentPrice: "MYR 890.00",
       totalAdPlays: "28,560",
       adPlaysPerDay: "4,080",
       sovPercent: "15%",
@@ -250,6 +254,7 @@ export default function NegotiationPage() {
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inventory Image</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Site ID</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Start/End Date</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Current Price</th>
                     {visibleColumns.totalAdPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Ad Plays</th>}
                     {visibleColumns.adPlaysPerDay && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays/Day</th>}
                     {visibleColumns.sovPercent && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV %</th>}
@@ -276,6 +281,14 @@ export default function NegotiationPage() {
                         <div className="text-sm text-gray-500">{item.location}</div>
                       </td>
                       <td className="px-4 py-4 text-sm text-gray-900">{item.dates}</td>
+                      <td className="px-4 py-4">
+                        <Input
+                          type="text"
+                          value={item.currentPrice}
+                          className="w-32 text-sm"
+                          readOnly
+                        />
+                      </td>
                       {visibleColumns.totalAdPlays && <td className="px-4 py-4 text-sm text-gray-900">{item.totalAdPlays}</td>}
                       {visibleColumns.adPlaysPerDay && <td className="px-4 py-4 text-sm text-gray-900">{item.adPlaysPerDay}</td>}
                       {visibleColumns.sovPercent && <td className="px-4 py-4 text-sm text-gray-900">{item.sovPercent}</td>}
