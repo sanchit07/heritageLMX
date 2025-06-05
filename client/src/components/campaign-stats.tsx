@@ -39,11 +39,11 @@ export function CampaignStats({ campaigns }: CampaignStatsProps) {
             const count = getStatusCount(card.status);
             
             return (
-              <div key={card.status} className="flex flex-col items-center min-w-max">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getColorClasses(card.color)} mb-1`}>
-                  <Icon className="w-5 h-5" />
+              <div key={card.status} className="flex items-center space-x-3 min-w-max">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getColorClasses(card.color)}`}>
+                  <Icon className="w-4 h-4" />
                 </div>
-                <div className="text-center">
+                <div>
                   <div className="text-lg font-bold text-text-primary">{count}</div>
                   <div className="text-xs text-text-secondary">{card.label}</div>
                 </div>
