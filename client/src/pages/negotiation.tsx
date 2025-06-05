@@ -80,39 +80,6 @@ export default function NegotiationPage() {
       <div className="flex h-screen">
         {/* Main Content */}
         <div className="flex-1 p-6">
-          {/* Cost Summary Cards */}
-          <div className="grid grid-cols-5 gap-4 mb-6">
-            <div className="bg-blue-100 rounded-lg p-4 text-center">
-              <div className="text-sm text-gray-600 mb-1">Digital Billboards</div>
-              <div className="font-semibold">MYR 1,000.00</div>
-              <Button size="sm" variant="ghost" className="mt-2 w-full">
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-            <div className="bg-blue-100 rounded-lg p-4 text-center">
-              <div className="text-sm text-gray-600 mb-1">Classic Billboards</div>
-              <div className="font-semibold">MYR 0.00</div>
-              <Button size="sm" variant="ghost" className="mt-2 w-full">
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-            <div className="bg-blue-100 rounded-lg p-4 text-center">
-              <div className="text-sm text-gray-600 mb-1">Networks</div>
-              <div className="font-semibold">MYR 0.00</div>
-              <Button size="sm" variant="ghost" className="mt-2 w-full">
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-            <div className="bg-yellow-100 border-2 border-yellow-300 border-dashed rounded-lg p-4 text-center">
-              <div className="text-sm text-gray-600 mb-1">Media Cost</div>
-              <div className="font-semibold">MYR 1,000.00</div>
-            </div>
-            <div className="bg-blue-600 text-white rounded-lg p-4 text-center">
-              <Button className="bg-transparent hover:bg-blue-700 text-white font-semibold w-full">
-                Approve
-              </Button>
-            </div>
-          </div>
 
           {/* Search Bar */}
           <div className="mb-4">
