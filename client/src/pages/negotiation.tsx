@@ -28,6 +28,8 @@ export default function NegotiationPage() {
   const [bulkProposedPrice, setBulkProposedPrice] = useState("");
   const [discountLevel, setDiscountLevel] = useState("inventory");
   const [campaignDiscount, setCampaignDiscount] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("Payment to be cleared within 45 days of the invoice prepared date");
+  const [isEditingPaymentTerms, setIsEditingPaymentTerms] = useState(false);
   
   // Column visibility settings for new structure
   const [visibleColumns, setVisibleColumns] = useState({
@@ -739,12 +741,84 @@ export default function NegotiationPage() {
                     </div>
 
                     {/* Payment Terms */}
-                    <div className="bg-gray-50 p-3 rounded">
-                      <h3 className="font-medium mb-2">Payment Terms</h3>
-                      <p className="text-sm text-gray-600">
-                        Payment to be cleared within 45 days of the invoice prepared date
-                      </p>
-                    </div>
+                    {paymentTerms && (
+                      <div className="bg-gray-50 p-3 rounded">
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="font-medium">Payment Terms</h3>
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setIsEditingPaymentTerms(!isEditingPaymentTerms)}
+                              className="text-blue-600 hover:text-blue-700"
+                            >
+                              {isEditingPaymentTerms ? "Cancel" : "Edit"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setPaymentTerms("");
+                                setIsEditingPaymentTerms(false);
+                              }}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                        {isEditingPaymentTerms ? (
+                          <div className="space-y-2">
+                            <textarea
+                              value={paymentTerms}
+                              onChange={(e) => setPaymentTerms(e.target.value)}
+                              className="w-full p-2 text-sm border rounded resize-none"
+                              rows={3}
+                              placeholder="Enter payment terms..."
+                            />
+                            <div className="flex justify-end space-x-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setIsEditingPaymentTerms(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => setIsEditingPaymentTerms(false)}
+                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                              >
+                                Save
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-600">
+                            {paymentTerms}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    
+                    {!paymentTerms && (
+                      <div className="bg-gray-50 p-3 rounded border-dashed border-2 border-gray-300">
+                        <div className="text-center">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              setPaymentTerms("Payment to be cleared within 45 days of the invoice prepared date");
+                              setIsEditingPaymentTerms(true);
+                            }}
+                            className="text-blue-600 hover:text-blue-700"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Payment Terms
+                          </Button>
+                        </div>
+                      </div>
+                    )}
 
                     {/* Grand Total */}
                     <div className="bg-blue-100 p-3 rounded border border-blue-200">
