@@ -225,19 +225,29 @@ export default function NegotiationPage() {
   };
 
   const calculateTotals = () => {
-    // Calculate summary totals
-    const mediaCost = Object.values(currentPrices).reduce((sum, price) => sum + parseFloat(price || "0"), 0);
-    const customFeeTotal = customFees.reduce((sum, fee) => sum + (mediaCost * fee.percentage / 100), 0);
-    const subTotal = mediaCost;
-    const grossTotal = mediaCost + customFeeTotal;
-    const netTotal = grossTotal;
+    // Calculate summary totals based on proposed prices
+    const subTotal = Object.values(proposedPrices).reduce((sum, price) => sum + parseFloat(price || "0"), 0);
+    
+    // Calculate custom fees for Sub Total
+    const subTotalFees = customFees
+      .filter(fee => fee.chargedOn === "Sub Total")
+      .reduce((sum, fee) => sum + (subTotal * fee.percentage / 100), 0);
+    
+    const netTotal = subTotal + subTotalFees;
+    
+    // Calculate custom fees for Net Total
+    const netTotalFees = customFees
+      .filter(fee => fee.chargedOn === "Net Total")
+      .reduce((sum, fee) => sum + (netTotal * fee.percentage / 100), 0);
+    
+    const grandTotal = netTotal + netTotalFees;
     
     return {
-      mediaCost: mediaCost.toFixed(2),
       subTotal: subTotal.toFixed(2),
-      grossTotal: grossTotal.toFixed(2),
+      subTotalFees: subTotalFees.toFixed(2),
       netTotal: netTotal.toFixed(2),
-      grandTotal: netTotal.toFixed(2)
+      netTotalFees: netTotalFees.toFixed(2),
+      grandTotal: grandTotal.toFixed(2)
     };
   };
 
@@ -696,94 +706,45 @@ export default function NegotiationPage() {
                 {/* Content */}
                 <div className="flex-1 p-4 overflow-y-auto">
                   <div className="space-y-4">
-                    {/* Price Comparison Header */}
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div className="text-center">
-                        <h3 className="font-medium text-gray-700">Current Price</h3>
-                      </div>
-                      <div className="text-center">
-                        <h3 className="font-medium text-gray-700">Proposed Price</h3>
-                      </div>
-                    </div>
-
-                    {/* Media Cost */}
-                    <div className="bg-gray-50 p-3 rounded">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">Media Cost</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="text-center">MYR {calculateTotals().mediaCost}</div>
-                        <div className="text-center">MYR {calculateTotals().mediaCost}</div>
-                      </div>
-                      {customFees.filter(fee => fee.chargedOn === "Media Cost").map((fee, index) => (
-                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
-                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
-                          <div className="grid grid-cols-2 gap-4 w-48">
-                            <div className="text-center">MYR 0.00</div>
-                            <div className="text-center">MYR 0.00</div>
-                          </div>
-                        </div>
-                      ))}
+                    {/* Price Header */}
+                    <div className="text-center mb-4">
+                      <h3 className="font-medium text-gray-700">Proposed Price</h3>
                     </div>
 
                     {/* Sub Total */}
                     <div className="bg-gray-50 p-3 rounded">
-                      <div className="flex justify-between items-center mb-2">
+                      <div className="flex justify-between items-center">
                         <span className="font-medium">Sub Total</span>
+                        <span className="font-medium">MYR {calculateTotals().subTotal}</span>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="text-center">MYR {calculateTotals().subTotal}</div>
-                        <div className="text-center">MYR {calculateTotals().subTotal}</div>
-                      </div>
-                      {customFees.filter(fee => fee.chargedOn === "Sub Total").map((fee, index) => (
-                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
-                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
-                          <div className="grid grid-cols-2 gap-4 w-48">
-                            <div className="text-center">MYR 0.00</div>
-                            <div className="text-center">MYR 0.00</div>
+                      {customFees.filter(fee => fee.chargedOn === "Sub Total").map((fee, index) => {
+                        const feeAmount = (parseFloat(calculateTotals().subTotal) * fee.percentage / 100).toFixed(2);
+                        const sign = fee.percentage >= 0 ? "+" : "-";
+                        return (
+                          <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                            <span className="text-gray-600">{fee.name} ({fee.percentage}%)</span>
+                            <span className="text-gray-600">{sign} MYR {Math.abs(parseFloat(feeAmount)).toFixed(2)}</span>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Gross Total */}
-                    <div className="bg-gray-50 p-3 rounded">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">Gross Total</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="text-center">MYR {calculateTotals().grossTotal}</div>
-                        <div className="text-center">MYR {calculateTotals().grossTotal}</div>
-                      </div>
-                      {customFees.filter(fee => fee.chargedOn === "Gross Total").map((fee, index) => (
-                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
-                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
-                          <div className="grid grid-cols-2 gap-4 w-48">
-                            <div className="text-center">MYR 0.00</div>
-                            <div className="text-center">MYR 0.00</div>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
                     {/* Net Total */}
                     <div className="bg-gray-50 p-3 rounded">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">Nett Total</span>
+                      <div className="flex justify-between items-center">
+                        <span className="font-medium">Net Total</span>
+                        <span className="font-medium">MYR {calculateTotals().netTotal}</span>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="text-center">MYR {calculateTotals().netTotal}</div>
-                        <div className="text-center">MYR {calculateTotals().netTotal}</div>
-                      </div>
-                      {customFees.filter(fee => fee.chargedOn === "Net Total").map((fee, index) => (
-                        <div key={index} className="flex justify-between items-center mt-2 text-sm">
-                          <span className="text-gray-600">{fee.name} - {fee.percentage}%</span>
-                          <div className="grid grid-cols-2 gap-4 w-48">
-                            <div className="text-center">MYR 0.00</div>
-                            <div className="text-center">MYR 0.00</div>
+                      {customFees.filter(fee => fee.chargedOn === "Net Total").map((fee, index) => {
+                        const feeAmount = (parseFloat(calculateTotals().netTotal) * fee.percentage / 100).toFixed(2);
+                        const sign = fee.percentage >= 0 ? "+" : "-";
+                        return (
+                          <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                            <span className="text-gray-600">{fee.name} ({fee.percentage}%)</span>
+                            <span className="text-gray-600">{sign} MYR {Math.abs(parseFloat(feeAmount)).toFixed(2)}</span>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
                     {/* Payment Terms */}
@@ -798,10 +759,7 @@ export default function NegotiationPage() {
                     <div className="bg-blue-100 p-3 rounded border border-blue-200">
                       <div className="flex justify-between items-center">
                         <span className="font-bold">Grand Total</span>
-                        <div className="grid grid-cols-2 gap-4 w-48">
-                          <div className="text-center font-bold">MYR {calculateTotals().grandTotal}</div>
-                          <div className="text-center font-bold">MYR {calculateTotals().grandTotal}</div>
-                        </div>
+                        <span className="font-bold">MYR {calculateTotals().grandTotal}</span>
                       </div>
                     </div>
 
