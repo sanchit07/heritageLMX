@@ -927,7 +927,14 @@ export default function NegotiationPage() {
                             </div>
                           </td>
                           <td className="px-4 py-3">
-                            <Select value={fee.chargedOn}>
+                            <Select 
+                              value={fee.chargedOn}
+                              onValueChange={(value) => {
+                                const updatedFees = [...customFees];
+                                updatedFees[index].chargedOn = value;
+                                setCustomFees(updatedFees);
+                              }}
+                            >
                               <SelectTrigger className="w-32">
                                 <SelectValue />
                               </SelectTrigger>
