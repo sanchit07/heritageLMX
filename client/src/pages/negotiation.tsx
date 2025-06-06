@@ -544,9 +544,9 @@ export default function NegotiationPage() {
                           <Input
                             type="text"
                             value={proposedPrices[index] || ""}
-                            className="w-32 text-sm bg-gray-50"
-                            placeholder="Calculated automatically"
-                            readOnly
+                            onChange={(e) => handleProposedPriceChange(index, e.target.value)}
+                            className="w-32 text-sm"
+                            placeholder="Enter proposed price"
                           />
                         </td>
                       )}
