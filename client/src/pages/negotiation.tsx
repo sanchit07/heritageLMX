@@ -37,9 +37,11 @@ export default function NegotiationPage() {
     discountedMonthlyRateCard: true,
     sov: true,
     adPlays: true,
-    currentPrice: true,
+    scheduleRateCard: true,
     discount: true,
-    proposedPrice: true
+    negotiationMonthlyRateCard: true,
+    negotiationDiscountedMonthlyRateCard: true,
+    discountedScheduleRateCard: true
   });
 
   // Custom fees state
@@ -58,12 +60,12 @@ export default function NegotiationPage() {
     3: "890.00"
   });
 
-  // Discount values state
+  // Discount values state with 20% default
   const [discountValues, setDiscountValues] = useState<{ [key: number]: string }>({
-    0: "",
-    1: "",
-    2: "",
-    3: ""
+    0: "20",
+    1: "20",
+    2: "20",
+    3: "20"
   });
 
   // Proposed prices state
@@ -81,6 +83,33 @@ export default function NegotiationPage() {
     2: "percent",
     3: "percent"
   });
+
+
+
+  // Calculate negotiation columns based on discount
+  const calculateNegotiationMonthlyRateCard = (item: any, index: number) => {
+    const discount = discountValues[index] || "20";
+    const discountType = discountTypes[index] || "percent";
+    const monthlyRateCard = parseFloat(item.monthlyRateCard.toString()) || 0;
+
+    if (discountType === "percent") {
+      return (monthlyRateCard * (1 - parseFloat(discount) / 100)).toFixed(2);
+    } else {
+      return Math.max(0, monthlyRateCard - parseFloat(discount)).toFixed(2);
+    }
+  };
+
+  const calculateNegotiationDiscountedMonthlyRateCard = (item: any, index: number) => {
+    const discount = discountValues[index] || "20";
+    const discountType = discountTypes[index] || "percent";
+    const discountedMonthlyRateCard = parseFloat(item.discountedMonthlyRateCard.toString()) || 0;
+
+    if (discountType === "percent") {
+      return (discountedMonthlyRateCard * (1 - parseFloat(discount) / 100)).toFixed(2);
+    } else {
+      return Math.max(0, discountedMonthlyRateCard - parseFloat(discount)).toFixed(2);
+    }
+  };
 
   // Calculate rate card values based on SOV percentage
   const calculateRateCardValues = (basePrice: number, sovPercent: number) => {
@@ -553,9 +582,11 @@ export default function NegotiationPage() {
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
                     {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
                     {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
-                    {visibleColumns.currentPrice && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Current Price</th>}
+                    {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
                     {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
-                    {visibleColumns.proposedPrice && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Proposed Price</th>}
+                    {visibleColumns.negotiationMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Monthly Rate Card</th>}
+                    {visibleColumns.negotiationDiscountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Discounted Monthly Rate Card</th>}
+                    {visibleColumns.discountedScheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Schedule Rate Card</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
