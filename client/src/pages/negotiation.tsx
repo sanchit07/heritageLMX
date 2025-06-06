@@ -29,18 +29,15 @@ export default function NegotiationPage() {
   const [discountLevel, setDiscountLevel] = useState("inventory");
   const [campaignDiscount, setCampaignDiscount] = useState("");
   
-  // Column visibility settings
+  // Column visibility settings for new structure
   const [visibleColumns, setVisibleColumns] = useState({
-    totalAdPlays: true,
-    adPlaysPerDay: false,
-    sovPercent: false,
-    rateCard4Week: true,
-    rateCardDiscount: true,
-    mediaCost: true,
-    subTotal: true,
+    monthlyRateCard: true,
+    discountedMonthlyRateCard: true,
+    sov: true,
+    adPlays: true,
+    currentPrice: true,
     discount: true,
-    proposedPrice: true,
-    negotiationStatus: true
+    proposedPrice: true
   });
 
   // Custom fees state
@@ -93,78 +90,72 @@ export default function NegotiationPage() {
     };
   };
 
+  // Restructured inventory data with schedule-based rows
   const inventoryData = [
     {
-      id: "18 secs",
-      siteName: "INTAN DAMANSARA",
-      location: "Selangor",
+      inventoryId: "BB001",
+      inventoryName: "Digital Billboard Alpha",
+      location: "Downtown Plaza",
+      tag: "Digital",
+      monthlyRateCard: 1100,
+      discountedMonthlyRateCard: 1000,
+      scheduleId: 1,
+      sov: "10%",
+      adPlays: 2400,
       dates: "Jul 25, 2022 - Jul 31, 2022",
-      currentPrice: "MYR 850.00",
-      totalAdPlays: "28,560",
-      adPlaysPerDay: "4,080",
-      sovPercent: "15%",
-      rateCard4Week: "MYR 800.00",
-      rateCardDiscount: "MYR 640.00",
-      mediaCost: "MYR 500.00",
-      subTotal: "MYR 500.00",
-      discount: "",
-      proposedPrice: "MYR 500.00",
-      status: "Pending",
-      type: "digital"
+      isFirstSchedule: true
     },
     {
-      id: "18 secs",
-      siteName: "INTAN DAMANSARA",
-      location: "Selangor", 
-      dates: "Jul 25, 2022 - Jul 31, 2022",
-      currentPrice: "MYR 920.00",
-      totalAdPlays: "28,560",
-      adPlaysPerDay: "4,080",
-      sovPercent: "15%",
-      rateCard4Week: "MYR 800.00",
-      rateCardDiscount: "MYR 640.00",
-      mediaCost: "MYR 500.00",
-      subTotal: "MYR 500.00",
-      discount: "",
-      proposedPrice: "MYR 500.00",
-      status: "Pending",
-      type: "digital"
+      inventoryId: "BB001",
+      inventoryName: "Digital Billboard Alpha", 
+      location: "Downtown Plaza",
+      tag: "Digital",
+      monthlyRateCard: 1100,
+      discountedMonthlyRateCard: 1000,
+      scheduleId: 2,
+      sov: "15%",
+      adPlays: 3600,
+      dates: "Aug 01, 2022 - Aug 31, 2022",
+      isFirstSchedule: false
     },
     {
-      id: "18 secs",
-      siteName: "INTAN DAMANSARA",
-      location: "Selangor",
+      inventoryId: "BB002",
+      inventoryName: "Static Billboard Beta",
+      location: "Shopping Center",
+      tag: "Static",
+      monthlyRateCard: 800,
+      discountedMonthlyRateCard: 720,
+      scheduleId: 3,
+      sov: "100%",
+      adPlays: 0,
       dates: "Jul 25, 2022 - Jul 31, 2022",
-      currentPrice: "MYR 780.00", 
-      totalAdPlays: "28,560",
-      adPlaysPerDay: "4,080",
-      sovPercent: "15%",
-      rateCard4Week: "MYR 800.00",
-      rateCardDiscount: "MYR 640.00",
-      mediaCost: "MYR 500.00",
-      subTotal: "MYR 500.00",
-      discount: "",
-      proposedPrice: "MYR 500.00",
-      status: "Pending",
-      type: "digital"
+      isFirstSchedule: true
     },
     {
-      id: "18 secs",
-      siteName: "INTAN DAMANSARA", 
-      location: "Selangor",
+      inventoryId: "BB003",
+      inventoryName: "Digital Billboard Gamma",
+      location: "Business District",
+      tag: "Digital",
+      monthlyRateCard: 1200,
+      discountedMonthlyRateCard: 1080,
+      scheduleId: 4,
+      sov: "5%",
+      adPlays: 1800,
       dates: "Jul 25, 2022 - Jul 31, 2022",
-      currentPrice: "MYR 890.00",
-      totalAdPlays: "28,560",
-      adPlaysPerDay: "4,080",
-      sovPercent: "15%",
-      rateCard4Week: "MYR 800.00",
-      rateCardDiscount: "MYR 640.00",
-      mediaCost: "MYR 500.00",
-      subTotal: "MYR 500.00",
-      discount: "",
-      proposedPrice: "MYR 500.00",
-      status: "Pending",
-      type: "digital"
+      isFirstSchedule: true
+    },
+    {
+      inventoryId: "BB003",
+      inventoryName: "Digital Billboard Gamma",
+      location: "Business District",
+      tag: "Digital",
+      monthlyRateCard: 1200,
+      discountedMonthlyRateCard: 1080,
+      scheduleId: 5,
+      sov: "20%",
+      adPlays: 7200,
+      dates: "Aug 01, 2022 - Aug 31, 2022",
+      isFirstSchedule: false
     }
   ];
 
@@ -573,24 +564,22 @@ export default function NegotiationPage() {
                         onCheckedChange={handleSelectAll}
                       />
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inventory Image</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Site ID</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Start/End Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Current Price</th>
-                    {visibleColumns.totalAdPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Ad Plays</th>}
-                    {visibleColumns.adPlaysPerDay && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays/Day</th>}
-                    {visibleColumns.sovPercent && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV %</th>}
-                    {visibleColumns.rateCard4Week && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">4 Week Rate Card</th>}
-                    {visibleColumns.rateCardDiscount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">4 Week Discount</th>}
-                    {visibleColumns.mediaCost && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Media Cost</th>}
-                    {visibleColumns.subTotal && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sub-Total</th>}
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thumbnail</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tag</th>
+                    {visibleColumns.monthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monthly Rate Card</th>}
+                    {visibleColumns.discountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Monthly Rate Card</th>}
+                    {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
+                    {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
+                    {visibleColumns.currentPrice && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Current Price</th>}
                     {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
                     {visibleColumns.proposedPrice && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Proposed Price</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {inventoryData.map((item, index) => (
-                    <tr key={index}>
+                    <tr key={`${item.inventoryId}-${item.scheduleId}`}>
                       <td className="px-4 py-4">
                         <Checkbox
                           checked={selectedItems.includes(index)}
@@ -598,47 +587,64 @@ export default function NegotiationPage() {
                         />
                       </td>
                       <td className="px-4 py-4">
-                        <div className="flex items-center">
-                          <div className="w-16 h-12 bg-blue-900 rounded flex items-center justify-center">
-                            <span className="text-white text-xs font-bold">{item.id}</span>
+                        {item.isFirstSchedule && (
+                          <div className="flex items-center">
+                            <div className="w-16 h-12 bg-gray-300 rounded flex items-center justify-center">
+                              <span className="text-gray-600 text-xs font-bold">{item.inventoryId}</span>
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </td>
                       <td className="px-4 py-4">
-                        <div className="font-medium">{item.siteName}</div>
-                        <div className="text-sm text-gray-500">{item.location}</div>
+                        {item.isFirstSchedule && (
+                          <div className="font-medium">{item.inventoryName}</div>
+                        )}
                       </td>
-                      <td className="px-4 py-4 text-sm text-gray-900">{item.dates}</td>
                       <td className="px-4 py-4">
-                        <Input
-                          type="text"
-                          value={currentPrices[index] || "0.00"}
-                          onChange={(e) => handleCurrentPriceChange(index, e.target.value)}
-                          className="w-32 text-sm"
-                          placeholder="Enter price"
-                        />
+                        {item.isFirstSchedule && (
+                          <div className="text-sm text-gray-900">{item.location}</div>
+                        )}
                       </td>
-                      {visibleColumns.totalAdPlays && <td className="px-4 py-4 text-sm text-gray-900">{item.totalAdPlays}</td>}
-                      {visibleColumns.adPlaysPerDay && <td className="px-4 py-4 text-sm text-gray-900">{item.adPlaysPerDay}</td>}
-                      {visibleColumns.sovPercent && <td className="px-4 py-4 text-sm text-gray-900">{item.sovPercent}</td>}
-                      {visibleColumns.rateCard4Week && (
+                      <td className="px-4 py-4">
+                        {item.isFirstSchedule && (
+                          <Badge 
+                            className={item.tag === "Digital" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}
+                          >
+                            {item.tag}
+                          </Badge>
+                        )}
+                      </td>
+                      {visibleColumns.monthlyRateCard && (
                         <td className="px-4 py-4 text-sm text-gray-900">
-                          {selectedRateCard === "4-week" 
-                            ? `MYR ${calculateRateCardValues(parseFloat(currentPrices[index] || "0"), parseFloat(selectedSOV)).rateCard}`
-                            : item.rateCard4Week
-                          }
+                          {item.isFirstSchedule && `USD ${item.monthlyRateCard}`}
                         </td>
                       )}
-                      {visibleColumns.rateCardDiscount && (
+                      {visibleColumns.discountedMonthlyRateCard && (
                         <td className="px-4 py-4 text-sm text-gray-900">
-                          {selectedRateCard === "4-week" 
-                            ? `MYR ${calculateRateCardValues(parseFloat(currentPrices[index] || "0"), parseFloat(selectedSOV)).discount}`
-                            : item.rateCardDiscount
-                          }
+                          {item.isFirstSchedule && `USD ${item.discountedMonthlyRateCard}`}
                         </td>
                       )}
-                      {visibleColumns.mediaCost && <td className="px-4 py-4 text-sm text-gray-900">{item.mediaCost}</td>}
-                      {visibleColumns.subTotal && <td className="px-4 py-4 text-sm text-gray-900">{item.subTotal}</td>}
+                      {visibleColumns.sov && (
+                        <td className="px-4 py-4 text-sm text-gray-900">
+                          {item.sov}
+                        </td>
+                      )}
+                      {visibleColumns.adPlays && (
+                        <td className="px-4 py-4 text-sm text-gray-900">
+                          {item.adPlays > 0 ? item.adPlays.toLocaleString() : 'N/A'}
+                        </td>
+                      )}
+                      {visibleColumns.currentPrice && (
+                        <td className="px-4 py-4">
+                          <Input
+                            type="text"
+                            value={currentPrices[index] || "0.00"}
+                            onChange={(e) => handleCurrentPriceChange(index, e.target.value)}
+                            className="w-32 text-sm"
+                            placeholder="Enter price"
+                          />
+                        </td>
+                      )}
                       {visibleColumns.discount && (
                         <td className="px-4 py-4">
                           <div className="flex items-center space-x-2">
@@ -675,7 +681,6 @@ export default function NegotiationPage() {
                           />
                         </td>
                       )}
-
                     </tr>
                   ))}
                 </tbody>
