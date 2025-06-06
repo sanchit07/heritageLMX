@@ -932,9 +932,7 @@ export default function NegotiationPage() {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Media Cost">Media Cost</SelectItem>
                                 <SelectItem value="Sub Total">Sub Total</SelectItem>
-                                <SelectItem value="Gross Total">Gross Total</SelectItem>
                                 <SelectItem value="Net Total">Net Total</SelectItem>
                               </SelectContent>
                             </Select>
