@@ -600,23 +600,19 @@ export default function NegotiationPage() {
                             onCheckedChange={(checked) => handleSelectItem(index, !!checked)}
                           />
                         </td>
-                        {/* Combined Inventory Column */}
+                        {/* Combined Inventory Column - No Thumbnail */}
                         {item.isFirstSchedule && (
                           <td className="px-4 py-4 border-r" rowSpan={scheduleCount}>
-                            <div className="flex items-start space-x-3">
-                              <div className="w-16 h-12 bg-gray-300 rounded flex items-center justify-center flex-shrink-0">
-                                <span className="text-gray-600 text-xs font-bold">{item.inventoryId}</span>
-                              </div>
-                              <div className="flex-1">
-                                <div className="font-medium text-sm">{item.inventoryName}</div>
-                                <div className="flex items-center space-x-2 mt-1">
-                                  <span className="text-xs text-gray-500">{item.location}</span>
-                                  <Badge 
-                                    className={`text-xs ${item.tag === "Digital" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}`}
-                                  >
-                                    {item.tag}
-                                  </Badge>
-                                </div>
+                            <div className="space-y-1">
+                              <div className="font-medium text-sm">{item.inventoryName}</div>
+                              <div className="text-xs text-gray-500">{item.location}</div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-xs text-gray-600 font-bold">{item.inventoryId}</span>
+                                <Badge 
+                                  className={`text-xs ${item.tag === "Digital" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}`}
+                                >
+                                  {item.tag}
+                                </Badge>
                               </div>
                             </div>
                           </td>
@@ -649,8 +645,8 @@ export default function NegotiationPage() {
                             {item.adPlays > 0 ? item.adPlays.toLocaleString() : 'N/A'}
                           </td>
                         )}
-                        {/* Current Price - Per Row */}
-                        {visibleColumns.currentPrice && (
+                        {/* Schedule Rate Card - Per Row */}
+                        {visibleColumns.scheduleRateCard && (
                           <td className="px-4 py-4">
                             <Input
                               type="text"
@@ -661,14 +657,14 @@ export default function NegotiationPage() {
                             />
                           </td>
                         )}
-                        {/* Discount - Per Row */}
-                        {visibleColumns.discount && (
-                          <td className="px-4 py-4">
+                        {/* Discount - Moved to inventory level */}
+                        {visibleColumns.discount && item.isFirstSchedule && (
+                          <td className="px-4 py-4 border-r" rowSpan={scheduleCount}>
                             <div className="flex items-center space-x-2">
                               <Input
                                 type="text"
-                                placeholder="Amount or %"
-                                value={discountValues[index] || ""}
+                                placeholder="20"
+                                value={discountValues[index] || "20"}
                                 onChange={(e) => handleDiscountChange(index, e.target.value)}
                                 className="w-24 text-sm"
                               />
@@ -687,8 +683,20 @@ export default function NegotiationPage() {
                             </div>
                           </td>
                         )}
-                        {/* Proposed Price - Per Row */}
-                        {visibleColumns.proposedPrice && (
+                        {/* Negotiation Monthly Rate Card - Inventory level */}
+                        {visibleColumns.negotiationMonthlyRateCard && item.isFirstSchedule && (
+                          <td className="px-4 py-4 text-sm text-gray-900 border-r" rowSpan={scheduleCount}>
+                            USD {calculateNegotiationMonthlyRateCard(item, index)}
+                          </td>
+                        )}
+                        {/* Negotiation Discounted Monthly Rate Card - Inventory level */}
+                        {visibleColumns.negotiationDiscountedMonthlyRateCard && item.isFirstSchedule && (
+                          <td className="px-4 py-4 text-sm text-gray-900 border-r" rowSpan={scheduleCount}>
+                            USD {calculateNegotiationDiscountedMonthlyRateCard(item, index)}
+                          </td>
+                        )}
+                        {/* Discounted Schedule Rate Card - Per Row */}
+                        {visibleColumns.discountedScheduleRateCard && (
                           <td className="px-4 py-4">
                             <Input
                               type="text"
@@ -895,7 +903,7 @@ export default function NegotiationPage() {
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label className="text-sm font-medium">Current Price</Label>
+                <Label className="text-sm font-medium">Schedule Rate Card</Label>
                 <Input
                   type="text"
                   value={bulkCurrentPrice}
@@ -908,7 +916,7 @@ export default function NegotiationPage() {
                       setBulkProposedPrice(calculated);
                     }
                   }}
-                  placeholder="Enter new current price"
+                  placeholder="Enter new schedule rate card price"
                   className="mt-1"
                 />
               </div>
@@ -951,7 +959,7 @@ export default function NegotiationPage() {
               </div>
               
               <div>
-                <Label className="text-sm font-medium">Proposed Price (Auto-calculated)</Label>
+                <Label className="text-sm font-medium">Discounted Schedule Rate Card (Auto-calculated)</Label>
                 <Input
                   type="text"
                   value={bulkProposedPrice}
