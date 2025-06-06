@@ -14,7 +14,7 @@ export default function NegotiationPage() {
   const [, setLocation] = useLocation();
   const [chatMessage, setChatMessage] = useState("");
   const { toast } = useToast();
-  const [selectedRateCard, setSelectedRateCard] = useState("4-week");
+  const [selectedRateCard, setSelectedRateCard] = useState("monthly");
   const [selectedSOV, setSelectedSOV] = useState("10");
   const [showCustomFees, setShowCustomFees] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -449,35 +449,16 @@ export default function NegotiationPage() {
               <div className="flex items-center space-x-4">
                 <div>
                   <Label className="text-sm font-medium">Rate Card:</Label>
-                  <Select value={selectedRateCard} onValueChange={setSelectedRateCard}>
+                  <Select value="monthly" onValueChange={setSelectedRateCard}>
                     <SelectTrigger className="w-40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="4-week">4 Week Rate Card</SelectItem>
                       <SelectItem value="monthly">Monthly Rate Card</SelectItem>
-                      <SelectItem value="custom">Custom Rate Card</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                
-                {selectedRateCard === "4-week" && (
-                  <div>
-                    <Label className="text-sm font-medium">SOV %:</Label>
-                    <Select value={selectedSOV} onValueChange={setSelectedSOV}>
-                      <SelectTrigger className="w-24">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="2.5">2.5%</SelectItem>
-                        <SelectItem value="5">5%</SelectItem>
-                        <SelectItem value="10">10%</SelectItem>
-                        <SelectItem value="15">15%</SelectItem>
-                        <SelectItem value="20">20%</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
+
               </div>
               
               <div className="flex items-center space-x-2">
