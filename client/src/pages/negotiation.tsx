@@ -19,6 +19,13 @@ export default function NegotiationPage() {
   const [showCustomFees, setShowCustomFees] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  const [selectedItems, setSelectedItems] = useState<number[]>([]);
+  const [selectAll, setSelectAll] = useState(false);
+  const [showBulkEdit, setShowBulkEdit] = useState(false);
+  const [bulkCurrentPrice, setBulkCurrentPrice] = useState("");
+  const [bulkDiscountValue, setBulkDiscountValue] = useState("");
+  const [bulkDiscountType, setBulkDiscountType] = useState("percent");
+  const [bulkProposedPrice, setBulkProposedPrice] = useState("");
   const [discountLevel, setDiscountLevel] = useState("inventory");
   const [campaignDiscount, setCampaignDiscount] = useState("");
   
@@ -234,6 +241,66 @@ export default function NegotiationPage() {
     };
   };
 
+  const handleSelectAll = (checked: boolean) => {
+    setSelectAll(checked);
+    if (checked) {
+      setSelectedItems(inventoryData.map((_, index) => index));
+    } else {
+      setSelectedItems([]);
+    }
+  };
+
+  const handleSelectItem = (index: number, checked: boolean) => {
+    if (checked) {
+      setSelectedItems(prev => [...prev, index]);
+    } else {
+      setSelectedItems(prev => prev.filter(i => i !== index));
+      setSelectAll(false);
+    }
+  };
+
+  const applyBulkChanges = () => {
+    selectedItems.forEach(index => {
+      if (bulkCurrentPrice) {
+        setCurrentPrices(prev => ({
+          ...prev,
+          [index]: bulkCurrentPrice
+        }));
+      }
+      
+      if (bulkDiscountValue) {
+        setDiscountValues(prev => ({
+          ...prev,
+          [index]: bulkDiscountValue
+        }));
+        setDiscountTypes(prev => ({
+          ...prev,
+          [index]: bulkDiscountType
+        }));
+      }
+      
+      if (bulkProposedPrice) {
+        setProposedPrices(prev => ({
+          ...prev,
+          [index]: bulkProposedPrice
+        }));
+      }
+    });
+    
+    // Reset bulk edit form
+    setBulkCurrentPrice("");
+    setBulkDiscountValue("");
+    setBulkProposedPrice("");
+    setShowBulkEdit(false);
+    setSelectedItems([]);
+    setSelectAll(false);
+    
+    toast({
+      title: "Success",
+      description: `Updated ${selectedItems.length} inventory items.`,
+    });
+  };
+
   const handleCurrentPriceChange = (index: number, value: string) => {
     // Allow only numbers and decimal point
     const numericValue = value.replace(/[^0-9.]/g, '');
@@ -393,6 +460,15 @@ export default function NegotiationPage() {
                   <p className="text-xs text-gray-500 mt-1">Update cost on campaign level</p>
                 </div>
                 <div className="flex items-center space-x-2">
+                  {selectedItems.length > 0 && (
+                    <Button 
+                      onClick={() => setShowBulkEdit(true)}
+                      size="sm" 
+                      className="bg-green-600 hover:bg-green-700 text-white"
+                    >
+                      Bulk Edit ({selectedItems.length})
+                    </Button>
+                  )}
                   <Button onClick={() => applyBulkDiscount("digital")} size="sm" variant="outline">
                     Digital 20% Off
                   </Button>
@@ -454,6 +530,12 @@ export default function NegotiationPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b">
                   <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                      <Checkbox
+                        checked={selectAll}
+                        onCheckedChange={handleSelectAll}
+                      />
+                    </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inventory Image</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Site ID</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Start/End Date</th>
@@ -472,6 +554,12 @@ export default function NegotiationPage() {
                 <tbody className="divide-y divide-gray-200">
                   {inventoryData.map((item, index) => (
                     <tr key={index}>
+                      <td className="px-4 py-4">
+                        <Checkbox
+                          checked={selectedItems.includes(index)}
+                          onCheckedChange={(checked) => handleSelectItem(index, !!checked)}
+                        />
+                      </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center">
                           <div className="w-16 h-12 bg-blue-900 rounded flex items-center justify-center">
@@ -716,6 +804,76 @@ export default function NegotiationPage() {
             </div>
           </div>
         )}
+
+        {/* Bulk Edit Dialog */}
+        <Dialog open={showBulkEdit} onOpenChange={setShowBulkEdit}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Bulk Edit ({selectedItems.length} items)</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label className="text-sm font-medium">Current Price</Label>
+                <Input
+                  type="text"
+                  value={bulkCurrentPrice}
+                  onChange={(e) => setBulkCurrentPrice(e.target.value.replace(/[^0-9.]/g, ''))}
+                  placeholder="Enter new current price"
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label className="text-sm font-medium">Discount</Label>
+                <div className="flex space-x-2 mt-1">
+                  <Input
+                    type="text"
+                    value={bulkDiscountValue}
+                    onChange={(e) => setBulkDiscountValue(e.target.value.replace(/[^0-9.]/g, ''))}
+                    placeholder="Amount or %"
+                    className="flex-1"
+                  />
+                  <Select value={bulkDiscountType} onValueChange={setBulkDiscountType}>
+                    <SelectTrigger className="w-16">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="percent">%</SelectItem>
+                      <SelectItem value="amount">$</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div>
+                <Label className="text-sm font-medium">Proposed Price</Label>
+                <Input
+                  type="text"
+                  value={bulkProposedPrice}
+                  onChange={(e) => setBulkProposedPrice(e.target.value.replace(/[^0-9.]/g, ''))}
+                  placeholder="Enter new proposed price"
+                  className="mt-1"
+                />
+              </div>
+              
+              <div className="text-xs text-gray-500">
+                Leave fields empty to keep existing values unchanged.
+              </div>
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={() => setShowBulkEdit(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={applyBulkChanges}
+                  className="bg-green-600 hover:bg-green-700 text-white"
+                >
+                  Apply Changes
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Custom Fees Dialog */}
         <Dialog open={showCustomFees} onOpenChange={setShowCustomFees}>
