@@ -579,13 +579,13 @@ export default function NegotiationPage() {
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inventory</th>
                     {visibleColumns.monthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monthly Rate Card</th>}
                     {visibleColumns.discountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Monthly Rate Card</th>}
+                    {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
+                    {visibleColumns.negotiationMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Monthly Rate Card</th>}
+                    {visibleColumns.negotiationDiscountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Discounted Monthly Rate Card</th>}
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
                     {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
                     {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
                     {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
-                    {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
-                    {visibleColumns.negotiationMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Monthly Rate Card</th>}
-                    {visibleColumns.negotiationDiscountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Discounted Monthly Rate Card</th>}
                     {visibleColumns.discountedScheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Schedule Rate Card</th>}
                   </tr>
                 </thead>
@@ -629,35 +629,7 @@ export default function NegotiationPage() {
                             USD {item.discountedMonthlyRateCard}
                           </td>
                         )}
-                        {/* Schedules - Per Row */}
-                        <td className="px-4 py-4 text-sm text-gray-900">
-                          {item.dates}
-                        </td>
-                        {/* SOV - Per Row */}
-                        {visibleColumns.sov && (
-                          <td className="px-4 py-4 text-sm text-gray-900">
-                            {item.sov}
-                          </td>
-                        )}
-                        {/* Ad Plays - Per Row */}
-                        {visibleColumns.adPlays && (
-                          <td className="px-4 py-4 text-sm text-gray-900">
-                            {item.adPlays > 0 ? item.adPlays.toLocaleString() : 'N/A'}
-                          </td>
-                        )}
-                        {/* Schedule Rate Card - Per Row */}
-                        {visibleColumns.scheduleRateCard && (
-                          <td className="px-4 py-4">
-                            <Input
-                              type="text"
-                              value={currentPrices[index] || "0.00"}
-                              onChange={(e) => handleCurrentPriceChange(index, e.target.value)}
-                              className="w-32 text-sm"
-                              placeholder="Enter price"
-                            />
-                          </td>
-                        )}
-                        {/* Discount - Moved to inventory level */}
+                        {/* Discount - Inventory level */}
                         {visibleColumns.discount && item.isFirstSchedule && (
                           <td className="px-4 py-4 border-r" rowSpan={scheduleCount}>
                             <div className="flex items-center space-x-2">
@@ -693,6 +665,34 @@ export default function NegotiationPage() {
                         {visibleColumns.negotiationDiscountedMonthlyRateCard && item.isFirstSchedule && (
                           <td className="px-4 py-4 text-sm text-gray-900 border-r" rowSpan={scheduleCount}>
                             USD {calculateNegotiationDiscountedMonthlyRateCard(item, index)}
+                          </td>
+                        )}
+                        {/* Schedules - Per Row */}
+                        <td className="px-4 py-4 text-sm text-gray-900">
+                          {item.dates}
+                        </td>
+                        {/* SOV - Per Row */}
+                        {visibleColumns.sov && (
+                          <td className="px-4 py-4 text-sm text-gray-900">
+                            {item.sov}
+                          </td>
+                        )}
+                        {/* Ad Plays - Per Row */}
+                        {visibleColumns.adPlays && (
+                          <td className="px-4 py-4 text-sm text-gray-900">
+                            {item.adPlays > 0 ? item.adPlays.toLocaleString() : 'N/A'}
+                          </td>
+                        )}
+                        {/* Schedule Rate Card - Per Row */}
+                        {visibleColumns.scheduleRateCard && (
+                          <td className="px-4 py-4">
+                            <Input
+                              type="text"
+                              value={currentPrices[index] || "0.00"}
+                              onChange={(e) => handleCurrentPriceChange(index, e.target.value)}
+                              className="w-32 text-sm"
+                              placeholder="Enter price"
+                            />
                           </td>
                         )}
                         {/* Discounted Schedule Rate Card - Per Row */}
