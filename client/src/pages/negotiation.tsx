@@ -700,7 +700,8 @@ export default function NegotiationPage() {
                 <div className="flex-1 p-4 overflow-y-auto">
                   <div className="space-y-4">
                     {/* Price Header */}
-                    <div className="text-center mb-4">
+                    <div className="flex justify-between items-center mb-4">
+                      <div></div>
                       <h3 className="font-medium text-gray-700">Proposed Price</h3>
                     </div>
 
