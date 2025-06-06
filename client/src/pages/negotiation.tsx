@@ -259,19 +259,46 @@ export default function NegotiationPage() {
     }
   };
 
+  const calculateBulkProposedPrice = (currentPrice: string, discountValue: string, discountType: string) => {
+    if (!currentPrice || !discountValue) return "";
+    
+    const current = parseFloat(currentPrice);
+    const discount = parseFloat(discountValue);
+    
+    if (isNaN(current) || isNaN(discount)) return "";
+    
+    let proposedPrice;
+    if (discountType === "percent") {
+      proposedPrice = current - (current * discount / 100);
+    } else {
+      proposedPrice = current - discount;
+    }
+    
+    return proposedPrice > 0 ? proposedPrice.toFixed(2) : "0.00";
+  };
+
   const applyBulkChanges = () => {
     selectedItems.forEach(index => {
-      if (bulkCurrentPrice) {
+      let finalCurrentPrice = bulkCurrentPrice;
+      let finalDiscountValue = bulkDiscountValue;
+      let finalProposedPrice = bulkProposedPrice;
+      
+      // If current price and discount are provided, auto-calculate proposed price
+      if (bulkCurrentPrice && bulkDiscountValue && !bulkProposedPrice) {
+        finalProposedPrice = calculateBulkProposedPrice(bulkCurrentPrice, bulkDiscountValue, bulkDiscountType);
+      }
+      
+      if (finalCurrentPrice) {
         setCurrentPrices(prev => ({
           ...prev,
-          [index]: bulkCurrentPrice
+          [index]: finalCurrentPrice
         }));
       }
       
-      if (bulkDiscountValue) {
+      if (finalDiscountValue) {
         setDiscountValues(prev => ({
           ...prev,
-          [index]: bulkDiscountValue
+          [index]: finalDiscountValue
         }));
         setDiscountTypes(prev => ({
           ...prev,
@@ -279,10 +306,10 @@ export default function NegotiationPage() {
         }));
       }
       
-      if (bulkProposedPrice) {
+      if (finalProposedPrice) {
         setProposedPrices(prev => ({
           ...prev,
-          [index]: bulkProposedPrice
+          [index]: finalProposedPrice
         }));
       }
     });
@@ -817,7 +844,15 @@ export default function NegotiationPage() {
                 <Input
                   type="text"
                   value={bulkCurrentPrice}
-                  onChange={(e) => setBulkCurrentPrice(e.target.value.replace(/[^0-9.]/g, ''))}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/[^0-9.]/g, '');
+                    setBulkCurrentPrice(value);
+                    // Auto-calculate proposed price if discount is present
+                    if (value && bulkDiscountValue) {
+                      const calculated = calculateBulkProposedPrice(value, bulkDiscountValue, bulkDiscountType);
+                      setBulkProposedPrice(calculated);
+                    }
+                  }}
                   placeholder="Enter new current price"
                   className="mt-1"
                 />
@@ -829,11 +864,26 @@ export default function NegotiationPage() {
                   <Input
                     type="text"
                     value={bulkDiscountValue}
-                    onChange={(e) => setBulkDiscountValue(e.target.value.replace(/[^0-9.]/g, ''))}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/[^0-9.]/g, '');
+                      setBulkDiscountValue(value);
+                      // Auto-calculate proposed price if current price is present
+                      if (bulkCurrentPrice && value) {
+                        const calculated = calculateBulkProposedPrice(bulkCurrentPrice, value, bulkDiscountType);
+                        setBulkProposedPrice(calculated);
+                      }
+                    }}
                     placeholder="Amount or %"
                     className="flex-1"
                   />
-                  <Select value={bulkDiscountType} onValueChange={setBulkDiscountType}>
+                  <Select value={bulkDiscountType} onValueChange={(value) => {
+                    setBulkDiscountType(value);
+                    // Auto-calculate proposed price when discount type changes
+                    if (bulkCurrentPrice && bulkDiscountValue) {
+                      const calculated = calculateBulkProposedPrice(bulkCurrentPrice, bulkDiscountValue, value);
+                      setBulkProposedPrice(calculated);
+                    }
+                  }}>
                     <SelectTrigger className="w-16">
                       <SelectValue />
                     </SelectTrigger>
@@ -846,13 +896,13 @@ export default function NegotiationPage() {
               </div>
               
               <div>
-                <Label className="text-sm font-medium">Proposed Price</Label>
+                <Label className="text-sm font-medium">Proposed Price (Auto-calculated)</Label>
                 <Input
                   type="text"
                   value={bulkProposedPrice}
                   onChange={(e) => setBulkProposedPrice(e.target.value.replace(/[^0-9.]/g, ''))}
-                  placeholder="Enter new proposed price"
-                  className="mt-1"
+                  placeholder="Auto-calculated or enter manually"
+                  className="mt-1 bg-gray-50"
                 />
               </div>
               
