@@ -564,12 +564,10 @@ export default function NegotiationPage() {
                         onCheckedChange={handleSelectAll}
                       />
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thumbnail</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tag</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inventory</th>
                     {visibleColumns.monthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monthly Rate Card</th>}
                     {visibleColumns.discountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Monthly Rate Card</th>}
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
                     {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
                     {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
                     {visibleColumns.currentPrice && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Current Price</th>}
@@ -578,111 +576,118 @@ export default function NegotiationPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {inventoryData.map((item, index) => (
-                    <tr key={`${item.inventoryId}-${item.scheduleId}`}>
-                      <td className="px-4 py-4">
-                        <Checkbox
-                          checked={selectedItems.includes(index)}
-                          onCheckedChange={(checked) => handleSelectItem(index, !!checked)}
-                        />
-                      </td>
-                      <td className="px-4 py-4">
-                        {item.isFirstSchedule && (
-                          <div className="flex items-center">
-                            <div className="w-16 h-12 bg-gray-300 rounded flex items-center justify-center">
-                              <span className="text-gray-600 text-xs font-bold">{item.inventoryId}</span>
-                            </div>
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-4">
-                        {item.isFirstSchedule && (
-                          <div className="font-medium">{item.inventoryName}</div>
-                        )}
-                      </td>
-                      <td className="px-4 py-4">
-                        {item.isFirstSchedule && (
-                          <div className="text-sm text-gray-900">{item.location}</div>
-                        )}
-                      </td>
-                      <td className="px-4 py-4">
-                        {item.isFirstSchedule && (
-                          <Badge 
-                            className={item.tag === "Digital" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}
-                          >
-                            {item.tag}
-                          </Badge>
-                        )}
-                      </td>
-                      {visibleColumns.monthlyRateCard && (
-                        <td className="px-4 py-4 text-sm text-gray-900">
-                          {item.isFirstSchedule && `USD ${item.monthlyRateCard}`}
-                        </td>
-                      )}
-                      {visibleColumns.discountedMonthlyRateCard && (
-                        <td className="px-4 py-4 text-sm text-gray-900">
-                          {item.isFirstSchedule && `USD ${item.discountedMonthlyRateCard}`}
-                        </td>
-                      )}
-                      {visibleColumns.sov && (
-                        <td className="px-4 py-4 text-sm text-gray-900">
-                          {item.sov}
-                        </td>
-                      )}
-                      {visibleColumns.adPlays && (
-                        <td className="px-4 py-4 text-sm text-gray-900">
-                          {item.adPlays > 0 ? item.adPlays.toLocaleString() : 'N/A'}
-                        </td>
-                      )}
-                      {visibleColumns.currentPrice && (
+                  {inventoryData.map((item, index) => {
+                    const scheduleCount = inventoryData.filter(inv => inv.inventoryId === item.inventoryId).length;
+                    return (
+                      <tr key={`${item.inventoryId}-${item.scheduleId}`}>
                         <td className="px-4 py-4">
-                          <Input
-                            type="text"
-                            value={currentPrices[index] || "0.00"}
-                            onChange={(e) => handleCurrentPriceChange(index, e.target.value)}
-                            className="w-32 text-sm"
-                            placeholder="Enter price"
+                          <Checkbox
+                            checked={selectedItems.includes(index)}
+                            onCheckedChange={(checked) => handleSelectItem(index, !!checked)}
                           />
                         </td>
-                      )}
-                      {visibleColumns.discount && (
-                        <td className="px-4 py-4">
-                          <div className="flex items-center space-x-2">
+                        {/* Combined Inventory Column */}
+                        {item.isFirstSchedule && (
+                          <td className="px-4 py-4 border-r" rowSpan={scheduleCount}>
+                            <div className="flex items-start space-x-3">
+                              <div className="w-16 h-12 bg-gray-300 rounded flex items-center justify-center flex-shrink-0">
+                                <span className="text-gray-600 text-xs font-bold">{item.inventoryId}</span>
+                              </div>
+                              <div className="flex-1">
+                                <div className="font-medium text-sm">{item.inventoryName}</div>
+                                <div className="flex items-center space-x-2 mt-1">
+                                  <span className="text-xs text-gray-500">{item.location}</span>
+                                  <Badge 
+                                    className={`text-xs ${item.tag === "Digital" ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"}`}
+                                  >
+                                    {item.tag}
+                                  </Badge>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                        )}
+                        {/* Monthly Rate Card - Merged */}
+                        {visibleColumns.monthlyRateCard && item.isFirstSchedule && (
+                          <td className="px-4 py-4 text-sm text-gray-900 border-r" rowSpan={scheduleCount}>
+                            USD {item.monthlyRateCard}
+                          </td>
+                        )}
+                        {/* Discounted Monthly Rate Card - Merged */}
+                        {visibleColumns.discountedMonthlyRateCard && item.isFirstSchedule && (
+                          <td className="px-4 py-4 text-sm text-gray-900 border-r" rowSpan={scheduleCount}>
+                            USD {item.discountedMonthlyRateCard}
+                          </td>
+                        )}
+                        {/* Schedules - Per Row */}
+                        <td className="px-4 py-4 text-sm text-gray-900">
+                          {item.dates}
+                        </td>
+                        {/* SOV - Per Row */}
+                        {visibleColumns.sov && (
+                          <td className="px-4 py-4 text-sm text-gray-900">
+                            {item.sov}
+                          </td>
+                        )}
+                        {/* Ad Plays - Per Row */}
+                        {visibleColumns.adPlays && (
+                          <td className="px-4 py-4 text-sm text-gray-900">
+                            {item.adPlays > 0 ? item.adPlays.toLocaleString() : 'N/A'}
+                          </td>
+                        )}
+                        {/* Current Price - Per Row */}
+                        {visibleColumns.currentPrice && (
+                          <td className="px-4 py-4">
                             <Input
                               type="text"
-                              placeholder="Amount or %"
-                              value={discountValues[index] || ""}
-                              onChange={(e) => handleDiscountChange(index, e.target.value)}
-                              className="w-24 text-sm"
+                              value={currentPrices[index] || "0.00"}
+                              onChange={(e) => handleCurrentPriceChange(index, e.target.value)}
+                              className="w-32 text-sm"
+                              placeholder="Enter price"
                             />
-                            <Select 
-                              value={discountTypes[index]} 
-                              onValueChange={(value) => handleDiscountTypeChange(index, value)}
-                            >
-                              <SelectTrigger className="w-16">
-                                <SelectValue placeholder="%" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="percent">%</SelectItem>
-                                <SelectItem value="amount">$</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </td>
-                      )}
-                      {visibleColumns.proposedPrice && (
-                        <td className="px-4 py-4">
-                          <Input
-                            type="text"
-                            value={proposedPrices[index] || ""}
-                            onChange={(e) => handleProposedPriceChange(index, e.target.value)}
-                            className="w-32 text-sm"
-                            placeholder="Enter proposed price"
-                          />
-                        </td>
-                      )}
-                    </tr>
-                  ))}
+                          </td>
+                        )}
+                        {/* Discount - Per Row */}
+                        {visibleColumns.discount && (
+                          <td className="px-4 py-4">
+                            <div className="flex items-center space-x-2">
+                              <Input
+                                type="text"
+                                placeholder="Amount or %"
+                                value={discountValues[index] || ""}
+                                onChange={(e) => handleDiscountChange(index, e.target.value)}
+                                className="w-24 text-sm"
+                              />
+                              <Select 
+                                value={discountTypes[index]} 
+                                onValueChange={(value) => handleDiscountTypeChange(index, value)}
+                              >
+                                <SelectTrigger className="w-16">
+                                  <SelectValue placeholder="%" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="percent">%</SelectItem>
+                                  <SelectItem value="amount">$</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </td>
+                        )}
+                        {/* Proposed Price - Per Row */}
+                        {visibleColumns.proposedPrice && (
+                          <td className="px-4 py-4">
+                            <Input
+                              type="text"
+                              value={proposedPrices[index] || ""}
+                              onChange={(e) => handleProposedPriceChange(index, e.target.value)}
+                              className="w-32 text-sm"
+                              placeholder="Enter proposed price"
+                            />
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
