@@ -71,39 +71,52 @@ const getColumnConfig = (inventoryType: string) => {
   ];
 
   const typeSpecificColumns: Record<string, any[]> = {
-    Digital: [
-      { key: "venueType", label: "Venue Type", width: "w-32" },
-      { key: "resolution", label: "Resolution", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    Classic: [
+    "Classic Billboard": [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "illumination", label: "Illumination", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
-    Transit: [
+    "Classic Transit": [
       { key: "routeInfo", label: "Route Info", width: "w-48" },
       { key: "illumination", label: "Illumination", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
-    Retail: [
-      { key: "venueType", label: "Venue Type", width: "w-32" },
-      { key: "storeCategory", label: "Store Category", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    Audio: [
-      { key: "venueType", label: "Venue Type", width: "w-32" },
-      { key: "audioFormat", label: "Audio Format", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    "Street Furniture": [
+    "Classic Street Furniture": [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "furnitureType", label: "Furniture Type", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
+    ],
+    "Digital Billboard": [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "resolution", label: "Resolution", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
+    ],
+    "Digital Transit": [
+      { key: "routeInfo", label: "Route Info", width: "w-48" },
+      { key: "resolution", label: "Resolution", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
+    ],
+    "Digital Street Furniture": [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "furnitureType", label: "Furniture Type", width: "w-32" },
+      { key: "resolution", label: "Resolution", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
+    ],
+    "Digital Network": [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "resolution", label: "Resolution", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
+    ],
+    "Classic Network": [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "illumination", label: "Illumination", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ]
@@ -111,14 +124,14 @@ const getColumnConfig = (inventoryType: string) => {
 
   const actionColumn = { key: "actions", label: "Actions", width: "w-24" };
   
-  return [...baseColumns, ...(typeSpecificColumns[inventoryType] || typeSpecificColumns.Digital), actionColumn];
+  return [...baseColumns, ...(typeSpecificColumns[inventoryType] || typeSpecificColumns["Digital Billboard"]), actionColumn];
 };
 
 export default function RegistryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchBy, setSearchBy] = useState("displayName");
-  const [selectedInventoryType, setSelectedInventoryType] = useState("Digital");
+  const [selectedInventoryType, setSelectedInventoryType] = useState("Digital Billboard");
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -136,20 +149,20 @@ export default function RegistryPage() {
     tags: [] as string[]
   });
 
-  const { data: billboards = [], isLoading } = useQuery<Billboard[]>({
+  const { data: inventories = [], isLoading } = useQuery<Billboard[]>({
     queryKey: ["/api/billboards"],
   });
 
-  // Filter billboards by inventory type and search term
-  const filteredBillboards = billboards.filter(billboard => {
-    const matchesType = billboard.inventoryType === selectedInventoryType;
+  // Filter inventories by inventory type and search term
+  const filteredInventories = inventories.filter(inventory => {
+    const matchesType = inventory.inventoryType === selectedInventoryType;
     let matchesSearch = true;
     
     if (searchTerm) {
       if (searchBy === "displayName") {
-        matchesSearch = billboard.name.toLowerCase().includes(searchTerm.toLowerCase());
+        matchesSearch = inventory.name.toLowerCase().includes(searchTerm.toLowerCase());
       } else if (searchBy === "referenceId") {
-        matchesSearch = billboard.referenceId.toLowerCase().includes(searchTerm.toLowerCase());
+        matchesSearch = inventory.referenceId.toLowerCase().includes(searchTerm.toLowerCase());
       }
     }
     
@@ -157,23 +170,32 @@ export default function RegistryPage() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredBillboards.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredInventories.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const paginatedBillboards = filteredBillboards.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const paginatedInventories = filteredInventories.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   // Get inventory type counts
-  const inventoryTypeCounts = billboards.reduce((acc, billboard) => {
-    acc[billboard.inventoryType] = (acc[billboard.inventoryType] || 0) + 1;
+  const inventoryTypeCounts = inventories.reduce((acc, inventory) => {
+    acc[inventory.inventoryType] = (acc[inventory.inventoryType] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
 
-  const inventoryTypes = ["Digital", "Classic", "Transit", "Retail", "Audio", "Street Furniture"];
+  const inventoryTypes = [
+    "Classic Billboard", 
+    "Classic Transit", 
+    "Classic Street Furniture",
+    "Digital Billboard", 
+    "Digital Transit", 
+    "Digital Street Furniture",
+    "Digital Network",
+    "Classic Network"
+  ];
   
   const columns = getColumnConfig(selectedInventoryType);
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedItems(paginatedBillboards.map(b => b.id));
+      setSelectedItems(paginatedInventories.map(i => i.id));
     } else {
       setSelectedItems([]);
     }
@@ -187,46 +209,46 @@ export default function RegistryPage() {
     }
   };
 
-  const getCellValue = (billboard: Billboard, columnKey: string) => {
+  const getCellValue = (inventory: Billboard, columnKey: string) => {
     switch (columnKey) {
       case "name":
         return (
           <div className="flex items-center space-x-3">
             <img
-              src={billboard.imageUrl}
-              alt={billboard.name}
+              src={inventory.imageUrl}
+              alt={inventory.name}
               className="w-16 h-12 rounded object-cover"
             />
             <div>
-              <div className="font-medium text-gray-900">{billboard.name}</div>
-              <div className="text-sm text-gray-500">{billboard.location}</div>
+              <div className="font-medium text-gray-900">{inventory.name}</div>
+              <div className="text-sm text-gray-500">{inventory.location}</div>
             </div>
           </div>
         );
       case "referenceId":
-        return <span className="text-sm font-mono text-gray-900">{billboard.referenceId}</span>;
+        return <span className="text-sm font-mono text-gray-900">{inventory.referenceId}</span>;
       case "size":
-        return <span className="text-sm font-medium">{billboard.size}</span>;
+        return <span className="text-sm font-medium">{inventory.size}</span>;
       case "venueType":
-        return <span className="text-sm text-gray-600">{billboard.venueType || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">{inventory.venueType || "N/A"}</span>;
       case "resolution":
         return <span className="text-sm text-gray-600">
-          {billboard.resolution ? billboard.resolution.replace(/(\d+)\s*x\s*(\d+)/i, '$1 x $2') : "N/A"}
+          {inventory.resolution ? inventory.resolution.replace(/(\d+)\s*x\s*(\d+)/i, '$1 x $2') : "N/A"}
         </span>;
       case "illumination":
-        return <span className="text-sm text-gray-600">{billboard.illumination || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">{inventory.illumination || "N/A"}</span>;
       case "routeInfo":
-        return <span className="text-sm text-gray-600">{billboard.routeInfo || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">{inventory.routeInfo || "N/A"}</span>;
       case "storeCategory":
-        return <span className="text-sm text-gray-600">{billboard.storeCategory || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">{inventory.storeCategory || "N/A"}</span>;
       case "audioFormat":
-        return <span className="text-sm text-gray-600">{billboard.audioFormat || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">{inventory.audioFormat || "N/A"}</span>;
       case "furnitureType":
-        return <span className="text-sm text-gray-600">{billboard.furnitureType || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">{inventory.furnitureType || "N/A"}</span>;
       case "format":
-        return <span className="text-sm text-gray-600">{billboard.format || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">{inventory.format || "N/A"}</span>;
       case "cpmRate":
-        return <span className="text-sm font-medium text-green-600">{billboard.cpmRate}</span>;
+        return <span className="text-sm font-medium text-green-600">{inventory.cpmRate}</span>;
       case "actions":
         return (
           <Button 
