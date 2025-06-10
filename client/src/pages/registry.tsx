@@ -88,10 +88,9 @@ export default function RegistryPage() {
     
     if (searchTerm) {
       if (searchBy === "displayName") {
-        matchesSearch = billboard.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                       billboard.location.toLowerCase().includes(searchTerm.toLowerCase());
+        matchesSearch = billboard.name.toLowerCase().includes(searchTerm.toLowerCase());
       } else if (searchBy === "referenceId") {
-        matchesSearch = billboard.id.toString().includes(searchTerm);
+        matchesSearch = billboard.referenceId.toLowerCase().includes(searchTerm.toLowerCase());
       }
     }
     
@@ -145,8 +144,8 @@ export default function RegistryPage() {
             </div>
           </div>
         );
-      case "location":
-        return <span className="text-sm text-gray-600">{billboard.location}</span>;
+      case "referenceId":
+        return <span className="text-sm font-mono text-gray-900">{billboard.referenceId}</span>;
       case "size":
         return <span className="text-sm font-medium">{billboard.size}</span>;
       case "venueType":
@@ -270,7 +269,7 @@ export default function RegistryPage() {
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <Input
-                  placeholder={`Search by ${searchBy === "displayName" ? "display name" : "reference ID"}...`}
+                  placeholder={`Search by ${searchBy === "displayName" ? "display name" : "reference ID (e.g., MW-NYC-45609)"}...`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10 w-64"

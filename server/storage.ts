@@ -304,7 +304,18 @@ export class MemStorage implements IStorage {
     const billboard: Billboard = { 
       ...insertBillboard, 
       id,
-      status: insertBillboard.status || "available"
+      status: insertBillboard.status || "available",
+      venueType: insertBillboard.venueType || null,
+      resolution: insertBillboard.resolution || null,
+      illumination: insertBillboard.illumination || null,
+      routeInfo: insertBillboard.routeInfo || null,
+      storeCategory: insertBillboard.storeCategory || null,
+      audioFormat: insertBillboard.audioFormat || null,
+      furnitureType: insertBillboard.furnitureType || null,
+      digitalPrice: insertBillboard.digitalPrice || null,
+      staticPrice: insertBillboard.staticPrice || null,
+      yearlyPrice: insertBillboard.yearlyPrice || null,
+      side: insertBillboard.side || null
     };
     this.billboards.set(id, billboard);
     return billboard;
