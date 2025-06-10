@@ -5,24 +5,87 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Bell, User, Search, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Billboard } from "@shared/schema";
 
 const ITEMS_PER_PAGE = 20;
 
+// Define column configurations for different inventory types
+const getColumnConfig = (inventoryType: string) => {
+  const baseColumns = [
+    { key: "select", label: "", width: "w-12" },
+    { key: "name", label: "Display Name", width: "w-64" },
+    { key: "location", label: "Location", width: "w-48" },
+    { key: "size", label: "Size", width: "w-24" }
+  ];
+
+  const typeSpecificColumns: Record<string, any[]> = {
+    Digital: [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "resolution", label: "Resolution", width: "w-32" },
+      { key: "digitalPrice", label: "Digital Price", width: "w-32" },
+      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
+      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+    ],
+    Classic: [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "illumination", label: "Illumination", width: "w-32" },
+      { key: "staticPrice", label: "Static Price", width: "w-32" },
+      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
+      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+    ],
+    Transit: [
+      { key: "routeInfo", label: "Route Info", width: "w-48" },
+      { key: "illumination", label: "Illumination", width: "w-32" },
+      { key: "staticPrice", label: "Price", width: "w-32" },
+      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
+      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+    ],
+    Retail: [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "storeCategory", label: "Store Category", width: "w-32" },
+      { key: "digitalPrice", label: "Digital Price", width: "w-32" },
+      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
+      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+    ],
+    Audio: [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "audioFormat", label: "Audio Format", width: "w-32" },
+      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
+      { key: "monthly4Price", label: "Monthly", width: "w-32" },
+      { key: "yearlyPrice", label: "Yearly", width: "w-32" }
+    ],
+    "Street Furniture": [
+      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "furnitureType", label: "Furniture Type", width: "w-32" },
+      { key: "digitalPrice", label: "Digital Price", width: "w-32" },
+      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
+      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+    ]
+  };
+
+  const actionColumn = { key: "actions", label: "Actions", width: "w-24" };
+  
+  return [...baseColumns, ...(typeSpecificColumns[inventoryType] || typeSpecificColumns.Digital), actionColumn];
+};
+
 export default function RegistryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
   const [searchBy, setSearchBy] = useState("displayName");
+  const [selectedInventoryType, setSelectedInventoryType] = useState("Digital");
+  const [selectedItems, setSelectedItems] = useState<number[]>([]);
 
   const { data: billboards = [], isLoading } = useQuery<Billboard[]>({
     queryKey: ["/api/billboards"],
   });
 
-  // Filter billboards
+  // Filter billboards by inventory type and search term
   const filteredBillboards = billboards.filter(billboard => {
+    const matchesType = billboard.inventoryType === selectedInventoryType;
     let matchesSearch = true;
+    
     if (searchTerm) {
       if (searchBy === "displayName") {
         matchesSearch = billboard.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -31,8 +94,8 @@ export default function RegistryPage() {
         matchesSearch = billboard.id.toString().includes(searchTerm);
       }
     }
-    const matchesType = typeFilter === "all" || billboard.type.toLowerCase() === typeFilter.toLowerCase();
-    return matchesSearch && matchesType;
+    
+    return matchesType && matchesSearch;
   });
 
   // Pagination
@@ -40,8 +103,100 @@ export default function RegistryPage() {
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedBillboards = filteredBillboards.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  const digitalCount = billboards.filter(b => b.type === "Digital").length;
-  const staticCount = billboards.filter(b => b.type === "Static").length;
+  // Get inventory type counts
+  const inventoryTypeCounts = billboards.reduce((acc, billboard) => {
+    acc[billboard.inventoryType] = (acc[billboard.inventoryType] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const inventoryTypes = ["Digital", "Classic", "Transit", "Retail", "Audio", "Street Furniture"];
+  
+  const columns = getColumnConfig(selectedInventoryType);
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedItems(paginatedBillboards.map(b => b.id));
+    } else {
+      setSelectedItems([]);
+    }
+  };
+
+  const handleSelectItem = (id: number, checked: boolean) => {
+    if (checked) {
+      setSelectedItems(prev => [...prev, id]);
+    } else {
+      setSelectedItems(prev => prev.filter(item => item !== id));
+    }
+  };
+
+  const getCellValue = (billboard: Billboard, columnKey: string) => {
+    switch (columnKey) {
+      case "name":
+        return (
+          <div className="flex items-center space-x-3">
+            <img
+              src={billboard.imageUrl}
+              alt={billboard.name}
+              className="w-16 h-12 rounded object-cover"
+            />
+            <div>
+              <div className="font-medium text-gray-900">{billboard.name}</div>
+              <div className="text-sm text-gray-500">{billboard.location}</div>
+            </div>
+          </div>
+        );
+      case "location":
+        return <span className="text-sm text-gray-600">{billboard.location}</span>;
+      case "size":
+        return <span className="text-sm font-medium">{billboard.size}</span>;
+      case "venueType":
+        return <span className="text-sm text-gray-600">{billboard.venueType || "N/A"}</span>;
+      case "resolution":
+        return <span className="text-sm text-gray-600">{billboard.resolution || "N/A"}</span>;
+      case "illumination":
+        return <span className="text-sm text-gray-600">{billboard.illumination || "N/A"}</span>;
+      case "routeInfo":
+        return <span className="text-sm text-gray-600">{billboard.routeInfo || "N/A"}</span>;
+      case "storeCategory":
+        return <span className="text-sm text-gray-600">{billboard.storeCategory || "N/A"}</span>;
+      case "audioFormat":
+        return <span className="text-sm text-gray-600">{billboard.audioFormat || "N/A"}</span>;
+      case "furnitureType":
+        return <span className="text-sm text-gray-600">{billboard.furnitureType || "N/A"}</span>;
+      case "digitalPrice":
+        return (
+          <div className="text-sm">
+            <div className="font-medium">{billboard.digitalPrice || "N/A"}</div>
+            <div className="text-gray-500">Per Day</div>
+          </div>
+        );
+      case "staticPrice":
+        return (
+          <div className="text-sm">
+            <div className="font-medium">{billboard.staticPrice || "N/A"}</div>
+            <div className="text-gray-500">Per Day</div>
+          </div>
+        );
+      case "weeklyPrice":
+        return <span className="text-sm font-medium">{billboard.weeklyPrice}</span>;
+      case "monthly4Price":
+        return <span className="text-sm font-medium">{billboard.monthly4Price}</span>;
+      case "yearlyPrice":
+        return <span className="text-sm font-medium">{billboard.yearlyPrice}</span>;
+      case "actions":
+        return (
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="text-blue-600 border-blue-200 hover:bg-blue-50"
+          >
+            Edit
+          </Button>
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -76,30 +231,27 @@ export default function RegistryPage() {
           </div>
         </header>
 
-        {/* Filter Section */}
+        {/* Inventory Type Tabs */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center justify-between mb-4">
-            {/* Type Filter Badges */}
-            <div className="flex items-center space-x-4">
-              <Badge 
-                variant={typeFilter === "digital" ? "default" : "outline"}
-                className={`cursor-pointer ${typeFilter === "digital" ? "bg-red-500 text-white" : "text-red-500 border-red-200"}`}
-                onClick={() => setTypeFilter(typeFilter === "digital" ? "all" : "digital")}
+          <div className="flex items-center space-x-2 mb-4">
+            {inventoryTypes.map((type) => (
+              <Badge
+                key={type}
+                variant={selectedInventoryType === type ? "default" : "outline"}
+                className={`cursor-pointer px-3 py-1 ${
+                  selectedInventoryType === type
+                    ? "bg-red-500 text-white"
+                    : "text-gray-600 border-gray-300 hover:border-red-300"
+                }`}
+                onClick={() => {
+                  setSelectedInventoryType(type);
+                  setCurrentPage(1);
+                  setSelectedItems([]);
+                }}
               >
-                Digital ({digitalCount})
+                {type} ({inventoryTypeCounts[type] || 0})
               </Badge>
-              <Badge 
-                variant={typeFilter === "static" ? "default" : "outline"}
-                className={`cursor-pointer ${typeFilter === "static" ? "bg-blue-500 text-white" : "text-blue-500 border-blue-200"}`}
-                onClick={() => setTypeFilter(typeFilter === "static" ? "all" : "static")}
-              >
-                Static ({staticCount})
-              </Badge>
-              <Badge variant="outline" className="text-gray-500 border-gray-200">
-                Networks
-              </Badge>
-            </div>
-
+            ))}
           </div>
 
           {/* Search and Export Section */}
@@ -124,16 +276,6 @@ export default function RegistryPage() {
                   className="pl-10 w-64"
                 />
               </div>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-32">
-                  <SelectValue placeholder="Filter" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="digital">Digital</SelectItem>
-                  <SelectItem value="static">Static</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" size="sm">Export</Button>
@@ -152,80 +294,48 @@ export default function RegistryPage() {
               <table className="w-full">
                 <thead>
                   <tr className="text-left text-sm text-gray-500 border-b">
-                    <th className="pb-3 font-medium">Display Name</th>
-                    <th className="pb-3 font-medium">Size/Description</th>
-                    <th className="pb-3 font-medium">Booking Unit</th>
-                    <th className="pb-3 font-medium">Digital Pricing</th>
-                    <th className="pb-3 font-medium">Static Pricing</th>
-                    <th className="pb-3 font-medium">Billing</th>
-                    <th className="pb-3 font-medium">Actions</th>
+                    {columns.map((column) => (
+                      <th key={column.key} className={`pb-3 font-medium ${column.width}`}>
+                        {column.key === "select" ? (
+                          <Checkbox
+                            checked={selectedItems.length === paginatedBillboards.length && paginatedBillboards.length > 0}
+                            onCheckedChange={handleSelectAll}
+                          />
+                        ) : (
+                          column.label
+                        )}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {isLoading ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-gray-500">
+                      <td colSpan={columns.length} className="py-8 text-center text-gray-500">
                         Loading billboards...
                       </td>
                     </tr>
                   ) : paginatedBillboards.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-gray-500">
-                        No billboards found matching your criteria
+                      <td colSpan={columns.length} className="py-8 text-center text-gray-500">
+                        No {selectedInventoryType.toLowerCase()} inventory found
                       </td>
                     </tr>
                   ) : (
                     paginatedBillboards.map((billboard) => (
                       <tr key={billboard.id} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-4">
-                          <div className="flex items-center space-x-3">
-                            <img
-                              src={billboard.imageUrl}
-                              alt={billboard.name}
-                              className="w-16 h-12 rounded object-cover"
-                            />
-                            <div>
-                              <div className="font-medium text-gray-900">{billboard.name}</div>
-                              <div className="text-sm text-gray-500">{billboard.location}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-4">
-                          <div className="text-sm">
-                            <div className="font-medium">{billboard.size}</div>
-                            <div className="text-gray-500">{billboard.type}</div>
-                          </div>
-                        </td>
-                        <td className="py-4">
-                          <div className="text-sm text-gray-600">Per Slot</div>
-                        </td>
-                        <td className="py-4">
-                          <div className="text-sm">
-                            <div className="font-medium">{billboard.digitalPrice}</div>
-                            <div className="text-gray-500">Per Day</div>
-                          </div>
-                        </td>
-                        <td className="py-4">
-                          <div className="text-sm">
-                            <div className="font-medium">{billboard.staticPrice}</div>
-                            <div className="text-gray-500">Per Day</div>
-                          </div>
-                        </td>
-                        <td className="py-4">
-                          <div className="text-sm text-gray-600">
-                            <div>W: {billboard.weeklyPrice}</div>
-                            <div>M: {billboard.monthly4Price}</div>
-                          </div>
-                        </td>
-                        <td className="py-4">
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            className="text-blue-600 border-blue-200 hover:bg-blue-50"
-                          >
-                            Edit
-                          </Button>
-                        </td>
+                        {columns.map((column) => (
+                          <td key={column.key} className={`py-4 ${column.width}`}>
+                            {column.key === "select" ? (
+                              <Checkbox
+                                checked={selectedItems.includes(billboard.id)}
+                                onCheckedChange={(checked) => handleSelectItem(billboard.id, checked as boolean)}
+                              />
+                            ) : (
+                              getCellValue(billboard, column.key)
+                            )}
+                          </td>
+                        ))}
                       </tr>
                     ))
                   )}
@@ -236,7 +346,7 @@ export default function RegistryPage() {
             {/* Pagination */}
             <div className="mt-6 flex items-center justify-between">
               <div className="text-sm text-gray-500">
-                Showing {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, filteredBillboards.length)} of {filteredBillboards.length} billboards
+                Showing {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, filteredBillboards.length)} of {filteredBillboards.length} {selectedInventoryType.toLowerCase()} billboards
               </div>
               
               <div className="flex items-center space-x-2">

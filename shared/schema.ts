@@ -27,15 +27,22 @@ export const billboards = pgTable("billboards", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   location: text("location").notNull(),
+  inventoryType: text("inventory_type").notNull(), // Digital, Classic, Transit, Retail, Audio, Street Furniture
   size: text("size").notNull(),
-  type: text("type").notNull(),
-  digitalPrice: text("digital_price").notNull(),
-  staticPrice: text("static_price").notNull(),
+  venueType: text("venue_type"), // Not applicable for Transit
+  resolution: text("resolution"), // Only for Digital
+  illumination: text("illumination"), // For Classic/Static
+  routeInfo: text("route_info"), // For Transit
+  storeCategory: text("store_category"), // For Retail
+  audioFormat: text("audio_format"), // For Audio
+  furnitureType: text("furniture_type"), // For Street Furniture
+  digitalPrice: text("digital_price"),
+  staticPrice: text("static_price"),
   weeklyPrice: text("weekly_price").notNull(),
   monthly4Price: text("monthly_4_price").notNull(),
   yearlyPrice: text("yearly_price").notNull(),
   mapCoordinates: text("map_coordinates").notNull(),
-  side: text("side").notNull(),
+  side: text("side"),
   imageUrl: text("image_url").notNull(),
   status: text("status").notNull().default("available"),
 });
