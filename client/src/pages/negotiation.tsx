@@ -76,6 +76,9 @@ export default function NegotiationPage() {
     3: "500.00"
   });
 
+  // Ad Plays values state
+  const [adPlaysValues, setAdPlaysValues] = useState<{ [key: number]: string }>({});
+
   // Discount types state (percentage or amount)
   const [discountTypes, setDiscountTypes] = useState<{ [key: number]: string }>({
     0: "percent",
@@ -441,6 +444,16 @@ export default function NegotiationPage() {
     }));
   };
 
+  const handleAdPlaysChange = (index: number, value: string) => {
+    // Allow numbers, hyphens for ranges, and spaces
+    const formattedValue = value.replace(/[^0-9\-\s]/g, '');
+    
+    setAdPlaysValues(prev => ({
+      ...prev,
+      [index]: formattedValue
+    }));
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -679,8 +692,14 @@ export default function NegotiationPage() {
                         )}
                         {/* Ad Plays - Per Row */}
                         {visibleColumns.adPlays && (
-                          <td className="px-4 py-4 text-sm text-gray-900">
-                            {item.adPlays > 0 ? item.adPlays.toLocaleString() : 'N/A'}
+                          <td className="px-4 py-4">
+                            <Input
+                              type="text"
+                              value={adPlaysValues[index] || (item.adPlays > 0 ? item.adPlays.toString() : '')}
+                              onChange={(e) => handleAdPlaysChange(index, e.target.value)}
+                              className="w-32 text-sm"
+                              placeholder="e.g. 500 or 100-1000"
+                            />
                           </td>
                         )}
                         {/* Schedule Rate Card - Per Row */}
