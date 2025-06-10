@@ -47,7 +47,7 @@ export class MemStorage implements IStorage {
         inventoryType: "Digital",
         size: "14x48",
         venueType: "Outdoor Billboard",
-        resolution: "4K Ultra HD",
+        resolution: "1920 x 1080",
         illumination: null,
         routeInfo: null,
         storeCategory: null,

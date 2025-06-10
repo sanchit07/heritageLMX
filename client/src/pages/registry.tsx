@@ -71,43 +71,36 @@ const getColumnConfig = (inventoryType: string) => {
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "resolution", label: "Resolution", width: "w-32" },
       { key: "digitalPrice", label: "Digital Price", width: "w-32" },
-      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
-      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Classic: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "illumination", label: "Illumination", width: "w-32" },
       { key: "staticPrice", label: "Static Price", width: "w-32" },
-      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
-      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Transit: [
       { key: "routeInfo", label: "Route Info", width: "w-48" },
       { key: "illumination", label: "Illumination", width: "w-32" },
       { key: "staticPrice", label: "Price", width: "w-32" },
-      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
-      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Retail: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "storeCategory", label: "Store Category", width: "w-32" },
       { key: "digitalPrice", label: "Digital Price", width: "w-32" },
-      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
-      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Audio: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "audioFormat", label: "Audio Format", width: "w-32" },
-      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
-      { key: "monthly4Price", label: "Monthly", width: "w-32" },
-      { key: "yearlyPrice", label: "Yearly", width: "w-32" }
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     "Street Furniture": [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "furnitureType", label: "Furniture Type", width: "w-32" },
       { key: "digitalPrice", label: "Digital Price", width: "w-32" },
-      { key: "weeklyPrice", label: "Weekly", width: "w-32" },
-      { key: "monthly4Price", label: "Monthly", width: "w-32" }
+      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ]
   };
 
@@ -198,7 +191,9 @@ export default function RegistryPage() {
       case "venueType":
         return <span className="text-sm text-gray-600">{billboard.venueType || "N/A"}</span>;
       case "resolution":
-        return <span className="text-sm text-gray-600">{billboard.resolution || "N/A"}</span>;
+        return <span className="text-sm text-gray-600">
+          {billboard.resolution ? billboard.resolution.replace(/(\d+)\s*x\s*(\d+)/i, '$1 x $2') : "N/A"}
+        </span>;
       case "illumination":
         return <span className="text-sm text-gray-600">{billboard.illumination || "N/A"}</span>;
       case "routeInfo":
@@ -223,12 +218,8 @@ export default function RegistryPage() {
             <div className="text-gray-500">Per Day</div>
           </div>
         );
-      case "weeklyPrice":
-        return <span className="text-sm font-medium">{billboard.weeklyPrice}</span>;
-      case "monthly4Price":
-        return <span className="text-sm font-medium">{billboard.monthly4Price}</span>;
-      case "yearlyPrice":
-        return <span className="text-sm font-medium">{billboard.yearlyPrice}</span>;
+      case "cpmRate":
+        return <span className="text-sm font-medium text-green-600">{billboard.cpmRate}</span>;
       case "actions":
         return (
           <Button 
