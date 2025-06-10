@@ -299,6 +299,47 @@ export default function PlanCampaignPage() {
     createCampaignMutation.mutate(campaignPayload);
   };
 
+  const handleGenerateProposal = () => {
+    // Create campaign with proposal preferences
+    const campaignWithProposal = {
+      name: campaignData.name,
+      dealType: "Campaign",
+      duration: `${campaignData.startDate} - ${campaignData.endDate}`,
+      status: "Draft",
+      sites: selectedSites.length,
+      budget: totalEstimation.totalPrice,
+      impressions: totalEstimation.impressions,
+      selectedSites,
+      proposalPreferences
+    };
+
+    // Generate proposal and navigate to review page
+    createCampaignMutation.mutate(campaignWithProposal, {
+      onSuccess: (newCampaign) => {
+        toast({
+          title: "Proposal Generated",
+          description: "Campaign proposal has been generated successfully.",
+        });
+        setLocation(`/deals/proposal?id=${newCampaign.id}`);
+      },
+      onError: (error) => {
+        toast({
+          title: "Error",
+          description: "Failed to generate proposal. Please try again.",
+          variant: "destructive",
+        });
+      }
+    });
+  };
+
+  const handleAgentModePreferences = (preferences: ProposalPreferences) => {
+    setProposalPreferences(preferences);
+    toast({
+      title: "Agent Mode Updated",
+      description: "Proposal preferences have been saved.",
+    });
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
@@ -1030,6 +1071,14 @@ export default function PlanCampaignPage() {
           open={showFilters}
           onOpenChange={setShowFilters}
           onApplyFilters={handleFilterApply}
+        />
+
+        {/* Agent Mode Dialog */}
+        <AgentModeDialog
+          open={agentModeDialogOpen}
+          onOpenChange={setAgentModeDialogOpen}
+          onSave={handleAgentModePreferences}
+          currentPreferences={proposalPreferences || undefined}
         />
       </div>
     </div>

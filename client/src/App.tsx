@@ -10,6 +10,7 @@ import EditInventoryPage from "@/pages/edit-inventory";
 import CampaignsPage from "@/pages/campaigns";
 import PlanCampaignPage from "@/pages/plan-campaign";
 import ReviewCampaignPage from "@/pages/review-campaign";
+import ProposalPage from "@/pages/proposal";
 import NegotiationPage from "@/pages/negotiation";
 import PlaceholderPage from "@/pages/placeholder";
 import NotFound from "@/pages/not-found";
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/deals" component={() => <PlaceholderPage title="Deals" />} />
       <Route path="/deals/quick-quotation" component={() => <PlaceholderPage title="Quick Quotation" />} />
       <Route path="/deals/plan-campaign" component={PlanCampaignPage} />
+      <Route path="/deals/proposal" component={ProposalPage} />
       <Route path="/measure" component={() => <PlaceholderPage title="Measure" />} />
       <Route path="/content" component={() => <PlaceholderPage title="Content Suite" />} />
       <Route path="/manage-dsp" component={() => <PlaceholderPage title="Manage DSP" />} />
