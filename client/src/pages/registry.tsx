@@ -70,7 +70,7 @@ const getColumnConfig = (inventoryType: string) => {
     Digital: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "resolution", label: "Resolution", width: "w-32" },
-      { key: "digitalPrice", label: "Digital Price", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Classic: [

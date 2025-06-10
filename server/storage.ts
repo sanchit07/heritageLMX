@@ -78,6 +78,7 @@ export class MemStorage implements IStorage {
         storeCategory: null,
         audioFormat: null,
         furnitureType: null,
+        format: "LCD",
         digitalPrice: "$1,800",
         staticPrice: null,
         weeklyPrice: "$10,000",

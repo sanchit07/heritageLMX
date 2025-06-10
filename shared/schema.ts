@@ -37,6 +37,7 @@ export const billboards = pgTable("billboards", {
   storeCategory: text("store_category"), // For Retail
   audioFormat: text("audio_format"), // For Audio
   furnitureType: text("furniture_type"), // For Street Furniture
+  format: text("format"), // Display format (LED, LCD, Static, etc.)
   digitalPrice: text("digital_price"),
   staticPrice: text("static_price"),
   weeklyPrice: text("weekly_price").notNull(),
