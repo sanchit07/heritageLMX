@@ -6,10 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
 import { MapPin, Upload, Clock, Settings, TrendingUp, Zap } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 interface AddInventoryFormProps {
@@ -166,13 +164,19 @@ export function AddInventoryForm({ open, onOpenChange, inventoryType }: AddInven
 
   const createInventoryMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/billboards", {
+      const response = await fetch("/api/billboards", {
         method: "POST",
-        body: JSON.stringify(data),
         headers: {
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       });
+      
+      if (!response.ok) {
+        throw new Error("Failed to create inventory");
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({

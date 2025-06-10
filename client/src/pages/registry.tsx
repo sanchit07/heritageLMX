@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AddInventoryForm } from "@/components/add-inventory-form";
+import { AddInventoryForm } from "@/components/add-inventory-form-simple";
 import type { Billboard } from "@shared/schema";
 
 const ITEMS_PER_PAGE = 20;
