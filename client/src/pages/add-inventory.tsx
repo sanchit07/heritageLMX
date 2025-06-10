@@ -665,7 +665,7 @@ export default function AddInventoryPage() {
             <div className="bg-white rounded-lg shadow-sm border mb-6 p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl font-semibold">EDIT INVENTORY</span>
+                  <span className="text-xl font-semibold">ADD INVENTORY</span>
                   <span className="text-blue-600 text-sm">{inventoryType.toUpperCase()}</span>
                 </div>
                 <div className="text-sm text-gray-500">
