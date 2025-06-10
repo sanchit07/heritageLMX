@@ -627,7 +627,7 @@ export default function RegistryPage() {
               <Button variant="outline" size="sm">Export</Button>
               <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                 <Plus className="w-4 h-4 mr-2" />
-                ADD BILLBOARD
+                ADD INVENTORY
               </Button>
             </div>
           </div>
@@ -644,7 +644,7 @@ export default function RegistryPage() {
                       <th key={column.key} className={`pb-3 font-medium ${column.width}`}>
                         {column.key === "select" ? (
                           <Checkbox
-                            checked={selectedItems.length === paginatedBillboards.length && paginatedBillboards.length > 0}
+                            checked={selectedItems.length === paginatedInventories.length && paginatedInventories.length > 0}
                             onCheckedChange={handleSelectAll}
                           />
                         ) : (
@@ -658,27 +658,27 @@ export default function RegistryPage() {
                   {isLoading ? (
                     <tr>
                       <td colSpan={columns.length} className="py-8 text-center text-gray-500">
-                        Loading billboards...
+                        Loading inventories...
                       </td>
                     </tr>
-                  ) : paginatedBillboards.length === 0 ? (
+                  ) : paginatedInventories.length === 0 ? (
                     <tr>
                       <td colSpan={columns.length} className="py-8 text-center text-gray-500">
                         No {selectedInventoryType.toLowerCase()} inventory found
                       </td>
                     </tr>
                   ) : (
-                    paginatedBillboards.map((billboard) => (
-                      <tr key={billboard.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    paginatedInventories.map((inventory) => (
+                      <tr key={inventory.id} className="border-b border-gray-100 hover:bg-gray-50">
                         {columns.map((column) => (
                           <td key={column.key} className={`py-4 ${column.width}`}>
                             {column.key === "select" ? (
                               <Checkbox
-                                checked={selectedItems.includes(billboard.id)}
-                                onCheckedChange={(checked) => handleSelectItem(billboard.id, checked as boolean)}
+                                checked={selectedItems.includes(inventory.id)}
+                                onCheckedChange={(checked) => handleSelectItem(inventory.id, checked as boolean)}
                               />
                             ) : (
-                              getCellValue(billboard, column.key)
+                              getCellValue(inventory, column.key)
                             )}
                           </td>
                         ))}
@@ -692,12 +692,12 @@ export default function RegistryPage() {
             {/* Pagination */}
             <div className="mt-6 flex items-center justify-between">
               <div className="text-sm text-gray-500">
-                Showing {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, filteredBillboards.length)} of {filteredBillboards.length} {selectedInventoryType.toLowerCase()} billboards
+                Showing {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, filteredInventories.length)} of {filteredInventories.length} {selectedInventoryType.toLowerCase()} inventories
               </div>
               
               <div className="flex items-center space-x-2">
                 <div className="text-sm text-gray-500 mr-4">
-                  Current Page: {currentPage} of {totalPages} billboards
+                  Current Page: {currentPage} of {totalPages} pages
                 </div>
                 
                 <div className="flex items-center space-x-1">
