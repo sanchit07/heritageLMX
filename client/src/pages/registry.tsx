@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Sidebar } from "@/components/sidebar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,51 @@ import { Bell, User, Search, Plus, ChevronLeft, ChevronRight, Filter, Settings }
 import type { Billboard } from "@shared/schema";
 
 const ITEMS_PER_PAGE = 20;
+
+// Define all available columns for each inventory type
+const getAvailableColumns = (inventoryType: string) => {
+  const baseColumns = [
+    "Board Name", "Reference ID", "Size"
+  ];
+
+  const typeSpecificColumns: Record<string, string[]> = {
+    Digital: [
+      "Venue Type", "Panel Format", "State", "City", "No. Of Panel", "No. Of Screens",
+      "Player Software", "Screen Start Time", "Screen End Time", "Lead Time (Days)",
+      "Spot Duration", "Spots per Hour", "No. of Clients / Loop", "Loop Duration (sec)",
+      "Maximum Spots per day", "Minimum Spots per day", "Mode of Operation",
+      "Spots for sale", "Programmatic Enabled", "Available Days", "Exposure",
+      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)", "Spots"
+    ],
+    Classic: [
+      "Venue Type", "Illumination", "State", "City", "Material Type", "Installation Type",
+      "Visibility", "Traffic Count", "Lead Time (Days)", "Available Days",
+      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
+    ],
+    Transit: [
+      "Route Info", "Vehicle Type", "State", "City", "Illumination", "Material Type",
+      "Operating Hours", "Route Coverage", "Lead Time (Days)", "Available Days",
+      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
+    ],
+    Retail: [
+      "Venue Type", "Store Category", "State", "City", "Resolution", "Screen Size",
+      "Operating Hours", "Foot Traffic", "Lead Time (Days)", "Available Days",
+      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
+    ],
+    Audio: [
+      "Venue Type", "Audio Format", "State", "City", "Frequency", "Operating Hours",
+      "Audience Demographics", "Lead Time (Days)", "Available Days",
+      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
+    ],
+    "Street Furniture": [
+      "Venue Type", "Furniture Type", "State", "City", "Resolution", "Illumination",
+      "Operating Hours", "Pedestrian Traffic", "Lead Time (Days)", "Available Days",
+      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
+    ]
+  };
+
+  return [...baseColumns, ...(typeSpecificColumns[inventoryType] || typeSpecificColumns.Digital)];
+};
 
 // Define column configurations for different inventory types
 const getColumnConfig = (inventoryType: string) => {
@@ -76,6 +122,7 @@ export default function RegistryPage() {
   const [searchBy, setSearchBy] = useState("displayName");
   const [selectedInventoryType, setSelectedInventoryType] = useState("Digital");
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
+  const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
 
   const { data: billboards = [], isLoading } = useQuery<Billboard[]>({
     queryKey: ["/api/billboards"],
@@ -276,28 +323,88 @@ export default function RegistryPage() {
                     className="pl-10 w-64"
                   />
                 </div>
-                <Button variant="outline" size="sm" className="flex items-center space-x-2">
-                  <Filter className="w-4 h-4" />
-                  <span>Filter</span>
-                </Button>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Filter className="w-4 h-4" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-80">
+                    <div className="space-y-4">
+                      <h4 className="font-medium">Filter Options</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <Checkbox id="filter-available" />
+                          <label htmlFor="filter-available" className="text-sm">Available Only</label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox id="filter-premium" />
+                          <label htmlFor="filter-premium" className="text-sm">Premium Locations</label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox id="filter-digital" />
+                          <label htmlFor="filter-digital" className="text-sm">Digital Displays</label>
+                        </div>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <Select>
-                <SelectTrigger className="w-48">
-                  <div className="flex items-center space-x-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm">
                     <Settings className="w-4 h-4" />
-                    <SelectValue placeholder="Modify Table Header" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">Modify Table Header</h4>
+                      <div className="flex space-x-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setSelectedColumns(getAvailableColumns(selectedInventoryType))}
+                        >
+                          Select All
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setSelectedColumns([])}
+                        >
+                          Clear All
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto">
+                      {getAvailableColumns(selectedInventoryType).map((column) => (
+                        <div key={column} className="flex items-center space-x-2">
+                          <Checkbox 
+                            id={`column-${column}`}
+                            checked={selectedColumns.includes(column)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedColumns(prev => [...prev, column]);
+                              } else {
+                                setSelectedColumns(prev => prev.filter(col => col !== column));
+                              }
+                            }}
+                          />
+                          <label 
+                            htmlFor={`column-${column}`} 
+                            className="text-sm cursor-pointer"
+                          >
+                            {column}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="show-all">Show All Columns</SelectItem>
-                  <SelectItem value="hide-venue">Hide Venue Type</SelectItem>
-                  <SelectItem value="hide-resolution">Hide Resolution</SelectItem>
-                  <SelectItem value="hide-prices">Hide Price Columns</SelectItem>
-                  <SelectItem value="custom">Custom Selection</SelectItem>
-                </SelectContent>
-              </Select>
+                </PopoverContent>
+              </Popover>
               <Button variant="outline" size="sm">Export</Button>
               <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                 <Plus className="w-4 h-4 mr-2" />
