@@ -39,8 +39,8 @@ export const billboards = pgTable("billboards", {
   furnitureType: text("furniture_type"), // For Street Furniture
   digitalPrice: text("digital_price"),
   staticPrice: text("static_price"),
-  weeklyPrice: text("weekly_price"),
-  monthly4Price: text("monthly_4_price"),
+  weeklyPrice: text("weekly_price").notNull(),
+  monthly4Price: text("monthly_4_price").notNull(),
   yearlyPrice: text("yearly_price"),
   cpmRate: text("cpm_rate"),
   mapCoordinates: text("map_coordinates").notNull(),
