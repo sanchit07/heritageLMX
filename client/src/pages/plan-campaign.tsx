@@ -50,6 +50,7 @@ interface SiteSchedule {
 export default function PlanCampaignPage() {
   const [location, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
+  const [scheduleStep, setScheduleStep] = useState(1); // 1: Digital, 2: Classic, 3: Done
   const [showFilters, setShowFilters] = useState(false);
   const [showScheduleDialog, setShowScheduleDialog] = useState(false);
   const [selectedSiteForSchedule, setSelectedSiteForSchedule] = useState<SelectedSite | null>(null);
@@ -248,6 +249,25 @@ export default function PlanCampaignPage() {
     setFilters(filterData);
     // Apply filters to the site list
     console.log('Filters applied:', filterData);
+  };
+
+  const handleScheduleNext = () => {
+    if (scheduleStep === 1 && selectedSites.filter(s => s.type === 'Classic').length > 0) {
+      setScheduleStep(2); // Move to Classic Sites
+    } else if (scheduleStep === 2) {
+      setScheduleStep(3); // Move to Done
+    } else {
+      // If no classic sites, go directly to done or complete campaign
+      handleSubmit();
+    }
+  };
+
+  const handleSchedulePrevious = () => {
+    if (scheduleStep === 2) {
+      setScheduleStep(1); // Back to Digital Sites
+    } else if (scheduleStep === 1) {
+      setCurrentStep(2); // Back to Site Selection
+    }
   };
 
   const filteredSites = availableSites?.filter(site => 
@@ -659,25 +679,48 @@ export default function PlanCampaignPage() {
                   
                   <div className="flex items-center gap-8 mb-8">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium">1</div>
-                      <span className="text-blue-600 font-medium">Digital Site</span>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                        scheduleStep === 1 ? 'bg-blue-600 text-white' : scheduleStep > 1 ? 'bg-green-600 text-white' : 'bg-gray-300 text-gray-600'
+                      }`}>
+                        {scheduleStep > 1 ? '✓' : '1'}
+                      </div>
+                      <span className={scheduleStep === 1 ? 'text-blue-600 font-medium' : 'text-gray-600'}>Digital Site</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center text-sm font-medium">2</div>
-                      <span className="text-gray-600">Classic Site</span>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                        scheduleStep === 2 ? 'bg-blue-600 text-white' : scheduleStep > 2 ? 'bg-green-600 text-white' : 'bg-gray-300 text-gray-600'
+                      }`}>
+                        {scheduleStep > 2 ? '✓' : '2'}
+                      </div>
+                      <span className={scheduleStep === 2 ? 'text-blue-600 font-medium' : 'text-gray-600'}>Classic Site</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center text-sm font-medium">3</div>
-                      <span className="text-gray-600">Done</span>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                        scheduleStep === 3 ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600'
+                      }`}>
+                        3
+                      </div>
+                      <span className={scheduleStep === 3 ? 'text-blue-600 font-medium' : 'text-gray-600'}>Done</span>
                     </div>
-                    <div className="ml-auto">
-                      <Button className="bg-blue-600 hover:bg-blue-700">Next</Button>
+                    <div className="ml-auto flex gap-2">
+                      {scheduleStep > 1 && (
+                        <Button variant="outline" onClick={handleSchedulePrevious}>
+                          Previous
+                        </Button>
+                      )}
+                      <Button 
+                        className="bg-blue-600 hover:bg-blue-700"
+                        onClick={handleScheduleNext}
+                      >
+                        {scheduleStep === 3 ? 'Generate Proposal' : 'Next'}
+                      </Button>
                     </div>
                   </div>
 
                   {/* Digital Sites Section */}
-                  <div className="mb-8">
-                    <h3 className="text-lg font-semibold mb-4">Digital</h3>
+                  {scheduleStep === 1 && (
+                    <div className="mb-8">
+                      <h3 className="text-lg font-semibold mb-4">Digital</h3>
                     
                     <div className="space-y-6">
                       {selectedSites.filter(s => s.type === 'Digital').map((site, siteIndex) => (
@@ -816,10 +859,11 @@ export default function PlanCampaignPage() {
                         </div>
                       ))}
                     </div>
-                  </div>
+                    </div>
+                  )}
 
                   {/* Classic Sites Section */}
-                  {selectedSites.filter(s => s.type === 'Classic').length > 0 && (
+                  {scheduleStep === 2 && selectedSites.filter(s => s.type === 'Classic').length > 0 && (
                     <div className="mb-8">
                       <h3 className="text-lg font-semibold mb-4">Classic</h3>
                       
@@ -934,6 +978,23 @@ export default function PlanCampaignPage() {
                           </div>
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* Done Step */}
+                  {scheduleStep === 3 && (
+                    <div className="text-center py-12">
+                      <div className="text-lg font-semibold text-green-600 mb-4">Campaign Scheduling Complete!</div>
+                      <div className="text-gray-600 mb-6">
+                        All selected sites have been scheduled. Ready to generate proposal.
+                      </div>
+                      <Button 
+                        onClick={handleSubmit} 
+                        disabled={createCampaignMutation.isPending}
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        {createCampaignMutation.isPending ? "Generating..." : "Generate Final Proposal"}
+                      </Button>
                     </div>
                   )}
                 </div>
