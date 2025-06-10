@@ -221,6 +221,7 @@ export default function RegistryPage() {
             variant="outline" 
             size="sm"
             className="text-blue-600 border-blue-200 hover:bg-blue-50"
+            onClick={() => setLocation(`/edit-inventory/${inventory.id}`)}
           >
             Edit
           </Button>
