@@ -68,13 +68,65 @@ export default function PlanCampaignPage() {
     targetAudience: []
   });
 
-  const [selectedSites, setSelectedSites] = useState<SelectedSite[]>([]);
+  const [selectedSites, setSelectedSites] = useState<SelectedSite[]>([
+    {
+      id: 1,
+      name: "Adworks Board",
+      location: "Kuala Lumpur",
+      impressions: 491400,
+      uniqueReach: 168683,
+      price: 1500,
+      type: "Digital",
+      schedules: []
+    },
+    {
+      id: 2,
+      name: "SOLOW - Screen A TEST",
+      location: "Baja California",
+      impressions: 2014029,
+      uniqueReach: 187197,
+      price: 7200,
+      type: "Digital",
+      schedules: []
+    },
+    {
+      id: 3,
+      name: "Demo - Static - Bus - 1",
+      location: "Pulau Pinang",
+      impressions: 3233261,
+      uniqueReach: 371520,
+      price: 5999,
+      type: "Classic",
+      schedules: []
+    }
+  ]);
   const [filters, setFilters] = useState({
     venueType: [],
     location: [],
     siteType: [],
     screenType: []
   });
+
+  // Initialize selected sites with default schedules when moving to schedule step
+  useEffect(() => {
+    if (currentStep === 3 && selectedSites.length > 0) {
+      setSelectedSites(prev => prev.map(site => {
+        if (site.schedules.length === 0) {
+          const defaultSchedule: SiteSchedule = {
+            id: `default_${site.id}`,
+            startDate: campaignData.startDate,
+            endDate: campaignData.endDate,
+            playDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            timeSlots: ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'],
+            spotsPerLoop: 10,
+            totalSpots: 7200
+          };
+          return { ...site, schedules: [defaultSchedule] };
+        }
+        return site;
+      }));
+    }
+  }, [currentStep, campaignData.startDate, campaignData.endDate]);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -174,6 +226,22 @@ export default function PlanCampaignPage() {
       
       setSelectedSiteForSchedule(null);
     }
+  };
+
+  const handleScheduleEdit = (siteId: number, scheduleId: string) => {
+    const site = selectedSites.find(s => s.id === siteId);
+    if (site) {
+      setSelectedSiteForSchedule(site);
+      setShowScheduleDialog(true);
+    }
+  };
+
+  const handleScheduleRemove = (siteId: number, scheduleId: string) => {
+    setSelectedSites(prev => prev.map(site => 
+      site.id === siteId 
+        ? { ...site, schedules: site.schedules.filter(s => s.id !== scheduleId) }
+        : site
+    ));
   };
 
   const handleFilterApply = (filterData: any) => {
@@ -688,8 +756,21 @@ export default function PlanCampaignPage() {
                                     <div className="flex items-center justify-between mb-2">
                                       <div className="font-medium">Schedule {scheduleIndex + 1}</div>
                                       <div className="flex items-center gap-2">
-                                        <Button variant="outline" size="sm">Edit</Button>
-                                        <Button variant="outline" size="sm" className="text-red-600">Remove</Button>
+                                        <Button 
+                                          variant="outline" 
+                                          size="sm"
+                                          onClick={() => handleScheduleEdit(site.id, schedule.id)}
+                                        >
+                                          Edit
+                                        </Button>
+                                        <Button 
+                                          variant="outline" 
+                                          size="sm" 
+                                          className="text-red-600"
+                                          onClick={() => handleScheduleRemove(site.id, schedule.id)}
+                                        >
+                                          Remove
+                                        </Button>
                                       </div>
                                     </div>
                                     <div className="text-sm text-gray-600">
@@ -807,8 +888,21 @@ export default function PlanCampaignPage() {
                                       <div className="flex items-center justify-between mb-2">
                                         <div className="font-medium">Schedule {scheduleIndex + 1}</div>
                                         <div className="flex items-center gap-2">
-                                          <Button variant="outline" size="sm">Edit</Button>
-                                          <Button variant="outline" size="sm" className="text-red-600">Remove</Button>
+                                          <Button 
+                                            variant="outline" 
+                                            size="sm"
+                                            onClick={() => handleScheduleEdit(site.id, schedule.id)}
+                                          >
+                                            Edit
+                                          </Button>
+                                          <Button 
+                                            variant="outline" 
+                                            size="sm" 
+                                            className="text-red-600"
+                                            onClick={() => handleScheduleRemove(site.id, schedule.id)}
+                                          >
+                                            Remove
+                                          </Button>
                                         </div>
                                       </div>
                                       <div className="text-sm text-gray-600">
@@ -854,6 +948,8 @@ export default function PlanCampaignPage() {
           onOpenChange={setShowScheduleDialog}
           siteName={selectedSiteForSchedule?.name || ""}
           onSave={handleScheduleSave}
+          campaignStartDate={campaignData.startDate}
+          campaignEndDate={campaignData.endDate}
         />
 
         {/* Filter Dialog */}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,9 @@ interface ScheduleDialogProps {
   onOpenChange: (open: boolean) => void;
   siteName: string;
   onSave: (schedule: ScheduleData) => void;
+  existingSchedule?: ScheduleData | null;
+  campaignStartDate?: string;
+  campaignEndDate?: string;
 }
 
 interface ScheduleData {
@@ -41,12 +44,25 @@ const TIME_SLOTS = [
   '00:00', '01:00'
 ];
 
-export function ScheduleDialog({ open, onOpenChange, siteName, onSave }: ScheduleDialogProps) {
-  const [startDate, setStartDate] = useState<Date>(new Date('2025-06-10'));
-  const [endDate, setEndDate] = useState<Date>(new Date('2025-07-17'));
-  const [selectedDays, setSelectedDays] = useState<string[]>(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
+export function ScheduleDialog({ open, onOpenChange, siteName, onSave, existingSchedule, campaignStartDate, campaignEndDate }: ScheduleDialogProps) {
+  const [startDate, setStartDate] = useState<Date>(new Date(campaignStartDate || '2025-06-10'));
+  const [endDate, setEndDate] = useState<Date>(new Date(campaignEndDate || '2025-07-17'));
+  const [selectedDays, setSelectedDays] = useState<string[]>(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
   const [scheduleType, setScheduleType] = useState('Dayparts');
-  const [selectedTimeSlots, setSelectedTimeSlots] = useState<string[]>(['14:00', '15:00', '16:00']);
+  const [selectedTimeSlots, setSelectedTimeSlots] = useState<string[]>(['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00']);
+
+  // Initialize with existing schedule data if editing
+  useEffect(() => {
+    if (existingSchedule) {
+      setStartDate(new Date(existingSchedule.startDate));
+      setEndDate(new Date(existingSchedule.endDate));
+      setSelectedDays(existingSchedule.selectedDays);
+      setSelectedTimeSlots(existingSchedule.timeSlots.map(slot => slot.start));
+    } else if (campaignStartDate && campaignEndDate) {
+      setStartDate(new Date(campaignStartDate));
+      setEndDate(new Date(campaignEndDate));
+    }
+  }, [existingSchedule, campaignStartDate, campaignEndDate]);
 
   const toggleDay = (dayId: string) => {
     setSelectedDays(prev => 
