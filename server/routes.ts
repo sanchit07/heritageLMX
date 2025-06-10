@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCampaignSchema } from "@shared/schema";
+import { insertCampaignSchema, insertBillboardSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all campaigns
@@ -75,6 +75,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete campaign" });
+    }
+  });
+
+  // Billboard routes
+  // Get all billboards
+  app.get("/api/billboards", async (req, res) => {
+    try {
+      const billboards = await storage.getAllBillboards();
+      res.json(billboards);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch billboards" });
+    }
+  });
+
+  // Get single billboard
+  app.get("/api/billboards/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const billboard = await storage.getBillboard(id);
+      
+      if (!billboard) {
+        return res.status(404).json({ message: "Billboard not found" });
+      }
+      
+      res.json(billboard);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch billboard" });
+    }
+  });
+
+  // Create new billboard
+  app.post("/api/billboards", async (req, res) => {
+    try {
+      const validatedData = insertBillboardSchema.parse(req.body);
+      const billboard = await storage.createBillboard(validatedData);
+      res.status(201).json(billboard);
+    } catch (error) {
+      if (error instanceof Error && error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid billboard data", errors: error });
+      }
+      res.status(500).json({ message: "Failed to create billboard" });
+    }
+  });
+
+  // Update billboard
+  app.patch("/api/billboards/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const billboard = await storage.updateBillboard(id, req.body);
+      
+      if (!billboard) {
+        return res.status(404).json({ message: "Billboard not found" });
+      }
+      
+      res.json(billboard);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update billboard" });
+    }
+  });
+
+  // Delete billboard
+  app.delete("/api/billboards/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteBillboard(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Billboard not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete billboard" });
     }
   });
 

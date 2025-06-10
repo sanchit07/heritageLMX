@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import DashboardPage from "@/pages/dashboard";
+import RegistryPage from "@/pages/registry";
 import CampaignsPage from "@/pages/campaigns";
 import ReviewCampaignPage from "@/pages/review-campaign";
 import NegotiationPage from "@/pages/negotiation";
@@ -18,7 +19,7 @@ function Router() {
       <Route path="/campaigns" component={CampaignsPage} />
       <Route path="/campaigns/review/:id" component={ReviewCampaignPage} />
       <Route path="/negotiation" component={NegotiationPage} />
-      <Route path="/registry" component={() => <PlaceholderPage title="Registry" />} />
+      <Route path="/registry" component={RegistryPage} />
       <Route path="/connect" component={() => <PlaceholderPage title="Connect" />} />
       <Route path="/deals" component={() => <PlaceholderPage title="Deals" />} />
       <Route path="/deals/quick-quotation" component={() => <PlaceholderPage title="Quick Quotation" />} />
