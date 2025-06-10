@@ -147,21 +147,39 @@ export default function PlanCampaignPage() {
   };
 
   const addScheduleToSite = (siteId: number) => {
-    const newSchedule: SiteSchedule = {
-      id: `schedule_${Date.now()}`,
-      startDate: campaignData.startDate,
-      endDate: campaignData.endDate,
-      playDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      timeSlots: ['14:00', '15:00', '16:00'],
-      spotsPerLoop: 10,
-      totalSpots: 7200
-    };
+    const site = selectedSites.find(s => s.id === siteId);
+    if (site) {
+      setSelectedSiteForSchedule(site);
+      setShowScheduleDialog(true);
+    }
+  };
 
-    setSelectedSites(prev => prev.map(site => 
-      site.id === siteId 
-        ? { ...site, schedules: [...site.schedules, newSchedule] }
-        : site
-    ));
+  const handleScheduleSave = (scheduleData: any) => {
+    if (selectedSiteForSchedule) {
+      const newSchedule: SiteSchedule = {
+        id: `schedule_${Date.now()}`,
+        startDate: scheduleData.startDate.toISOString().split('T')[0],
+        endDate: scheduleData.endDate.toISOString().split('T')[0],
+        playDays: scheduleData.selectedDays,
+        timeSlots: scheduleData.timeSlots.map((slot: any) => slot.start),
+        spotsPerLoop: 10,
+        totalSpots: scheduleData.timeSlots.length * scheduleData.selectedDays.length * 30
+      };
+
+      setSelectedSites(prev => prev.map(site => 
+        site.id === selectedSiteForSchedule.id 
+          ? { ...site, schedules: [...site.schedules, newSchedule] }
+          : site
+      ));
+      
+      setSelectedSiteForSchedule(null);
+    }
+  };
+
+  const handleFilterApply = (filterData: any) => {
+    setFilters(filterData);
+    // Apply filters to the site list
+    console.log('Filters applied:', filterData);
   };
 
   const filteredSites = availableSites?.filter(site => 
@@ -442,12 +460,49 @@ export default function PlanCampaignPage() {
                   {/* Map */}
                   <div className="col-span-5">
                     <Card className="h-full">
-                      <CardContent className="p-0">
-                        <div className="h-96 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <CardContent className="p-0 relative">
+                        <div className="h-96 bg-blue-100 rounded-lg flex items-center justify-center relative">
                           <div className="text-center">
                             <MapPin className="w-16 h-16 text-blue-400 mx-auto mb-4" />
                             <p className="text-gray-600">Interactive Map View</p>
                             <p className="text-sm text-gray-500">Sites will be displayed here</p>
+                          </div>
+                          
+                          {/* POI Search Overlay */}
+                          {showPOISearch && (
+                            <div className="absolute top-4 right-4 bg-white p-4 rounded-lg shadow-lg border max-w-xs">
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="font-medium">Search POIs</h4>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => setShowPOISearch(false)}
+                                >
+                                  ×
+                                </Button>
+                              </div>
+                              <div className="space-y-2">
+                                <Input placeholder="Search for cafes, malls..." className="text-sm" />
+                                <div className="flex flex-wrap gap-1">
+                                  <Badge variant="outline" className="text-xs">malls</Badge>
+                                  <Badge variant="outline" className="text-xs">cafe</Badge>
+                                </div>
+                                <Button size="sm" className="w-full">Find POIs</Button>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* Map Controls */}
+                          <div className="absolute bottom-4 right-4 flex flex-col gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setShowPOISearch(!showPOISearch)}
+                            >
+                              <Search className="w-4 h-4" />
+                            </Button>
+                            <Button variant="outline" size="sm">+</Button>
+                            <Button variant="outline" size="sm">-</Button>
                           </div>
                         </div>
                       </CardContent>
@@ -586,6 +641,21 @@ export default function PlanCampaignPage() {
             </div>
           )}
         </div>
+
+        {/* Schedule Dialog */}
+        <ScheduleDialog
+          open={showScheduleDialog}
+          onOpenChange={setShowScheduleDialog}
+          siteName={selectedSiteForSchedule?.name || ""}
+          onSave={handleScheduleSave}
+        />
+
+        {/* Filter Dialog */}
+        <FilterDialog
+          open={showFilters}
+          onOpenChange={setShowFilters}
+          onApplyFilters={handleFilterApply}
+        />
       </div>
     </div>
   );
