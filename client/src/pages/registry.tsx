@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Bell, User, Search, Plus, ChevronLeft, ChevronRight, Filter, Settings } from "lucide-react";
+import { Bell, User, Search, Plus, ChevronLeft, ChevronRight, Filter, Settings, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Billboard } from "@shared/schema";
 
 const ITEMS_PER_PAGE = 20;
@@ -116,6 +120,20 @@ export default function RegistryPage() {
   const [selectedInventoryType, setSelectedInventoryType] = useState("Digital");
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  
+  // Filter states based on the attached interface
+  const [filters, setFilters] = useState({
+    location: "",
+    states: [] as string[],
+    status: [] as string[],
+    orientation: [] as string[],
+    exposedToPlatform: [] as string[],
+    venueTypes: [] as string[],
+    categories: [] as string[],
+    companies: [] as string[],
+    tags: [] as string[]
+  });
 
   const { data: billboards = [], isLoading } = useQuery<Billboard[]>({
     queryKey: ["/api/billboards"],
@@ -204,6 +222,8 @@ export default function RegistryPage() {
         return <span className="text-sm text-gray-600">{billboard.audioFormat || "N/A"}</span>;
       case "furnitureType":
         return <span className="text-sm text-gray-600">{billboard.furnitureType || "N/A"}</span>;
+      case "format":
+        return <span className="text-sm text-gray-600">{billboard.format || "N/A"}</span>;
       case "digitalPrice":
         return (
           <div className="text-sm">
