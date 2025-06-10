@@ -71,51 +71,25 @@ const getColumnConfig = (inventoryType: string) => {
   ];
 
   const typeSpecificColumns: Record<string, any[]> = {
-    "Classic Billboard": [
+    Classic: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "illumination", label: "Illumination", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    "Classic Transit": [
-      { key: "routeInfo", label: "Route Info", width: "w-48" },
-      { key: "illumination", label: "Illumination", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    "Classic Street Furniture": [
-      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "routeInfo", label: "Route Info", width: "w-40" },
       { key: "furnitureType", label: "Furniture Type", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
-    "Digital Billboard": [
+    Digital: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "resolution", label: "Resolution", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    "Digital Transit": [
-      { key: "routeInfo", label: "Route Info", width: "w-48" },
-      { key: "resolution", label: "Resolution", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    "Digital Street Furniture": [
-      { key: "venueType", label: "Venue Type", width: "w-32" },
+      { key: "routeInfo", label: "Route Info", width: "w-40" },
       { key: "furnitureType", label: "Furniture Type", width: "w-32" },
-      { key: "resolution", label: "Resolution", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
-    "Digital Network": [
+    Network: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "resolution", label: "Resolution", width: "w-32" },
-      { key: "format", label: "Format", width: "w-32" },
-      { key: "cpmRate", label: "CPM Rate", width: "w-32" }
-    ],
-    "Classic Network": [
-      { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "illumination", label: "Illumination", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
@@ -124,14 +98,14 @@ const getColumnConfig = (inventoryType: string) => {
 
   const actionColumn = { key: "actions", label: "Actions", width: "w-24" };
   
-  return [...baseColumns, ...(typeSpecificColumns[inventoryType] || typeSpecificColumns["Digital Billboard"]), actionColumn];
+  return [...baseColumns, ...(typeSpecificColumns[inventoryType] || typeSpecificColumns["Digital"]), actionColumn];
 };
 
 export default function RegistryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchBy, setSearchBy] = useState("displayName");
-  const [selectedInventoryType, setSelectedInventoryType] = useState("Digital Billboard");
+  const [selectedInventoryType, setSelectedInventoryType] = useState("Digital");
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -146,7 +120,8 @@ export default function RegistryPage() {
     venueTypes: [] as string[],
     categories: [] as string[],
     companies: [] as string[],
-    tags: [] as string[]
+    tags: [] as string[],
+    subcategories: [] as string[] // Billboard, Transit, Street Furniture, etc.
   });
 
   const { data: inventories = [], isLoading } = useQuery<Billboard[]>({
@@ -155,9 +130,18 @@ export default function RegistryPage() {
 
   // Filter inventories by inventory type and search term
   const filteredInventories = inventories.filter(inventory => {
-    const matchesType = inventory.inventoryType === selectedInventoryType;
-    let matchesSearch = true;
+    // Check main category (Classic, Digital, Network)
+    const matchesMainType = inventory.inventoryType.startsWith(selectedInventoryType);
     
+    // Check subcategory filter
+    let matchesSubcategory = true;
+    if (filters.subcategories.length > 0) {
+      matchesSubcategory = filters.subcategories.some(sub => 
+        inventory.inventoryType.includes(sub)
+      );
+    }
+    
+    let matchesSearch = true;
     if (searchTerm) {
       if (searchBy === "displayName") {
         matchesSearch = inventory.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -166,7 +150,7 @@ export default function RegistryPage() {
       }
     }
     
-    return matchesType && matchesSearch;
+    return matchesMainType && matchesSubcategory && matchesSearch;
   });
 
   // Pagination
@@ -180,16 +164,7 @@ export default function RegistryPage() {
     return acc;
   }, {} as Record<string, number>);
 
-  const inventoryTypes = [
-    "Classic Billboard", 
-    "Classic Transit", 
-    "Classic Street Furniture",
-    "Digital Billboard", 
-    "Digital Transit", 
-    "Digital Street Furniture",
-    "Digital Network",
-    "Classic Network"
-  ];
+  const inventoryTypes = ["Classic", "Digital", "Network"];
   
   const columns = getColumnConfig(selectedInventoryType);
 
@@ -498,6 +473,29 @@ export default function RegistryPage() {
                               placeholder="Search tag..."
                               className="mt-1"
                             />
+                          </div>
+
+                          {/* Subcategory Filter */}
+                          <div>
+                            <Label className="text-sm font-medium">Subcategory</Label>
+                            <div className="mt-2 space-y-2">
+                              {["Billboard", "Transit", "Street Furniture"].map((subcategory) => (
+                                <div key={subcategory} className="flex items-center space-x-2">
+                                  <Checkbox 
+                                    id={subcategory}
+                                    checked={filters.subcategories.includes(subcategory)}
+                                    onCheckedChange={(checked) => {
+                                      if (checked) {
+                                        setFilters(prev => ({ ...prev, subcategories: [...prev.subcategories, subcategory] }));
+                                      } else {
+                                        setFilters(prev => ({ ...prev, subcategories: prev.subcategories.filter(s => s !== subcategory) }));
+                                      }
+                                    }}
+                                  />
+                                  <Label htmlFor={subcategory} className="text-sm">{subcategory}</Label>
+                                </div>
+                              ))}
+                            </div>
                           </div>
 
                           {/* Venue Type */}
