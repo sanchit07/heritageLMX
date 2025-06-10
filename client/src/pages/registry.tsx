@@ -14,6 +14,7 @@ export default function RegistryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [searchBy, setSearchBy] = useState("displayName");
 
   const { data: billboards = [], isLoading } = useQuery<Billboard[]>({
     queryKey: ["/api/billboards"],
@@ -21,8 +22,15 @@ export default function RegistryPage() {
 
   // Filter billboards
   const filteredBillboards = billboards.filter(billboard => {
-    const matchesSearch = billboard.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         billboard.location.toLowerCase().includes(searchTerm.toLowerCase());
+    let matchesSearch = true;
+    if (searchTerm) {
+      if (searchBy === "displayName") {
+        matchesSearch = billboard.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                       billboard.location.toLowerCase().includes(searchTerm.toLowerCase());
+      } else if (searchBy === "referenceId") {
+        matchesSearch = billboard.id.toString().includes(searchTerm);
+      }
+    }
     const matchesType = typeFilter === "all" || billboard.type.toLowerCase() === typeFilter.toLowerCase();
     return matchesSearch && matchesType;
   });
@@ -92,32 +100,46 @@ export default function RegistryPage() {
               </Badge>
             </div>
 
-            {/* Add Billboard Button */}
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-              <Plus className="w-4 h-4 mr-2" />
-              ADD BILLBOARD
-            </Button>
           </div>
 
           {/* Search and Export Section */}
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="text-sm text-gray-600">SEARCH BY</div>
-              <div className="text-sm text-gray-600">Display Name</div>
+              <Select value={searchBy} onValueChange={setSearchBy}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="displayName">Display Name</SelectItem>
+                  <SelectItem value="referenceId">Reference Id</SelectItem>
+                </SelectContent>
+              </Select>
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <Input
-                  placeholder="Type to filter billboards..."
+                  placeholder={`Search by ${searchBy === "displayName" ? "display name" : "reference ID"}...`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10 w-64"
                 />
               </div>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="Filter" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="digital">Digital</SelectItem>
+                  <SelectItem value="static">Static</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" size="sm">Export</Button>
-              <Button variant="outline" size="sm" className="text-blue-600">
-                Export Status: All
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Plus className="w-4 h-4 mr-2" />
+                ADD BILLBOARD
               </Button>
             </div>
           </div>
