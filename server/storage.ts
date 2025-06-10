@@ -187,6 +187,7 @@ export class MemStorage implements IStorage {
         storeCategory: null,
         audioFormat: "MP3 320kbps",
         furnitureType: null,
+        format: "Audio Speaker",
         digitalPrice: null,
         staticPrice: null,
         weeklyPrice: "$2,500",
@@ -213,6 +214,7 @@ export class MemStorage implements IStorage {
         storeCategory: null,
         audioFormat: null,
         furnitureType: "Bus Shelter",
+        format: "LCD Panel",
         digitalPrice: "$800",
         staticPrice: "$300",
         weeklyPrice: "$4,500",
@@ -339,7 +341,11 @@ export class MemStorage implements IStorage {
       return undefined;
     }
     
-    const updatedBillboard: Billboard = { ...existingBillboard, ...updateData };
+    const updatedBillboard: Billboard = { 
+      ...existingBillboard, 
+      ...updateData,
+      format: updateData.format || existingBillboard.format
+    };
     this.billboards.set(id, updatedBillboard);
     return updatedBillboard;
   }
