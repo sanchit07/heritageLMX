@@ -289,28 +289,34 @@ export default function PlanCampaignPage() {
     const campaignPayload = {
       name: campaignData.name,
       dealType: "Campaign",
-      duration: `${campaignData.startDate} - ${campaignData.endDate}`,
-      status: "Draft",
-      sites: selectedSites.length,
-      budget: totalEstimation.totalPrice,
-      impressions: totalEstimation.impressions
+      agency: campaignData.agency,
+      inventories: selectedSites.length,
+      client: campaignData.buyer,
+      bookingSource: "Platform",
+      startDate: campaignData.startDate,
+      endDate: campaignData.endDate,
+      createdBy: "Current User",
+      createdDate: new Date().toISOString().split('T')[0],
+      status: "Draft"
     };
 
     createCampaignMutation.mutate(campaignPayload);
   };
 
   const handleGenerateProposal = () => {
-    // Create campaign with proposal preferences
+    // Create campaign with proposal preferences matching schema
     const campaignWithProposal = {
       name: campaignData.name,
       dealType: "Campaign",
-      duration: `${campaignData.startDate} - ${campaignData.endDate}`,
-      status: "Draft",
-      sites: selectedSites.length,
-      budget: totalEstimation.totalPrice,
-      impressions: totalEstimation.impressions,
-      selectedSites,
-      proposalPreferences
+      agency: campaignData.agency,
+      inventories: selectedSites.length,
+      client: campaignData.buyer,
+      bookingSource: "Platform",
+      startDate: campaignData.startDate,
+      endDate: campaignData.endDate,
+      createdBy: "Current User",
+      createdDate: new Date().toISOString().split('T')[0],
+      status: "Draft"
     };
 
     // Generate proposal and navigate to review page
