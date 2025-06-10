@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { AddInventoryForm } from "@/components/add-inventory-form";
 import type { Billboard } from "@shared/schema";
 
 const ITEMS_PER_PAGE = 20;
@@ -96,6 +97,9 @@ export default function RegistryPage() {
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [addInventoryOpen, setAddInventoryOpen] = useState(false);
+  const [selectedTypeForAdd, setSelectedTypeForAdd] = useState<string>("");
+  const [showAddForm, setShowAddForm] = useState(false);
   
   // Filter states based on the attached interface
   const [filters, setFilters] = useState({
@@ -610,7 +614,10 @@ export default function RegistryPage() {
                 </PopoverContent>
               </Popover>
               <Button variant="outline" size="sm">Export</Button>
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Button 
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+                onClick={() => setAddInventoryOpen(true)}
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 ADD INVENTORY
               </Button>
@@ -762,6 +769,89 @@ export default function RegistryPage() {
           </div>
         </div>
       </div>
+
+      {/* Add Inventory Type Selection Dialog */}
+      <Dialog open={addInventoryOpen} onOpenChange={setAddInventoryOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Select Inventory Type</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-6">
+            {/* Classic Category */}
+            <div className="border rounded-lg p-4 hover:border-blue-300 cursor-pointer transition-colors">
+              <h3 className="font-semibold text-lg mb-3">Classic</h3>
+              <div className="space-y-2">
+                {["Billboard", "Transit", "Street Furniture"].map((subtype) => (
+                  <Button
+                    key={`Classic ${subtype}`}
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start"
+                    onClick={() => {
+                      setSelectedTypeForAdd(`Classic ${subtype}`);
+                      setAddInventoryOpen(false);
+                      setShowAddForm(true);
+                    }}
+                  >
+                    {subtype}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* Digital Category */}
+            <div className="border rounded-lg p-4 hover:border-blue-300 cursor-pointer transition-colors">
+              <h3 className="font-semibold text-lg mb-3">Digital</h3>
+              <div className="space-y-2">
+                {["Billboard", "Transit", "Street Furniture"].map((subtype) => (
+                  <Button
+                    key={`Digital ${subtype}`}
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start"
+                    onClick={() => {
+                      setSelectedTypeForAdd(`Digital ${subtype}`);
+                      setAddInventoryOpen(false);
+                      setShowAddForm(true);
+                    }}
+                  >
+                    {subtype}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* Network Category */}
+            <div className="border rounded-lg p-4 hover:border-blue-300 cursor-pointer transition-colors">
+              <h3 className="font-semibold text-lg mb-3">Network</h3>
+              <div className="space-y-2">
+                {["Audio", "Digital Network", "Programmatic"].map((subtype) => (
+                  <Button
+                    key={`Network ${subtype}`}
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start"
+                    onClick={() => {
+                      setSelectedTypeForAdd(`Network ${subtype}`);
+                      setAddInventoryOpen(false);
+                      setShowAddForm(true);
+                    }}
+                  >
+                    {subtype}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Inventory Form Dialog */}
+      <AddInventoryForm
+        open={showAddForm}
+        onOpenChange={setShowAddForm}
+        inventoryType={selectedTypeForAdd}
+      />
     </div>
   );
 }
