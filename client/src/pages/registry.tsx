@@ -80,30 +80,31 @@ const getColumnConfig = (inventoryType: string) => {
     Classic: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "illumination", label: "Illumination", width: "w-32" },
-      { key: "staticPrice", label: "Static Price", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Transit: [
       { key: "routeInfo", label: "Route Info", width: "w-48" },
       { key: "illumination", label: "Illumination", width: "w-32" },
-      { key: "staticPrice", label: "Price", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Retail: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "storeCategory", label: "Store Category", width: "w-32" },
-      { key: "digitalPrice", label: "Digital Price", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Audio: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "audioFormat", label: "Audio Format", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     "Street Furniture": [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "furnitureType", label: "Furniture Type", width: "w-32" },
-      { key: "digitalPrice", label: "Digital Price", width: "w-32" },
+      { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ]
   };
@@ -224,20 +225,6 @@ export default function RegistryPage() {
         return <span className="text-sm text-gray-600">{billboard.furnitureType || "N/A"}</span>;
       case "format":
         return <span className="text-sm text-gray-600">{billboard.format || "N/A"}</span>;
-      case "digitalPrice":
-        return (
-          <div className="text-sm">
-            <div className="font-medium">{billboard.digitalPrice || "N/A"}</div>
-            <div className="text-gray-500">Per Day</div>
-          </div>
-        );
-      case "staticPrice":
-        return (
-          <div className="text-sm">
-            <div className="font-medium">{billboard.staticPrice || "N/A"}</div>
-            <div className="text-gray-500">Per Day</div>
-          </div>
-        );
       case "cpmRate":
         return <span className="text-sm font-medium text-green-600">{billboard.cpmRate}</span>;
       case "actions":
