@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Bell, User, Search, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Bell, User, Search, Plus, ChevronLeft, ChevronRight, Filter, Settings } from "lucide-react";
 import type { Billboard } from "@shared/schema";
 
 const ITEMS_PER_PAGE = 20;
@@ -266,17 +266,38 @@ export default function RegistryPage() {
                   <SelectItem value="referenceId">Reference Id</SelectItem>
                 </SelectContent>
               </Select>
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                <Input
-                  placeholder={`Search by ${searchBy === "displayName" ? "display name" : "reference ID (e.g., MW-NYC-45609)"}...`}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 w-64"
-                />
+              <div className="flex items-center space-x-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <Input
+                    placeholder={`Search by ${searchBy === "displayName" ? "display name" : "reference ID (e.g., MW-NYC-45609)"}...`}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 w-64"
+                  />
+                </div>
+                <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                  <Filter className="w-4 h-4" />
+                  <span>Filter</span>
+                </Button>
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              <Select>
+                <SelectTrigger className="w-48">
+                  <div className="flex items-center space-x-2">
+                    <Settings className="w-4 h-4" />
+                    <SelectValue placeholder="Modify Table Header" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="show-all">Show All Columns</SelectItem>
+                  <SelectItem value="hide-venue">Hide Venue Type</SelectItem>
+                  <SelectItem value="hide-resolution">Hide Resolution</SelectItem>
+                  <SelectItem value="hide-prices">Hide Price Columns</SelectItem>
+                  <SelectItem value="custom">Custom Selection</SelectItem>
+                </SelectContent>
+              </Select>
               <Button variant="outline" size="sm">Export</Button>
               <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                 <Plus className="w-4 h-4 mr-2" />
