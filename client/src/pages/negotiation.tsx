@@ -87,6 +87,20 @@ export default function NegotiationPage() {
     3: "percent"
   });
 
+  // Schedule tags state
+  const [scheduleTags, setScheduleTags] = useState<{ [key: number]: string[] }>({
+    0: ["SAB"],
+    1: ["GB"],
+    2: [],
+    3: ["SAB", "Premium"],
+    4: ["GB"]
+  });
+
+  // Tag input states
+  const [showTagDialog, setShowTagDialog] = useState<number | null>(null);
+  const [newTag, setNewTag] = useState("");
+  const [predefinedTags] = useState(["SAB", "GB", "Premium", "Standard", "Express", "Priority"]);
+
 
 
   // Calculate negotiation columns based on discount
@@ -247,6 +261,29 @@ export default function NegotiationPage() {
     });
     setShowSummary(false);
     setLocation("/campaigns/review/254");
+  };
+
+  // Tag management functions
+  const addTagToSchedule = (scheduleIndex: number, tag: string) => {
+    if (!tag.trim()) return;
+    
+    setScheduleTags(prev => ({
+      ...prev,
+      [scheduleIndex]: [...(prev[scheduleIndex] || []), tag.trim()]
+    }));
+    setNewTag("");
+  };
+
+  const removeTagFromSchedule = (scheduleIndex: number, tagIndex: number) => {
+    setScheduleTags(prev => ({
+      ...prev,
+      [scheduleIndex]: prev[scheduleIndex].filter((_, index) => index !== tagIndex)
+    }));
+  };
+
+  const handleTagDialogClose = () => {
+    setShowTagDialog(null);
+    setNewTag("");
   };
 
   const calculateTotals = () => {
@@ -596,6 +633,7 @@ export default function NegotiationPage() {
                     {visibleColumns.negotiationMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Monthly Rate Card</th>}
                     {visibleColumns.negotiationDiscountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Discounted Monthly Rate Card</th>}
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tags</th>
                     {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
                     {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
                     {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
@@ -683,6 +721,34 @@ export default function NegotiationPage() {
                         {/* Schedules - Per Row */}
                         <td className="px-4 py-4 text-sm text-gray-900">
                           {item.dates}
+                        </td>
+                        {/* Tags - Per Row */}
+                        <td className="px-4 py-4">
+                          <div className="flex flex-wrap gap-1 items-center">
+                            {(scheduleTags[index] || []).map((tag, tagIndex) => (
+                              <Badge 
+                                key={tagIndex} 
+                                variant="secondary" 
+                                className="text-xs px-2 py-1 bg-blue-100 text-blue-700 hover:bg-blue-200"
+                              >
+                                {tag}
+                                <button
+                                  onClick={() => removeTagFromSchedule(index, tagIndex)}
+                                  className="ml-1 text-blue-600 hover:text-blue-800"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </Badge>
+                            ))}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setShowTagDialog(index)}
+                              className="text-xs p-1 h-6 w-6 text-gray-400 hover:text-gray-600"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
                         </td>
                         {/* SOV - Per Row */}
                         {visibleColumns.sov && (
@@ -1095,6 +1161,88 @@ export default function NegotiationPage() {
               <div className="flex justify-end">
                 <Button onClick={saveCustomFees} className="bg-red-600 hover:bg-red-700 text-white">
                   Save Changes
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Schedule Tags Dialog */}
+        <Dialog open={showTagDialog !== null} onOpenChange={(open) => !open && handleTagDialogClose()}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Manage Schedule Tags</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label className="text-sm font-medium">Current Tags</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {showTagDialog !== null && (scheduleTags[showTagDialog] || []).map((tag, tagIndex) => (
+                    <Badge 
+                      key={tagIndex} 
+                      variant="secondary" 
+                      className="bg-blue-100 text-blue-700"
+                    >
+                      {tag}
+                      <button
+                        onClick={() => removeTagFromSchedule(showTagDialog!, tagIndex)}
+                        className="ml-1 text-blue-600 hover:text-blue-800"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                  {showTagDialog !== null && (scheduleTags[showTagDialog] || []).length === 0 && (
+                    <span className="text-sm text-gray-500">No tags assigned</span>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Quick Tags</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {predefinedTags.map((tag) => (
+                    <Button
+                      key={tag}
+                      size="sm"
+                      variant="outline"
+                      onClick={() => showTagDialog !== null && addTagToSchedule(showTagDialog, tag)}
+                      className="text-xs h-7"
+                      disabled={showTagDialog !== null && (scheduleTags[showTagDialog] || []).includes(tag)}
+                    >
+                      {tag}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Add Custom Tag</Label>
+                <div className="flex gap-2 mt-2">
+                  <Input
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    placeholder="Enter custom tag"
+                    className="flex-1"
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter' && showTagDialog !== null) {
+                        addTagToSchedule(showTagDialog, newTag);
+                      }
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => showTagDialog !== null && addTagToSchedule(showTagDialog, newTag)}
+                    disabled={!newTag.trim() || (showTagDialog !== null && (scheduleTags[showTagDialog] || []).includes(newTag.trim()))}
+                  >
+                    Add
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={handleTagDialogClose}>
+                  Done
                 </Button>
               </div>
             </div>

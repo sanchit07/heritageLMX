@@ -204,48 +204,140 @@ export default function ReviewCampaignPage() {
               </div>
             </div>
 
-            {/* Page 3: Inventory Summary */}
+            {/* Page 3: Inventory Summary with Schedule Tags */}
             <div className="bg-white border rounded-lg p-8">
               <div className="border-l-4 border-green-600 pl-6 mb-8">
                 <h2 className="text-2xl font-bold text-green-600 mb-2">Inventory Summary</h2>
-                <p className="text-gray-600">Selected advertising locations and formats</p>
+                <p className="text-gray-600">Selected advertising locations and formats with schedule tags</p>
               </div>
               
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Location</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Type</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Size</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Duration</th>
-                      <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">Rate</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    <tr>
-                      <td className="px-4 py-3 text-sm">Times Square Digital</td>
-                      <td className="px-4 py-3 text-sm">Digital LED</td>
-                      <td className="px-4 py-3 text-sm">14x48 ft</td>
-                      <td className="px-4 py-3 text-sm">30 days</td>
-                      <td className="px-4 py-3 text-sm text-right font-medium">$12,500</td>
-                    </tr>
-                    <tr className="bg-gray-50">
-                      <td className="px-4 py-3 text-sm">Central Park Billboard</td>
-                      <td className="px-4 py-3 text-sm">Static</td>
-                      <td className="px-4 py-3 text-sm">12x24 ft</td>
-                      <td className="px-4 py-3 text-sm">30 days</td>
-                      <td className="px-4 py-3 text-sm text-right font-medium">$8,200</td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-3 text-sm">Brooklyn Bridge Screen</td>
-                      <td className="px-4 py-3 text-sm">Digital LCD</td>
-                      <td className="px-4 py-3 text-sm">10x20 ft</td>
-                      <td className="px-4 py-3 text-sm">30 days</td>
-                      <td className="px-4 py-3 text-sm text-right font-medium">$9,800</td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div className="space-y-6">
+                {/* Digital Billboard Alpha */}
+                <div className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="font-semibold text-lg">Digital Billboard Alpha</h3>
+                      <p className="text-sm text-gray-600">Downtown Plaza - Digital LED</p>
+                    </div>
+                    <Badge variant="outline" className="bg-blue-50 text-blue-700">Digital</Badge>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4 p-3 bg-gray-50 rounded">
+                      <div>
+                        <div className="text-sm text-gray-600">Schedule 1: Jul 25 - Jul 31, 2022</div>
+                        <div className="text-sm font-medium">SOV: 10% | Ad Plays: 2,400</div>
+                        <div className="flex gap-1 mt-2">
+                          <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700">SAB</Badge>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-semibold">$3,500</div>
+                        <div className="text-sm text-gray-600">Weekly Rate</div>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4 p-3 bg-gray-50 rounded">
+                      <div>
+                        <div className="text-sm text-gray-600">Schedule 2: Aug 01 - Aug 31, 2022</div>
+                        <div className="text-sm font-medium">SOV: 15% | Ad Plays: 3,600</div>
+                        <div className="flex gap-1 mt-2">
+                          <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">GB</Badge>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-semibold">$4,200</div>
+                        <div className="text-sm text-gray-600">Weekly Rate</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Static Billboard Beta */}
+                <div className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="font-semibold text-lg">Static Billboard Beta</h3>
+                      <p className="text-sm text-gray-600">Shopping Center - Static</p>
+                    </div>
+                    <Badge variant="outline" className="bg-gray-50 text-gray-700">Static</Badge>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4 p-3 bg-gray-50 rounded">
+                    <div>
+                      <div className="text-sm text-gray-600">Schedule: Jul 25 - Jul 31, 2022</div>
+                      <div className="text-sm font-medium">SOV: 100% | Static Display</div>
+                      <div className="flex gap-1 mt-2">
+                        <span className="text-xs text-gray-500">No tags assigned</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-semibold">$2,200</div>
+                      <div className="text-sm text-gray-600">Weekly Rate</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Digital Billboard Gamma */}
+                <div className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="font-semibold text-lg">Digital Billboard Gamma</h3>
+                      <p className="text-sm text-gray-600">Business District - Digital LCD</p>
+                    </div>
+                    <Badge variant="outline" className="bg-blue-50 text-blue-700">Digital</Badge>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4 p-3 bg-gray-50 rounded">
+                      <div>
+                        <div className="text-sm text-gray-600">Schedule 1: Jul 25 - Jul 31, 2022</div>
+                        <div className="text-sm font-medium">SOV: 5% | Ad Plays: 1,800</div>
+                        <div className="flex gap-1 mt-2">
+                          <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700">SAB</Badge>
+                          <Badge variant="secondary" className="text-xs bg-purple-100 text-purple-700">Premium</Badge>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-semibold">$2,800</div>
+                        <div className="text-sm text-gray-600">Weekly Rate</div>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4 p-3 bg-gray-50 rounded">
+                      <div>
+                        <div className="text-sm text-gray-600">Schedule 2: Aug 01 - Aug 31, 2022</div>
+                        <div className="text-sm font-medium">SOV: 20% | Ad Plays: 7,200</div>
+                        <div className="flex gap-1 mt-2">
+                          <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">GB</Badge>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-semibold">$5,400</div>
+                        <div className="text-sm text-gray-600">Weekly Rate</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tags Legend */}
+              <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                <h4 className="font-medium text-blue-900 mb-2">Schedule Tags Legend</h4>
+                <div className="flex flex-wrap gap-2">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700">SAB</Badge>
+                    <span className="text-sm text-blue-800">Special Advertising Block</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">GB</Badge>
+                    <span className="text-sm text-blue-800">General Block</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary" className="text-xs bg-purple-100 text-purple-700">Premium</Badge>
+                    <span className="text-sm text-blue-800">Premium Placement</span>
+                  </div>
+                </div>
               </div>
             </div>
 
