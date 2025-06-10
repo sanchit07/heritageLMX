@@ -334,32 +334,231 @@ export default function RegistryPage() {
                     className="pl-10 w-64"
                   />
                 </div>
-                <Popover>
-                  <PopoverTrigger asChild>
+                <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
+                  <DialogTrigger asChild>
                     <Button variant="outline" size="sm">
                       <Filter className="w-4 h-4" />
                     </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-80">
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Filter Options</h4>
-                      <div className="space-y-2">
-                        <div className="flex items-center space-x-2">
-                          <Checkbox id="filter-available" />
-                          <label htmlFor="filter-available" className="text-sm">Available Only</label>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
+                    <DialogHeader>
+                      <DialogTitle>Filter Sites</DialogTitle>
+                    </DialogHeader>
+                    <ScrollArea className="max-h-[75vh] pr-4">
+                      <div className="grid grid-cols-2 gap-6">
+                        {/* Location Filter */}
+                        <div className="space-y-4">
+                          <div>
+                            <Label className="text-sm font-medium">Location</Label>
+                            <Select value={filters.location} onValueChange={(value) => setFilters(prev => ({ ...prev, location: value }))}>
+                              <SelectTrigger className="mt-1">
+                                <SelectValue placeholder="UNITED STATES" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="united-states">United States</SelectItem>
+                                <SelectItem value="canada">Canada</SelectItem>
+                                <SelectItem value="uk">United Kingdom</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          {/* State Filter */}
+                          <div>
+                            <Label className="text-sm font-medium">State</Label>
+                            <Input 
+                              placeholder="Search states..."
+                              className="mt-1"
+                            />
+                            <ScrollArea className="h-40 mt-2 border rounded-md">
+                              <div className="p-2 space-y-2">
+                                {["California", "Florida", "Georgia", "Illinois", "Maryland", "Massachusetts", "Michigan"].map((state) => (
+                                  <div key={state} className="flex items-center space-x-2">
+                                    <Checkbox 
+                                      id={state}
+                                      checked={filters.states.includes(state)}
+                                      onCheckedChange={(checked) => {
+                                        if (checked) {
+                                          setFilters(prev => ({ ...prev, states: [...prev.states, state] }));
+                                        } else {
+                                          setFilters(prev => ({ ...prev, states: prev.states.filter(s => s !== state) }));
+                                        }
+                                      }}
+                                    />
+                                    <Label htmlFor={state} className="text-sm">{state}</Label>
+                                  </div>
+                                ))}
+                              </div>
+                            </ScrollArea>
+                          </div>
+
+                          {/* Status Filter */}
+                          <div>
+                            <Label className="text-sm font-medium">Status</Label>
+                            <div className="mt-2 space-y-2">
+                              {["Available", "Unavailable"].map((status) => (
+                                <div key={status} className="flex items-center space-x-2">
+                                  <Checkbox 
+                                    id={status}
+                                    checked={filters.status.includes(status)}
+                                    onCheckedChange={(checked) => {
+                                      if (checked) {
+                                        setFilters(prev => ({ ...prev, status: [...prev.status, status] }));
+                                      } else {
+                                        setFilters(prev => ({ ...prev, status: prev.status.filter(s => s !== status) }));
+                                      }
+                                    }}
+                                  />
+                                  <Label htmlFor={status} className="text-sm">{status}</Label>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Orientation Filter */}
+                          <div>
+                            <Label className="text-sm font-medium">Orientation</Label>
+                            <div className="mt-2 space-y-2">
+                              {["Landscape", "Portrait"].map((orientation) => (
+                                <div key={orientation} className="flex items-center space-x-2">
+                                  <Checkbox 
+                                    id={orientation}
+                                    checked={filters.orientation.includes(orientation)}
+                                    onCheckedChange={(checked) => {
+                                      if (checked) {
+                                        setFilters(prev => ({ ...prev, orientation: [...prev.orientation, orientation] }));
+                                      } else {
+                                        setFilters(prev => ({ ...prev, orientation: prev.orientation.filter(o => o !== orientation) }));
+                                      }
+                                    }}
+                                  />
+                                  <Label htmlFor={orientation} className="text-sm">{orientation}</Label>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Exposed to Platform Filter */}
+                          <div>
+                            <Label className="text-sm font-medium">Exposed to Platform</Label>
+                            <Input 
+                              placeholder="Search exposure to platform..."
+                              className="mt-1"
+                            />
+                            <ScrollArea className="h-32 mt-2 border rounded-md">
+                              <div className="p-2 space-y-2">
+                                {["ONLINE", "MAD", "MAX", "MEGASMART", "DOORSIX", "STACKADAPT", "THETRADEDESK"].map((platform) => (
+                                  <div key={platform} className="flex items-center space-x-2">
+                                    <Checkbox 
+                                      id={platform}
+                                      checked={filters.exposedToPlatform.includes(platform)}
+                                      onCheckedChange={(checked) => {
+                                        if (checked) {
+                                          setFilters(prev => ({ ...prev, exposedToPlatform: [...prev.exposedToPlatform, platform] }));
+                                        } else {
+                                          setFilters(prev => ({ ...prev, exposedToPlatform: prev.exposedToPlatform.filter(p => p !== platform) }));
+                                        }
+                                      }}
+                                    />
+                                    <Label htmlFor={platform} className="text-sm">{platform}</Label>
+                                  </div>
+                                ))}
+                              </div>
+                            </ScrollArea>
+                            <div className="mt-2">
+                              <Checkbox id="programmatic-only" />
+                              <Label htmlFor="programmatic-only" className="ml-2 text-sm">Show only Programmatic Enabled Sites</Label>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <Checkbox id="filter-premium" />
-                          <label htmlFor="filter-premium" className="text-sm">Premium Locations</label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Checkbox id="filter-digital" />
-                          <label htmlFor="filter-digital" className="text-sm">Digital Displays</label>
+
+                        {/* Right Column */}
+                        <div className="space-y-4">
+                          {/* Filter By Company */}
+                          <div>
+                            <Label className="text-sm font-medium">Filter By Company</Label>
+                            <Input 
+                              placeholder="Search company..."
+                              className="mt-1"
+                            />
+                          </div>
+
+                          {/* Select Tag */}
+                          <div>
+                            <Label className="text-sm font-medium">Select Tag</Label>
+                            <Input 
+                              placeholder="Search tag..."
+                              className="mt-1"
+                            />
+                          </div>
+
+                          {/* Venue Type */}
+                          <div>
+                            <Label className="text-sm font-medium">Venue Type</Label>
+                            <div className="mt-2 space-y-2">
+                              {[
+                                { category: "Parent", subcategory: "Retail" },
+                                { category: "Point of Care" },
+                                { category: "Entertainment" },
+                                { category: "Health & Beauty" },
+                                { category: "Transit" },
+                                { category: "Office Buildings" },
+                                { category: "Outdoor" },
+                                { category: "Education" },
+                                { category: "Residential" },
+                                { category: "Government" },
+                                { category: "Financial" }
+                              ].map((venue, index) => (
+                                <div key={index} className="space-y-1">
+                                  <div className="flex items-center space-x-2">
+                                    <Checkbox id={`venue-${index}`} />
+                                    <Label htmlFor={`venue-${index}`} className="text-sm font-medium">{venue.category}</Label>
+                                  </div>
+                                  {venue.subcategory && (
+                                    <div className="ml-6 space-y-1">
+                                      <div className="text-sm text-blue-600 font-medium">Child</div>
+                                      <div className="text-sm text-blue-600 font-medium">Grandchild</div>
+                                      <div className="flex items-center space-x-2 mt-2">
+                                        <Button variant="outline" size="sm" className="text-xs">
+                                          Select All Subcategory
+                                        </Button>
+                                        <Button variant="outline" size="sm" className="text-xs">
+                                          Select All Products
+                                        </Button>
+                                      </div>
+                                      <div className="text-sm text-blue-600">Grandchild</div>
+                                      <div className="text-sm text-green-600 bg-green-50 px-2 py-1 rounded inline-block mr-2">
+                                        Retail ✓
+                                      </div>
+                                      <div className="text-sm text-green-600 bg-green-50 px-2 py-1 rounded inline-block">
+                                        Gas Stations ✓
+                                      </div>
+                                      <div className="mt-2 text-sm font-medium">Added Items</div>
+                                      <div className="space-y-1">
+                                        <div className="text-sm">Pump</div>
+                                        <div className="text-sm">Shop</div>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </PopoverContent>
-                </Popover>
+                      
+                      <Separator className="my-6" />
+                      
+                      <div className="flex justify-between">
+                        <Button variant="outline" onClick={() => setFilterOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button onClick={() => setFilterOpen(false)}>
+                          Apply
+                        </Button>
+                      </div>
+                    </ScrollArea>
+                  </DialogContent>
+                </Dialog>
               </div>
             </div>
             <div className="flex items-center space-x-4">
