@@ -42,6 +42,7 @@ export class MemStorage implements IStorage {
       {
         id: this.currentBillboardId++,
         name: "Digital LED Times Square",
+        referenceId: "MW-NYC-45609",
         location: "Times Square, NYC",
         inventoryType: "Digital",
         size: "14x48",
@@ -65,6 +66,7 @@ export class MemStorage implements IStorage {
       {
         id: this.currentBillboardId++,
         name: "Mall Digital Screen",
+        referenceId: "MW-NYC-45610",
         location: "West Side Shopping Center",
         inventoryType: "Digital",
         size: "12x8",
@@ -89,6 +91,7 @@ export class MemStorage implements IStorage {
       {
         id: this.currentBillboardId++,
         name: "Highway Billboard I-95",
+        referenceId: "MW-HWY-45611",
         location: "Interstate 95 North",
         inventoryType: "Classic",
         size: "14x48",
@@ -113,6 +116,7 @@ export class MemStorage implements IStorage {
       {
         id: this.currentBillboardId++,
         name: "Metro Train Interior Ad",
+        referenceId: "MW-TRN-45612",
         location: "Subway Line 4/5/6",
         inventoryType: "Transit",
         size: "22x11",
@@ -137,6 +141,7 @@ export class MemStorage implements IStorage {
       {
         id: this.currentBillboardId++,
         name: "Shopping Center Display",
+        referenceId: "MW-RTL-45613",
         location: "Westfield World Trade Center",
         inventoryType: "Retail",
         size: "6x4",
@@ -161,6 +166,7 @@ export class MemStorage implements IStorage {
       {
         id: this.currentBillboardId++,
         name: "Radio Station Sponsorship",
+        referenceId: "MW-AUD-45614",
         location: "WNYC FM 93.9",
         inventoryType: "Audio",
         size: "30-second spot",
@@ -185,6 +191,7 @@ export class MemStorage implements IStorage {
       {
         id: this.currentBillboardId++,
         name: "Bus Stop Digital Panel",
+        referenceId: "MW-STF-45615",
         location: "5th Avenue & 42nd Street",
         inventoryType: "Street Furniture",
         size: "4x6",

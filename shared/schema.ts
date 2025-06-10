@@ -26,6 +26,7 @@ export const campaigns = pgTable("campaigns", {
 export const billboards = pgTable("billboards", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  referenceId: text("reference_id").notNull(),
   location: text("location").notNull(),
   inventoryType: text("inventory_type").notNull(), // Digital, Classic, Transit, Retail, Audio, Street Furniture
   size: text("size").notNull(),

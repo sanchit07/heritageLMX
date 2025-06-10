@@ -16,7 +16,7 @@ const getColumnConfig = (inventoryType: string) => {
   const baseColumns = [
     { key: "select", label: "", width: "w-12" },
     { key: "name", label: "Display Name", width: "w-64" },
-    { key: "location", label: "Location", width: "w-48" },
+    { key: "referenceId", label: "Reference ID", width: "w-48" },
     { key: "size", label: "Size", width: "w-24" }
   ];
 
