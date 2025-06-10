@@ -23,6 +23,23 @@ export const campaigns = pgTable("campaigns", {
   status: text("status").notNull().default("active"),
 });
 
+export const billboards = pgTable("billboards", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  location: text("location").notNull(),
+  size: text("size").notNull(),
+  type: text("type").notNull(),
+  digitalPrice: text("digital_price").notNull(),
+  staticPrice: text("static_price").notNull(),
+  weeklyPrice: text("weekly_price").notNull(),
+  monthly4Price: text("monthly_4_price").notNull(),
+  yearlyPrice: text("yearly_price").notNull(),
+  mapCoordinates: text("map_coordinates").notNull(),
+  side: text("side").notNull(),
+  imageUrl: text("image_url").notNull(),
+  status: text("status").notNull().default("available"),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -32,7 +49,13 @@ export const insertCampaignSchema = createInsertSchema(campaigns).omit({
   id: true,
 });
 
+export const insertBillboardSchema = createInsertSchema(billboards).omit({
+  id: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertCampaign = z.infer<typeof insertCampaignSchema>;
 export type Campaign = typeof campaigns.$inferSelect;
+export type InsertBillboard = z.infer<typeof insertBillboardSchema>;
+export type Billboard = typeof billboards.$inferSelect;

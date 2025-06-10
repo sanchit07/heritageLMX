@@ -1,4 +1,4 @@
-import { users, campaigns, type User, type InsertUser, type Campaign, type InsertCampaign } from "@shared/schema";
+import { users, campaigns, billboards, type User, type InsertUser, type Campaign, type InsertCampaign, type Billboard, type InsertBillboard } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -9,25 +9,90 @@ export interface IStorage {
   createCampaign(campaign: InsertCampaign): Promise<Campaign>;
   updateCampaign(id: number, campaign: Partial<InsertCampaign>): Promise<Campaign | undefined>;
   deleteCampaign(id: number): Promise<boolean>;
+  getAllBillboards(): Promise<Billboard[]>;
+  getBillboard(id: number): Promise<Billboard | undefined>;
+  createBillboard(billboard: InsertBillboard): Promise<Billboard>;
+  updateBillboard(id: number, billboard: Partial<InsertBillboard>): Promise<Billboard | undefined>;
+  deleteBillboard(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private campaigns: Map<number, Campaign>;
+  private billboards: Map<number, Billboard>;
   private currentUserId: number;
   private currentCampaignId: number;
+  private currentBillboardId: number;
 
   constructor() {
     this.users = new Map();
     this.campaigns = new Map();
+    this.billboards = new Map();
     this.currentUserId = 1;
     this.currentCampaignId = 1;
+    this.currentBillboardId = 1;
     
-    // Initialize with sample campaign data matching the design
+    // Initialize with sample data matching the design
     this.initializeSampleData();
   }
 
   private initializeSampleData() {
+    // Initialize billboard data
+    const sampleBillboards: Billboard[] = [
+      {
+        id: this.currentBillboardId++,
+        name: "Digital Billboard Times Square",
+        location: "Times Square, NYC",
+        size: "14x48",
+        type: "Digital",
+        digitalPrice: "$2,500",
+        staticPrice: "N/A",
+        weeklyPrice: "$15,000",
+        monthly4Price: "$50,000",
+        yearlyPrice: "$500,000",
+        mapCoordinates: "40.7580, -73.9855",
+        side: "A",
+        imageUrl: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=300&h=200&fit=crop",
+        status: "available"
+      },
+      {
+        id: this.currentBillboardId++,
+        name: "LED Screen Mall Plaza",
+        location: "Downtown Mall",
+        size: "12x24",
+        type: "Digital",
+        digitalPrice: "$1,800",
+        staticPrice: "N/A",
+        weeklyPrice: "$10,000",
+        monthly4Price: "$35,000",
+        yearlyPrice: "$350,000",
+        mapCoordinates: "40.7505, -73.9934",
+        side: "B",
+        imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&h=200&fit=crop",
+        status: "available"
+      },
+      {
+        id: this.currentBillboardId++,
+        name: "Highway Billboard I-95",
+        location: "Interstate 95 North",
+        size: "14x48",
+        type: "Static",
+        digitalPrice: "N/A",
+        staticPrice: "$800",
+        weeklyPrice: "$5,000",
+        monthly4Price: "$18,000",
+        yearlyPrice: "$180,000",
+        mapCoordinates: "40.7282, -74.0776",
+        side: "A",
+        imageUrl: "https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=300&h=200&fit=crop",
+        status: "available"
+      }
+    ];
+
+    sampleBillboards.forEach(billboard => {
+      this.billboards.set(billboard.id, billboard);
+    });
+
     const sampleCampaigns: Campaign[] = [
       {
         id: this.currentCampaignId++,
@@ -169,6 +234,40 @@ export class MemStorage implements IStorage {
 
   async deleteCampaign(id: number): Promise<boolean> {
     return this.campaigns.delete(id);
+  }
+
+  async getAllBillboards(): Promise<Billboard[]> {
+    return Array.from(this.billboards.values());
+  }
+
+  async getBillboard(id: number): Promise<Billboard | undefined> {
+    return this.billboards.get(id);
+  }
+
+  async createBillboard(insertBillboard: InsertBillboard): Promise<Billboard> {
+    const id = this.currentBillboardId++;
+    const billboard: Billboard = { 
+      ...insertBillboard, 
+      id,
+      status: insertBillboard.status || "available"
+    };
+    this.billboards.set(id, billboard);
+    return billboard;
+  }
+
+  async updateBillboard(id: number, updateData: Partial<InsertBillboard>): Promise<Billboard | undefined> {
+    const existingBillboard = this.billboards.get(id);
+    if (!existingBillboard) {
+      return undefined;
+    }
+    
+    const updatedBillboard: Billboard = { ...existingBillboard, ...updateData };
+    this.billboards.set(id, updatedBillboard);
+    return updatedBillboard;
+  }
+
+  async deleteBillboard(id: number): Promise<boolean> {
+    return this.billboards.delete(id);
   }
 }
 
