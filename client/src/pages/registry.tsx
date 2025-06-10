@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { Sidebar } from "@/components/sidebar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -98,8 +99,7 @@ export default function RegistryPage() {
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [addInventoryOpen, setAddInventoryOpen] = useState(false);
-  const [selectedTypeForAdd, setSelectedTypeForAdd] = useState<string>("");
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [location, setLocation] = useLocation();
   
   // Filter states based on the attached interface
   const [filters, setFilters] = useState({
@@ -788,9 +788,8 @@ export default function RegistryPage() {
                     size="sm"
                     className="w-full justify-start"
                     onClick={() => {
-                      setSelectedTypeForAdd(`Classic ${subtype}`);
                       setAddInventoryOpen(false);
-                      setShowAddForm(true);
+                      setLocation(`/add-inventory/Classic ${subtype}`);
                     }}
                   >
                     {subtype}
@@ -810,9 +809,8 @@ export default function RegistryPage() {
                     size="sm"
                     className="w-full justify-start"
                     onClick={() => {
-                      setSelectedTypeForAdd(`Digital ${subtype}`);
                       setAddInventoryOpen(false);
-                      setShowAddForm(true);
+                      setLocation(`/add-inventory/Digital ${subtype}`);
                     }}
                   >
                     {subtype}
@@ -832,9 +830,8 @@ export default function RegistryPage() {
                     size="sm"
                     className="w-full justify-start"
                     onClick={() => {
-                      setSelectedTypeForAdd(`Network ${subtype}`);
                       setAddInventoryOpen(false);
-                      setShowAddForm(true);
+                      setLocation(`/add-inventory/Network ${subtype}`);
                     }}
                   >
                     {subtype}
