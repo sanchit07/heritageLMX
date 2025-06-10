@@ -40,7 +40,7 @@ export const billboards = pgTable("billboards", {
   staticPrice: text("static_price"),
   weeklyPrice: text("weekly_price").notNull(),
   monthly4Price: text("monthly_4_price").notNull(),
-  yearlyPrice: text("yearly_price").notNull(),
+  yearlyPrice: text("yearly_price"),
   mapCoordinates: text("map_coordinates").notNull(),
   side: text("side"),
   imageUrl: text("image_url").notNull(),
