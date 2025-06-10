@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import DashboardPage from "@/pages/dashboard";
 import RegistryPage from "@/pages/registry";
 import AddInventoryPage from "@/pages/add-inventory";
+import EditInventoryPage from "@/pages/edit-inventory";
 import CampaignsPage from "@/pages/campaigns";
 import ReviewCampaignPage from "@/pages/review-campaign";
 import NegotiationPage from "@/pages/negotiation";
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/negotiation" component={NegotiationPage} />
       <Route path="/registry" component={RegistryPage} />
       <Route path="/add-inventory/:type" component={AddInventoryPage} />
+      <Route path="/edit-inventory/:id" component={EditInventoryPage} />
       <Route path="/connect" component={() => <PlaceholderPage title="Connect" />} />
       <Route path="/deals" component={() => <PlaceholderPage title="Deals" />} />
       <Route path="/deals/quick-quotation" component={() => <PlaceholderPage title="Quick Quotation" />} />
