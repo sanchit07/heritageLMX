@@ -23,37 +23,28 @@ const getAvailableColumns = (inventoryType: string) => {
   ];
 
   const typeSpecificColumns: Record<string, string[]> = {
+    Classic: [
+      "Venue Type", "Illumination", "Format", "CPM Rate",
+      "Route Info", "Furniture Type", "Store Category", "Audio Format",
+      "State", "City", "Material Type", "Installation Type",
+      "Visibility", "Traffic Count", "Lead Time (Days)", "Available Days",
+      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
+    ],
     Digital: [
-      "Venue Type", "Panel Format", "State", "City", "No. Of Panel", "No. Of Screens",
+      "Venue Type", "Resolution", "Format", "CPM Rate",
+      "Route Info", "Furniture Type", "Store Category", "Audio Format",
+      "State", "City", "No. Of Panel", "No. Of Screens",
       "Player Software", "Screen Start Time", "Screen End Time", "Lead Time (Days)",
       "Spot Duration", "Spots per Hour", "No. of Clients / Loop", "Loop Duration (sec)",
       "Maximum Spots per day", "Minimum Spots per day", "Mode of Operation",
       "Spots for sale", "Programmatic Enabled", "Available Days", "Exposure",
       "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)", "Spots"
     ],
-    Classic: [
-      "Venue Type", "Illumination", "State", "City", "Material Type", "Installation Type",
-      "Visibility", "Traffic Count", "Lead Time (Days)", "Available Days",
-      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
-    ],
-    Transit: [
-      "Route Info", "Vehicle Type", "State", "City", "Illumination", "Material Type",
-      "Operating Hours", "Route Coverage", "Lead Time (Days)", "Available Days",
-      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
-    ],
-    Retail: [
-      "Venue Type", "Store Category", "State", "City", "Resolution", "Screen Size",
-      "Operating Hours", "Foot Traffic", "Lead Time (Days)", "Available Days",
-      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
-    ],
-    Audio: [
-      "Venue Type", "Audio Format", "State", "City", "Frequency", "Operating Hours",
+    Network: [
+      "Venue Type", "Resolution", "Illumination", "Format", "CPM Rate",
+      "Route Info", "Furniture Type", "Store Category", "Audio Format",
+      "State", "City", "Frequency", "Operating Hours",
       "Audience Demographics", "Lead Time (Days)", "Available Days",
-      "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
-    ],
-    "Street Furniture": [
-      "Venue Type", "Furniture Type", "State", "City", "Resolution", "Illumination",
-      "Operating Hours", "Pedestrian Traffic", "Lead Time (Days)", "Available Days",
       "Monthly Rate", "3 Months Rate (%)", "6 Months Rate (%)", "12 Months Rate (%)"
     ]
   };
@@ -74,16 +65,12 @@ const getColumnConfig = (inventoryType: string) => {
     Classic: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "illumination", label: "Illumination", width: "w-32" },
-      { key: "routeInfo", label: "Route Info", width: "w-40" },
-      { key: "furnitureType", label: "Furniture Type", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
     Digital: [
       { key: "venueType", label: "Venue Type", width: "w-32" },
       { key: "resolution", label: "Resolution", width: "w-32" },
-      { key: "routeInfo", label: "Route Info", width: "w-40" },
-      { key: "furnitureType", label: "Furniture Type", width: "w-32" },
       { key: "format", label: "Format", width: "w-32" },
       { key: "cpmRate", label: "CPM Rate", width: "w-32" }
     ],
