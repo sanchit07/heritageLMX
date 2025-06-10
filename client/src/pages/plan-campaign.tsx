@@ -12,6 +12,7 @@ import { MapPin, Calendar, Users, Target, Filter, Search, Plus, Edit, Trash2 } f
 import { useToast } from "@/hooks/use-toast";
 import { ScheduleDialog } from "@/components/schedule-dialog";
 import { FilterDialog } from "@/components/filter-dialog";
+import { AgentModeDialog, ProposalPreferences } from "@/components/agent-mode-dialog";
 import type { Billboard } from "@shared/schema";
 
 interface CampaignData {
@@ -56,6 +57,8 @@ export default function PlanCampaignPage() {
   const [selectedSiteForSchedule, setSelectedSiteForSchedule] = useState<SelectedSite | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [showPOISearch, setShowPOISearch] = useState(false);
+  const [agentModeDialogOpen, setAgentModeDialogOpen] = useState(false);
+  const [proposalPreferences, setProposalPreferences] = useState<ProposalPreferences | null>(null);
   
   const [campaignData, setCampaignData] = useState<CampaignData>({
     name: "Campaign_1306",
@@ -673,9 +676,18 @@ export default function PlanCampaignPage() {
 
                 {/* Schedule Progress Steps */}
                 <div className="bg-white rounded-lg border mb-6 p-6">
-                  <h2 className="text-xl font-semibold mb-6">
-                    Schedule {selectedSites.filter(s => s.type === 'Digital').length} Digital Sites & {selectedSites.filter(s => s.type === 'Classic').length} Classic Site
-                  </h2>
+                  <div className="flex justify-between items-center mb-6">
+                    <h2 className="text-xl font-semibold">
+                      Schedule {selectedSites.filter(s => s.type === 'Digital').length} Digital Sites & {selectedSites.filter(s => s.type === 'Classic').length} Classic Site
+                    </h2>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setAgentModeDialogOpen(true)}
+                      className="border-blue-600 text-blue-600 hover:bg-blue-50"
+                    >
+                      Agent Mode
+                    </Button>
+                  </div>
                   
                   <div className="flex items-center gap-8 mb-8">
                     <div className="flex items-center gap-3">
@@ -710,7 +722,7 @@ export default function PlanCampaignPage() {
                       )}
                       <Button 
                         className="bg-blue-600 hover:bg-blue-700"
-                        onClick={handleScheduleNext}
+                        onClick={scheduleStep === 3 ? () => handleGenerateProposal() : handleScheduleNext}
                       >
                         {scheduleStep === 3 ? 'Generate Proposal' : 'Next'}
                       </Button>
@@ -989,7 +1001,7 @@ export default function PlanCampaignPage() {
                         All selected sites have been scheduled. Ready to generate proposal.
                       </div>
                       <Button 
-                        onClick={handleSubmit} 
+                        onClick={() => handleGenerateProposal()} 
                         disabled={createCampaignMutation.isPending}
                         className="bg-green-600 hover:bg-green-700"
                       >
