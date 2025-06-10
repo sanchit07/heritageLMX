@@ -19,81 +19,6 @@ export default function ReviewCampaignPage() {
 
   const campaign = campaigns?.[0];
 
-  // Sample data matching the proposal format
-  const campaignData = {
-    id: campaign?.id || 1306,
-    name: campaign?.name || "Campaign_1306", 
-    dealType: campaign?.dealType || "Campaign",
-    startDate: "Jun 10, 2025",
-    endDate: "Jul 09, 2025",
-    planning: "Sanchit",
-    status: "Booking Draft",
-    estimation: {
-      impressions: 5738690,
-      uniqueReach: 727400,
-      eCPM: 2.52,
-      avgFreq: 7.89,
-      totalSpots: null,
-      totalPrice: 14487
-    },
-    overheadExpense: {
-      productionCost: 0,
-      installationCost: 0
-    }
-  };
-
-  const audienceData = [
-    { name: "25-34", value: 35, color: "#0088FE" },
-    { name: "35-44", value: 28, color: "#00C49F" },
-    { name: "18-24", value: 20, color: "#FFBB28" },
-    { name: "45-54", value: 12, color: "#FF8042" },
-    { name: "55+", value: 5, color: "#8884D8" }
-  ];
-
-  const performanceData = [
-    { location: "Times Square", impressions: 1500000, reach: 200000, cpm: 2.8 },
-    { location: "Central Park", impressions: 800000, reach: 120000, cpm: 2.2 },
-    { location: "Brooklyn Bridge", impressions: 1200000, reach: 180000, cpm: 2.5 },
-    { location: "Manhattan", impressions: 950000, reach: 140000, cpm: 2.4 },
-    { location: "Queens", impressions: 680000, reach: 95000, cpm: 2.1 }
-  ];
-
-  const inventoryDetails = [
-    {
-      id: 1,
-      name: "Digital LED Times Square",
-      location: "Times Square, NY",
-      type: "Digital",
-      size: "14x48 ft",
-      impressions: 1500000,
-      reach: 200000,
-      schedule: "24/7",
-      price: 3500
-    },
-    {
-      id: 2,
-      name: "Classic Billboard Central",
-      location: "Central Park, NY", 
-      type: "Classic",
-      size: "12x24 ft",
-      impressions: 800000,
-      reach: 120000,
-      schedule: "Daylight",
-      price: 2200
-    },
-    {
-      id: 3,
-      name: "Digital Screen Brooklyn",
-      location: "Brooklyn Bridge, NY",
-      type: "Digital", 
-      size: "10x20 ft",
-      impressions: 1200000,
-      reach: 180000,
-      schedule: "6 AM - 11 PM",
-      price: 2800
-    }
-  ];
-
   if (!campaign) {
     return <div>Loading...</div>;
   }
@@ -103,263 +28,305 @@ export default function ReviewCampaignPage() {
       <Sidebar />
       
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between bg-white rounded-lg border p-6">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => setLocation("/campaigns")}>
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold">Campaign_{campaignData.id}</h1>
-              <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
-                <span>Deal Type: {campaignData.dealType}</span>
-                <span>on {campaignData.startDate} - {campaignData.endDate}</span>
-                <span>Planning By: {campaignData.planning}</span>
+        {/* Top Header */}
+        <header className="bg-white border-b border-gray-200 px-6 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <button 
+                onClick={() => setLocation("/campaigns")}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div>
+                <div className="text-sm text-gray-500">PREMIUM FAST</div>
+                <div className="text-xl font-semibold text-red-600">PROPOSAL</div>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Select>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Select Language" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="es">Spanish</SelectItem>
+                </SelectContent>
+              </Select>
+              <div className="text-xs text-gray-500">Powered by Translate</div>
+              <div className="relative">
+                <Bell className="w-5 h-5 text-gray-600" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">1</div>
+              </div>
+              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                <User className="w-4 h-4 text-gray-600" />
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Badge variant="secondary" className="bg-blue-100 text-blue-700">
-              {campaignData.status}
-            </Badge>
-            <Button variant="outline" size="sm">
-              <Edit className="w-4 h-4 mr-2" />
-              Edit Campaign
+        </header>
+
+        {/* Campaign Info Box */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="bg-gray-50 rounded-lg p-4">
+            <div className="grid grid-cols-4 gap-4 text-sm">
+              <div>
+                <span className="text-gray-500">Campaign:</span>
+                <div className="font-medium">{campaign.name}</div>
+              </div>
+              <div>
+                <span className="text-gray-500">Client:</span>
+                <div className="font-medium">{campaign.client}</div>
+              </div>
+              <div>
+                <span className="text-gray-500">Period:</span>
+                <div className="font-medium">{campaign.startDate} - {campaign.endDate}</div>
+              </div>
+              <div>
+                <span className="text-gray-500">Budget:</span>
+                <div className="font-medium">$50,000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          {/* Main Action Buttons */}
+          <div className="flex justify-center space-x-4 mb-4">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Sync to SF
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Reject
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Reserve
+            </Button>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
+              Book
             </Button>
             <Button 
               onClick={() => setLocation("/negotiation")}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium"
             >
               Negotiation
             </Button>
           </div>
+          
+          {/* Secondary Buttons */}
+          <div className="flex justify-end space-x-4">
+            <div className="flex items-center text-gray-500 text-sm">
+              <span className="mr-2">🔄</span>
+              <span className="text-red-400">Deal History</span>
+            </div>
+            <Button variant="outline" className="border-red-300 text-red-500 hover:bg-red-50 px-6 py-2 rounded-full">
+              Edit
+            </Button>
+            <Button variant="outline" className="border-gray-300 text-gray-600 hover:bg-gray-50 px-6 py-2 rounded-full">
+              Download
+            </Button>
+          </div>
         </div>
 
-        {/* Main Content */}
-        <div className="flex-1 p-6 overflow-auto">
-          <div className="max-w-6xl mx-auto space-y-6">
-            {/* Campaign Overview */}
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-semibold mb-6">Estimation</h2>
-                
-                <div className="grid grid-cols-5 gap-6 mb-6">
-                  <div className="text-center">
-                    <div className="text-sm text-gray-600 mb-1">Impressions (?)</div>
-                    <div className="text-2xl font-bold">{campaignData.estimation.impressions.toLocaleString()}</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-sm text-gray-600 mb-1">Unique Reach (?)</div>
-                    <div className="text-2xl font-bold">{campaignData.estimation.uniqueReach.toLocaleString()}</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-sm text-gray-600 mb-1">eCPM (?)</div>
-                    <div className="text-2xl font-bold">MYR {campaignData.estimation.eCPM}</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-sm text-gray-600 mb-1">Avg Freq (?)</div>
-                    <div className="text-2xl font-bold">{campaignData.estimation.avgFreq}</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-sm text-gray-600 mb-1">Total Price (?)</div>
-                    <div className="text-2xl font-bold">MYR {campaignData.estimation.totalPrice.toLocaleString()}</div>
-                  </div>
-                </div>
-
-                <Separator className="my-6" />
-
-                <h3 className="text-lg font-semibold mb-4">Overhead expense</h3>
-                <div className="grid grid-cols-2 gap-6">
-                  <div>
-                    <div className="text-sm text-gray-600 mb-1">Production Cost(?)</div>
-                    <div className="text-xl font-semibold">MYR {campaignData.overheadExpense.productionCost}</div>
-                  </div>
-                  <div>
-                    <div className="text-sm text-gray-600 mb-1">Installation Cost(?)</div>
-                    <div className="text-xl font-semibold">MYR {campaignData.overheadExpense.installationCost}</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Audience Demographics */}
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-semibold mb-6">Target Audience Demographics</h2>
-                
-                <div className="grid grid-cols-2 gap-8">
-                  <div>
-                    <h3 className="text-lg font-medium mb-4">Age Distribution</h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={audienceData}
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={100}
-                          fill="#8884d8"
-                          dataKey="value"
-                          label={({ name, value }) => `${name}: ${value}%`}
-                        >
-                          {audienceData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-lg font-medium mb-4">Gender Distribution</h3>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span>Male</span>
-                        <div className="flex items-center gap-2">
-                          <div className="w-32 h-4 bg-gray-200 rounded">
-                            <div className="w-20 h-4 bg-blue-600 rounded"></div>
-                          </div>
-                          <span className="text-sm">62%</span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span>Female</span>
-                        <div className="flex items-center gap-2">
-                          <div className="w-32 h-4 bg-gray-200 rounded">
-                            <div className="w-12 h-4 bg-pink-600 rounded"></div>
-                          </div>
-                          <span className="text-sm">38%</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Performance Analytics */}
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-semibold mb-6">Performance Analytics by Location</h2>
-                
-                <ResponsiveContainer width="100%" height={400}>
-                  <BarChart data={performanceData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="location" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="impressions" fill="#0088FE" name="Impressions" />
-                    <Bar dataKey="reach" fill="#00C49F" name="Reach" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-
-            {/* Inventory Details */}
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-semibold mb-6">Selected Inventory Details</h2>
-                
-                <div className="space-y-6">
-                  {inventoryDetails.map((item) => (
-                    <div key={item.id} className="border rounded-lg p-4">
-                      <div className="grid grid-cols-4 gap-4">
-                        <div>
-                          <h3 className="font-semibold text-lg">{item.name}</h3>
-                          <div className="flex items-center gap-1 text-gray-600 mt-1">
-                            <MapPin className="w-4 h-4" />
-                            <span className="text-sm">{item.location}</span>
-                          </div>
-                          <Badge variant="outline" className="mt-2">
-                            {item.type}
-                          </Badge>
-                        </div>
-                        
-                        <div>
-                          <div className="text-sm text-gray-600">Size</div>
-                          <div className="font-medium">{item.size}</div>
-                          <div className="text-sm text-gray-600 mt-2">Schedule</div>
-                          <div className="font-medium">{item.schedule}</div>
-                        </div>
-                        
-                        <div>
-                          <div className="text-sm text-gray-600">Impressions</div>
-                          <div className="font-medium">{item.impressions.toLocaleString()}</div>
-                          <div className="text-sm text-gray-600 mt-2">Reach</div>
-                          <div className="font-medium">{item.reach.toLocaleString()}</div>
-                        </div>
-                        
-                        <div className="text-right">
-                          <div className="text-sm text-gray-600">Weekly Price</div>
-                          <div className="text-xl font-bold text-green-600">MYR {item.price}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Location Map Placeholder */}
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-semibold mb-6">Inventory Locations</h2>
-                
-                <div className="bg-gray-200 rounded-lg h-96 flex items-center justify-center">
-                  <div className="text-center text-gray-600">
-                    <MapPin className="w-12 h-12 mx-auto mb-2" />
-                    <div className="text-lg font-medium">Interactive Map</div>
-                    <div className="text-sm">Showing selected inventory locations</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Cost Breakdown */}
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-semibold mb-6">Cost Breakdown</h2>
-                
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
-                    <span className="font-medium">Inventory Costs</span>
-                    <span className="font-bold">MYR 12,500</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
-                    <span className="font-medium">Content Management Fees</span>
-                    <span className="font-bold">MYR 1,200</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
-                    <span className="font-medium">Platform Fees</span>
-                    <span className="font-bold">MYR 500</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
-                    <span className="font-medium">GST (6%)</span>
-                    <span className="font-bold">MYR 287</span>
-                  </div>
-                  <Separator />
-                  <div className="flex justify-between items-center p-4 bg-blue-50 rounded-lg">
-                    <span className="text-lg font-bold">Total Campaign Cost</span>
-                    <span className="text-2xl font-bold text-blue-600">MYR {campaignData.estimation.totalPrice.toLocaleString()}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Action Buttons */}
-            <div className="flex justify-center gap-4 pb-8">
-              <Button variant="outline" size="lg">
-                <Download className="w-4 h-4 mr-2" />
-                Download PDF
-              </Button>
-              <Button variant="outline" size="lg">
-                <Share2 className="w-4 h-4 mr-2" />
-                Share Proposal
-              </Button>
-              <Button size="lg" className="bg-green-600 hover:bg-green-700">
-                Approve & Book Campaign
-              </Button>
+        {/* Main Content - Proposal Document */}
+        <div className="flex-1 bg-white px-6 py-6 overflow-auto">
+          <div className="max-w-4xl mx-auto space-y-8">
+            
+            {/* Page 1: Title Page with Hero Image */}
+            <div className="relative bg-black rounded-lg overflow-hidden h-96 flex items-center justify-center">
+              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/60"></div>
+              <div className="absolute inset-0" 
+                style={{
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400'%3E%3Crect width='800' height='400' fill='%23000'/%3E%3Cimage href='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=' x='0' y='0' width='800' height='400'/%3E%3Ctext x='50' y='200' fill='%23ff0066' font-family='Arial, sans-serif' font-size='48' font-weight='bold'%3ECAMPAIGN%3C/text%3E%3Ctext x='50' y='250' fill='white' font-family='Arial, sans-serif' font-size='32'%3EPROPOSAL%3C/text%3E%3C/svg%3E")`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center'
+                }}>
+              </div>
+              <div className="relative z-10 text-center text-white">
+                <h1 className="text-6xl font-bold mb-4">
+                  <span className="text-red-500">CAMPAIGN</span>
+                </h1>
+                <h2 className="text-4xl font-light">PROPOSAL</h2>
+              </div>
             </div>
+
+            {/* Page 2: Campaign Overview */}
+            <div className="bg-white border rounded-lg p-8">
+              <div className="border-l-4 border-blue-600 pl-6 mb-8">
+                <h2 className="text-2xl font-bold text-blue-600 mb-2">Campaign Overview</h2>
+                <p className="text-gray-600">Comprehensive advertising solution for maximum reach and impact</p>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-8">
+                <div>
+                  <h3 className="text-lg font-semibold mb-4 text-gray-800">Campaign Details</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Campaign Name:</span>
+                      <span className="font-medium">{campaign.name}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Client:</span>
+                      <span className="font-medium">{campaign.client}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Duration:</span>
+                      <span className="font-medium">{campaign.startDate} - {campaign.endDate}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Agency:</span>
+                      <span className="font-medium">{campaign.agency}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div>
+                  <h3 className="text-lg font-semibold mb-4 text-gray-800">Key Metrics</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Total Inventories:</span>
+                      <span className="font-medium">{campaign.inventories}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Deal Type:</span>
+                      <span className="font-medium">{campaign.dealType}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Status:</span>
+                      <span className="font-medium text-green-600">Active</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Booking Source:</span>
+                      <span className="font-medium">{campaign.bookingSource}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Page 3: Inventory Summary */}
+            <div className="bg-white border rounded-lg p-8">
+              <div className="border-l-4 border-green-600 pl-6 mb-8">
+                <h2 className="text-2xl font-bold text-green-600 mb-2">Inventory Summary</h2>
+                <p className="text-gray-600">Selected advertising locations and formats</p>
+              </div>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Location</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Type</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Size</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Duration</th>
+                      <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    <tr>
+                      <td className="px-4 py-3 text-sm">Times Square Digital</td>
+                      <td className="px-4 py-3 text-sm">Digital LED</td>
+                      <td className="px-4 py-3 text-sm">14x48 ft</td>
+                      <td className="px-4 py-3 text-sm">30 days</td>
+                      <td className="px-4 py-3 text-sm text-right font-medium">$12,500</td>
+                    </tr>
+                    <tr className="bg-gray-50">
+                      <td className="px-4 py-3 text-sm">Central Park Billboard</td>
+                      <td className="px-4 py-3 text-sm">Static</td>
+                      <td className="px-4 py-3 text-sm">12x24 ft</td>
+                      <td className="px-4 py-3 text-sm">30 days</td>
+                      <td className="px-4 py-3 text-sm text-right font-medium">$8,200</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 text-sm">Brooklyn Bridge Screen</td>
+                      <td className="px-4 py-3 text-sm">Digital LCD</td>
+                      <td className="px-4 py-3 text-sm">10x20 ft</td>
+                      <td className="px-4 py-3 text-sm">30 days</td>
+                      <td className="px-4 py-3 text-sm text-right font-medium">$9,800</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Page 4: Performance Expectations */}
+            <div className="bg-white border rounded-lg p-8">
+              <div className="border-l-4 border-purple-600 pl-6 mb-8">
+                <h2 className="text-2xl font-bold text-purple-600 mb-2">Performance Projections</h2>
+                <p className="text-gray-600">Expected reach and engagement metrics</p>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-6">
+                <div className="text-center p-6 bg-blue-50 rounded-lg">
+                  <div className="text-3xl font-bold text-blue-600 mb-2">5.7M</div>
+                  <div className="text-sm text-gray-600">Total Impressions</div>
+                </div>
+                <div className="text-center p-6 bg-green-50 rounded-lg">
+                  <div className="text-3xl font-bold text-green-600 mb-2">727K</div>
+                  <div className="text-sm text-gray-600">Unique Reach</div>
+                </div>
+                <div className="text-center p-6 bg-orange-50 rounded-lg">
+                  <div className="text-3xl font-bold text-orange-600 mb-2">7.89</div>
+                  <div className="text-sm text-gray-600">Average Frequency</div>
+                </div>
+              </div>
+              
+              <div className="mt-8 p-6 bg-gray-50 rounded-lg">
+                <h3 className="text-lg font-semibold mb-4">Cost Breakdown</h3>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span>Media Costs:</span>
+                    <span className="font-medium">$30,500</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Production Fees:</span>
+                    <span className="font-medium">$5,000</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Management Fees:</span>
+                    <span className="font-medium">$3,500</span>
+                  </div>
+                  <hr className="my-3" />
+                  <div className="flex justify-between text-lg font-bold">
+                    <span>Total Investment:</span>
+                    <span>$39,000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Page 5: Next Steps */}
+            <div className="bg-white border rounded-lg p-8">
+              <div className="border-l-4 border-red-600 pl-6 mb-8">
+                <h2 className="text-2xl font-bold text-red-600 mb-2">Next Steps</h2>
+                <p className="text-gray-600">Ready to proceed with your campaign</p>
+              </div>
+              
+              <div className="text-center">
+                <p className="text-lg text-gray-700 mb-8">
+                  We're excited to help you reach your advertising goals with this comprehensive campaign proposal.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-6 mb-8">
+                  <div className="p-6 border border-gray-200 rounded-lg">
+                    <h3 className="font-semibold mb-2">Campaign Launch</h3>
+                    <p className="text-sm text-gray-600">Ready to start within 5 business days of approval</p>
+                  </div>
+                  <div className="p-6 border border-gray-200 rounded-lg">
+                    <h3 className="font-semibold mb-2">Creative Support</h3>
+                    <p className="text-sm text-gray-600">Full design and production assistance available</p>
+                  </div>
+                </div>
+                
+                <div className="text-2xl font-bold text-gray-800 mb-4">
+                  Thank You!
+                </div>
+                <p className="text-gray-600">
+                  Contact us today to move forward with this exciting advertising opportunity.
+                </p>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
