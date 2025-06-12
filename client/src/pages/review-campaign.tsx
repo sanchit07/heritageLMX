@@ -5,7 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical } from "lucide-react";
 import { useLocation } from "wouter";
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import type { Campaign } from "@shared/schema";
@@ -91,29 +92,6 @@ export default function ReviewCampaignPage() {
 
         {/* Action Buttons */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
-          {/* Main Action Buttons */}
-          <div className="flex justify-center space-x-4 mb-4">
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
-              Sync to SF
-            </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
-              Reject
-            </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
-              Reserve
-            </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium">
-              Book
-            </Button>
-            <Button 
-              onClick={() => setLocation("/negotiation")}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium"
-            >
-              Negotiation
-            </Button>
-          </div>
-          
-          {/* Secondary Buttons */}
           <div className="flex justify-end space-x-4">
             <div className="flex items-center text-gray-500 text-sm">
               <span className="mr-2">🔄</span>
@@ -125,6 +103,30 @@ export default function ReviewCampaignPage() {
             <Button variant="outline" className="border-gray-300 text-gray-600 hover:bg-gray-50 px-6 py-2 rounded-full">
               Download
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="border-gray-300 text-gray-600 hover:bg-gray-50 px-3 py-2 rounded-full">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => setLocation("/negotiation")}>
+                  Negotiation
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Reject
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Reserve
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Book
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Sync to SF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
