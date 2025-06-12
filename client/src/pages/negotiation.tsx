@@ -570,47 +570,53 @@ export default function NegotiationPage() {
             </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="mb-4">
-            <div className="relative flex items-center">
+          {/* Search Bar and Action Buttons */}
+          <div className="mb-4 flex items-center gap-4">
+            <div className="relative flex-1">
               <Input
                 placeholder="Search Inventories"
-                className="pr-20"
+                className="pr-10"
               />
-              <div className="absolute right-2 flex items-center space-x-2">
+              <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
                 <Button size="sm" variant="ghost">
                   <Search className="w-4 h-4" />
                 </Button>
-                <Dialog open={showSettings} onOpenChange={setShowSettings}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="ghost">
-                      <Settings className="w-4 h-4" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-md">
-                    <DialogHeader>
-                      <DialogTitle>Column Settings</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      {Object.entries(visibleColumns).map(([key, value]) => (
-                        <div key={key} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={key}
-                            checked={value}
-                            onCheckedChange={(checked) =>
-                              setVisibleColumns(prev => ({ ...prev, [key]: !!checked }))
-                            }
-                          />
-                          <Label htmlFor={key} className="text-sm">
-                            {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
-                          </Label>
-                        </div>
-                      ))}
-                    </div>
-                  </DialogContent>
-                </Dialog>
-
               </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Button size="sm" variant="outline">
+                View
+              </Button>
+              <Dialog open={showSettings} onOpenChange={setShowSettings}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline">
+                    <Settings className="w-4 h-4 mr-2" />
+                    Settings
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Column Settings</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    {Object.entries(visibleColumns).map(([key, value]) => (
+                      <div key={key} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={key}
+                          checked={value}
+                          onCheckedChange={(checked) =>
+                            setVisibleColumns(prev => ({ ...prev, [key]: !!checked }))
+                          }
+                        />
+                        <Label htmlFor={key} className="text-sm">
+                          {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
 
