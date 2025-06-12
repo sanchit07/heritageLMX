@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Search, Send, Plus, Settings, HelpCircle, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { ViewButton } from "@/components/view-button";
 
 export default function NegotiationPage() {
   const [, setLocation] = useLocation();
@@ -585,9 +586,7 @@ export default function NegotiationPage() {
             </div>
             
             <div className="flex items-center space-x-2">
-              <Button size="sm" variant="outline">
-                View
-              </Button>
+              <ViewButton />
               <Dialog open={showSettings} onOpenChange={setShowSettings}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline">
