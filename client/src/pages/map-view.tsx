@@ -1,8 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
-import mapboxgl from 'mapbox-gl';
-import MapboxDraw from '@mapbox/mapbox-gl-draw';
-import 'mapbox-gl/dist/mapbox-gl.css';
-import '@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -12,19 +8,11 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { 
-  Map, 
-  Search, 
-  Navigation, 
-  Circle, 
-  Square, 
-  Minus, 
+  ArrowLeft,
+  Search,
   RotateCcw,
-  Layers,
   MapPin,
-  DollarSign,
-  Edit3,
-  Trash2,
-  ArrowLeft
+  DollarSign
 } from 'lucide-react';
 
 interface Inventory {
@@ -44,12 +32,6 @@ interface Inventory {
 }
 
 export default function MapView() {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
-  const draw = useRef<MapboxDraw | null>(null);
-  const [lng, setLng] = useState(-73.9876);
-  const [lat, setLat] = useState(40.7589);
-  const [zoom, setZoom] = useState(12);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedInventory, setSelectedInventory] = useState<Inventory | null>(null);
   const [inventories, setInventories] = useState<Inventory[]>([]);
@@ -59,163 +41,52 @@ export default function MapView() {
   const [radiusFilter, setRadiusFilter] = useState([5]);
   const [cpmRange, setCpmRange] = useState([0, 100]);
 
-  // Initialize map
+  // Initialize inventories
   useEffect(() => {
-    if (!import.meta.env.VITE_MAPBOX_TOKEN) {
-      console.error('Mapbox token is required');
-      return;
-    }
-
-    if (map.current) return;
-
-    try {
-      mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
+    // Parse URL parameters for inventory filtering
+    const urlParams = new URLSearchParams(window.location.search);
+    const inventoryIds = urlParams.get('inventories')?.split(',') || [];
     
-      map.current = new mapboxgl.Map({
-        container: mapContainer.current!,
-        style: 'mapbox://styles/mapbox/light-v11',
-        center: [lng, lat],
-        zoom: zoom,
-        attributionControl: false
-      });
-
-      // Add navigation controls
-      map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
-      
-      // Add geolocate control
-      map.current.addControl(
-        new mapboxgl.GeolocateControl({
-          positionOptions: {
-            enableHighAccuracy: true
-          },
-          trackUserLocation: true,
-          showUserHeading: true
-        }),
-        'top-right'
-      );
-
-      // Initialize drawing tools
-      draw.current = new MapboxDraw({
-        displayControlsDefault: false,
-        controls: {
-          polygon: true,
-          trash: true
-        },
-        defaultMode: 'draw_polygon'
-      });
-
-      map.current.on('move', () => {
-        if (map.current) {
-          setLng(parseFloat(map.current.getCenter().lng.toFixed(4)));
-          setLat(parseFloat(map.current.getCenter().lat.toFixed(4)));
-          setZoom(parseFloat(map.current.getZoom().toFixed(2)));
-        }
-      });
-
-      // Parse URL parameters for inventory filtering
-      const urlParams = new URLSearchParams(window.location.search);
-      const inventoryIds = urlParams.get('inventories')?.split(',') || [];
-      
-      // In a real application, fetch inventories based on IDs
-      // For now, use sample data
-      const sampleInventories: Inventory[] = [
-        {
-          id: "inv1",
-          name: "Billboard - 5th Avenue Premium",
-          type: "billboard",
-          format: "traditional",
-          mediaOwner: "ClearChannel Outdoor",
-          location: { lat: 40.7614, lng: -73.9776, address: "5th Avenue & 42nd Street" },
-          cpm: 42.50,
-          impressions: 400000,
-          availability: 85
-        },
-        {
-          id: "inv2", 
-          name: "Transit Bus #421 - Routes 5-9",
-          type: "transit",
-          format: "bus-side",
-          mediaOwner: "Transit Media Inc",
-          location: { lat: 40.7309, lng: -73.9872, address: "Metro Transit Center" },
-          cpm: 18.75,
-          impressions: 120000,
-          availability: 100
-        },
-        {
-          id: "inv3",
-          name: "Digital Display - Times Square",
-          type: "digital",
-          format: "video",
-          mediaOwner: "JCDecaux",
-          location: { lat: 40.7589, lng: -73.9851, address: "1 Times Square" },
-          cpm: 65.0,
-          impressions: 200000,
-          availability: 50
-        }
-      ];
-
-      setInventories(sampleInventories);
-      setFilteredInventories(sampleInventories);
-    } catch (error) {
-      console.error('Error initializing map:', error);
-    }
-
-    return () => {
-      if (map.current) {
-        try {
-          map.current.remove();
-        } catch (error) {
-          console.warn('Error removing map:', error);
-        } finally {
-          map.current = null;
-        }
+    // Sample inventory data
+    const sampleInventories: Inventory[] = [
+      {
+        id: "inv1",
+        name: "Billboard - 5th Avenue Premium",
+        type: "billboard",
+        format: "traditional",
+        mediaOwner: "ClearChannel Outdoor",
+        location: { lat: 40.7614, lng: -73.9776, address: "5th Avenue & 42nd Street" },
+        cpm: 42.50,
+        impressions: 400000,
+        availability: 85
+      },
+      {
+        id: "inv2", 
+        name: "Transit Bus #421 - Routes 5-9",
+        type: "transit",
+        format: "bus-side",
+        mediaOwner: "Transit Media Inc",
+        location: { lat: 40.7309, lng: -73.9872, address: "Metro Transit Center" },
+        cpm: 18.75,
+        impressions: 120000,
+        availability: 100
+      },
+      {
+        id: "inv3",
+        name: "Digital Display - Times Square",
+        type: "digital",
+        format: "video",
+        mediaOwner: "JCDecaux",
+        location: { lat: 40.7589, lng: -73.9851, address: "1 Times Square" },
+        cpm: 65.0,
+        impressions: 200000,
+        availability: 50
       }
-    };
+    ];
+
+    setInventories(sampleInventories);
+    setFilteredInventories(sampleInventories);
   }, []);
-
-  // Add markers for inventories
-  useEffect(() => {
-    if (!map.current || !filteredInventories.length) return;
-
-    // Remove existing markers
-    const existingMarkers = document.querySelectorAll('.mapboxgl-marker');
-    existingMarkers.forEach(marker => marker.remove());
-
-    filteredInventories.forEach(inventory => {
-      const el = document.createElement('div');
-      el.className = 'marker';
-      el.style.backgroundColor = getMarkerColor(inventory.type);
-      el.style.width = '12px';
-      el.style.height = '12px';
-      el.style.borderRadius = '50%';
-      el.style.border = '2px solid white';
-      el.style.cursor = 'pointer';
-      el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
-
-      const marker = new mapboxgl.Marker(el)
-        .setLngLat([inventory.location.lng, inventory.location.lat])
-        .addTo(map.current!);
-
-      el.addEventListener('click', () => {
-        setSelectedInventory(inventory);
-        map.current?.flyTo({
-          center: [inventory.location.lng, inventory.location.lat],
-          zoom: 15
-        });
-      });
-    });
-  }, [filteredInventories]);
-
-  // Toggle drawing tools
-  useEffect(() => {
-    if (!map.current || !draw.current) return;
-
-    if (showDrawTools) {
-      map.current.addControl(draw.current, 'top-left');
-    } else {
-      map.current.removeControl(draw.current);
-    }
-  }, [showDrawTools]);
 
   const getMarkerColor = (type: string) => {
     const colors = {
@@ -255,7 +126,7 @@ export default function MapView() {
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b bg-white">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => window.close()}>
+          <Button variant="ghost" size="sm" onClick={() => window.history.back()}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
@@ -369,15 +240,44 @@ export default function MapView() {
           </ScrollArea>
         </div>
 
-        {/* Right Panel - Map */}
-        <div className="flex-1 relative">
-          <div ref={mapContainer} className="w-full h-full" />
+        {/* Right Panel - Map Placeholder */}
+        <div className="flex-1 relative bg-gray-100">
+          {/* Map Placeholder */}
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-gray-100">
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                <MapPin className="w-8 h-8 text-blue-600" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Interactive Map</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Map functionality requires Mapbox integration
+              </p>
+              <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto">
+                {filteredInventories.map((inventory) => (
+                  <div
+                    key={inventory.id}
+                    className="p-3 bg-white rounded-lg shadow-sm border cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={() => setSelectedInventory(inventory)}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <div 
+                        className="w-3 h-3 rounded-full"
+                        style={{ backgroundColor: getMarkerColor(inventory.type) }}
+                      />
+                      <span className="text-xs font-medium">{inventory.name.split(' ')[0]}</span>
+                    </div>
+                    <div className="text-xs text-gray-500">{inventory.location.address.split(' ')[0]}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
           
           {/* Map Info Overlay */}
           <div className="absolute top-4 left-4 bg-white rounded-lg shadow-lg p-3 text-xs space-y-1">
-            <div>Lng: {lng}</div>
-            <div>Lat: {lat}</div>
-            <div>Zoom: {zoom}</div>
+            <div>Coordinates: 40.7589, -73.9876</div>
+            <div>Zoom: 12</div>
+            <div>Inventories: {filteredInventories.length}</div>
           </div>
 
           {/* Legend */}

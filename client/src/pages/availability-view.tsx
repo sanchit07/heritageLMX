@@ -111,13 +111,15 @@ export default function AvailabilityView() {
             const endDate = new Date(startDate);
             endDate.setDate(startDate.getDate() + duration);
 
+            const status: 'pending' | 'confirmed' = Math.random() > 0.7 ? 'pending' : 'confirmed';
+            
             return {
               id: `camp-${i}-${j}-${index}`,
               name: campaign.name,
               startDate,
               endDate,
               color: campaign.color,
-              status: (Math.random() > 0.7 ? 'pending' : 'confirmed') as const,
+              status,
               details: {
                 dates: `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`,
                 duration: `${duration} days`,
