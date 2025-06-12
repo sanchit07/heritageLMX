@@ -14,6 +14,7 @@ import ProposalPage from "@/pages/proposal";
 import NegotiationPage from "@/pages/negotiation";
 import MapView from "@/pages/map-view";
 import AvailabilityView from "@/pages/availability-view";
+import SellingTermsPage from "@/pages/selling-terms";
 import PlaceholderPage from "@/pages/placeholder";
 import NotFound from "@/pages/not-found";
 
@@ -38,6 +39,8 @@ function Router() {
       <Route path="/measure" component={() => <PlaceholderPage title="Measure" />} />
       <Route path="/content" component={() => <PlaceholderPage title="Content Suite" />} />
       <Route path="/manage-dsp" component={() => <PlaceholderPage title="Manage DSP" />} />
+      <Route path="/configure/selling-term" component={SellingTermsPage} />
+      <Route path="/configure/:section" component={() => <PlaceholderPage title="Configuration" />} />
       <Route path="/configuration" component={() => <PlaceholderPage title="Configuration" />} />
       <Route component={NotFound} />
     </Switch>

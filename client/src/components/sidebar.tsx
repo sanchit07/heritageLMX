@@ -29,12 +29,28 @@ const navigationItems = [
   { icon: Ruler, label: "Measure", path: "/measure" },
   { icon: FileText, label: "Content Suite", path: "/content" },
   { icon: Settings, label: "Manage DSP", path: "/manage-dsp" },
-  { icon: Settings, label: "Configuration", path: "/configuration" },
+  { 
+    icon: Settings, 
+    label: "Configure", 
+    path: "/configure",
+    subItems: [
+      { label: "Brands", path: "/configure/brands" },
+      { label: "Player Mgmt.", path: "/configure/player-mgmt" },
+      { label: "SSP Fee", path: "/configure/ssp-fee" },
+      { label: "Online Configure", path: "/configure/online-configure" },
+      { label: "Selling Term", path: "/configure/selling-term" },
+      { label: "Order Form", path: "/configure/order-form" },
+      { label: "Proposal", path: "/configure/proposal" },
+      { label: "Terms, conditions", path: "/configure/terms-conditions" }
+    ]
+  },
 ];
 
 export function Sidebar() {
   const [location] = useLocation();
-  const [expandedItems, setExpandedItems] = useState<string[]>(["Deals"]);
+  const [expandedItems, setExpandedItems] = useState<string[]>(
+    location.startsWith("/configure") ? ["Deals", "Configure"] : ["Deals"]
+  );
 
   const toggleExpanded = (label: string) => {
     setExpandedItems(prev => 
