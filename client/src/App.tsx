@@ -12,6 +12,7 @@ import PlanCampaignPage from "@/pages/plan-campaign";
 import ReviewCampaignPage from "@/pages/review-campaign";
 import ProposalPage from "@/pages/proposal";
 import NegotiationPage from "@/pages/negotiation";
+import MapView from "@/pages/map-view";
 import PlaceholderPage from "@/pages/placeholder";
 import NotFound from "@/pages/not-found";
 
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/campaigns" component={CampaignsPage} />
       <Route path="/campaigns/review/:id" component={ReviewCampaignPage} />
       <Route path="/negotiation" component={NegotiationPage} />
+      <Route path="/map-view" component={MapView} />
       <Route path="/registry" component={RegistryPage} />
       <Route path="/add-inventory/:type" component={AddInventoryPage} />
       <Route path="/edit-inventory/:id" component={EditInventoryPage} />

@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Eye, Map, Calendar } from "lucide-react";
+import { useLocation } from "wouter";
 
 export interface Inventory {
   id: string;
@@ -43,23 +44,20 @@ export function ViewButton({
   variant = "outline",
   size = "sm"
 }: ViewButtonProps) {
-  const [mapViewOpen, setMapViewOpen] = useState(false);
-  const [availabilityViewOpen, setAvailabilityViewOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
   const openMapView = () => {
-    // Option 1: Open in new window for standalone use
     const params = new URLSearchParams({
       inventories: inventories.map(i => i.id).join(",")
     });
-    window.open(`/map-view?${params.toString()}`, "_blank");
+    setLocation(`/map-view?${params.toString()}`);
   };
 
   const openAvailabilityView = () => {
-    // Option 1: Open in new window for standalone use  
     const params = new URLSearchParams({
       inventories: inventories.map(i => i.id).join(",")
     });
-    window.open(`/availability-view?${params.toString()}`, "_blank");
+    setLocation(`/availability-view?${params.toString()}`);
   };
 
   return (
