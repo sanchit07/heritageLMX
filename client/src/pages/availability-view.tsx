@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -51,9 +52,110 @@ interface InventoryItem {
   spots: Spot[];
 }
 
+// Generate realistic campaign data
+const generateCampaignBlocks = (): CampaignBlock[] => {
+  const campaigns = [
+    { name: "Americana", color: "#dc2626" },
+    { name: "BMW", color: "#2563eb" },
+    { name: "Coca-Cola", color: "#dc2626" },
+    { name: "Apple", color: "#6b7280" },
+    { name: "Nike", color: "#16a34a" },
+    { name: "Ray-Ban", color: "#ea580c" },
+    { name: "Tudor", color: "#991b1b" },
+    { name: "Netflix", color: "#ef4444" },
+    { name: "Samsung", color: "#3b82f6" },
+    { name: "Microsoft", color: "#059669" }
+  ];
+
+  const blocks: CampaignBlock[] = [];
+  const today = new Date();
+
+  campaigns.forEach((campaign, index) => {
+    const startOffset = Math.floor(Math.random() * 60) - 30; // -30 to +30 days from today
+    const duration = Math.floor(Math.random() * 21) + 7; // 7-28 days
+    
+    const startDate = new Date(today);
+    startDate.setDate(today.getDate() + startOffset);
+    const endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + duration);
+
+    blocks.push({
+      id: `camp-${index}`,
+      name: campaign.name,
+      startDate,
+      endDate,
+      color: campaign.color,
+      status: Math.random() > 0.7 ? 'pending' : 'confirmed',
+      details: {
+        dates: `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`,
+        duration: `${duration} days`,
+        advertiser: campaign.name,
+        contractNumber: `CNT${Math.floor(Math.random() * 100000).toString().padStart(5, '0')}`,
+        campaignStatus: Math.random() > 0.7 ? 'Pending Approval' : 'Live Campaign',
+        purchaseType: 'GRP',
+        accountExecutive: 'John Smith',
+        spotLength: '30s',
+        holdUntil: Math.random() > 0.7 ? '12/15/2024' : undefined,
+        saturation: 'Standard',
+        dayPart: 'Prime Time'
+      }
+    });
+  });
+
+  return blocks;
+};
+
+// Create mock inventory data
+const createMockInventories = (): InventoryItem[] => {
+  const inventories: InventoryItem[] = [];
+  const allCampaigns = generateCampaignBlocks();
+  
+  const locations = [
+    "Midtown/Theater District - 54th & Broadway",
+    "Times Square - 42nd & 7th Ave", 
+    "Union Square - 14th & Broadway",
+    "SoHo - Spring & Broadway",
+    "Financial District - Wall & Water",
+    "Central Park South - 59th & 6th Ave",
+    "Brooklyn Bridge - Cadman Plaza",
+    "Queens - Long Island City",
+    "Bronx - Yankee Stadium",
+    "Staten Island - Ferry Terminal"
+  ];
+
+  locations.forEach((location, i) => {
+    const spotCount = Math.floor(Math.random() * 8) + 3; // 3-10 spots
+    const spots: Spot[] = [];
+    
+    for (let j = 1; j <= spotCount; j++) {
+      // Assign random campaigns to each spot
+      const spotCampaigns = allCampaigns
+        .filter(() => Math.random() > 0.6) // Random selection
+        .slice(0, Math.floor(Math.random() * 3) + 1); // 1-3 campaigns per spot
+      
+      spots.push({
+        id: `spot-${i}-${j}`,
+        name: `Spot ${j}`,
+        campaigns: spotCampaigns
+      });
+    }
+
+    inventories.push({
+      id: `inv-${i + 1000}`,
+      name: `${i + 1000}`,
+      description: location,
+      expanded: false,
+      spots
+    });
+  });
+
+  return inventories;
+};
+
 type ZoomLevel = 'minute' | 'hour' | 'day' | 'week' | 'month' | 'quarter' | 'year';
 
 export default function AvailabilityView() {
+  const [, setLocation] = useLocation();
   const [inventories, setInventories] = useState<InventoryItem[]>([]);
   const [hoveredCampaign, setHoveredCampaign] = useState<CampaignBlock | null>(null);
   const [hoverPosition, setHoverPosition] = useState({ x: 0, y: 0 });
@@ -61,408 +163,456 @@ export default function AvailabilityView() {
   const [zoomLevel, setZoomLevel] = useState<ZoomLevel>('month');
   const [selectedCount, setSelectedCount] = useState(0);
 
-  // Initialize with sample data
+  // Handle mouse wheel zoom
   useEffect(() => {
-    // Parse URL parameters for inventory filtering
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const levels: ZoomLevel[] = ['minute', 'hour', 'day', 'week', 'month', 'quarter', 'year'];
+        const currentIndex = levels.indexOf(zoomLevel);
+        
+        if (e.deltaY < 0 && currentIndex > 0) {
+          // Zoom in
+          setZoomLevel(levels[currentIndex - 1]);
+        } else if (e.deltaY > 0 && currentIndex < levels.length - 1) {
+          // Zoom out
+          setZoomLevel(levels[currentIndex + 1]);
+        }
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    return () => window.removeEventListener('wheel', handleWheel);
+  }, [zoomLevel]);
+
+  useEffect(() => {
+    const mockData = createMockInventories();
+    setInventories(mockData);
+    
+    // Parse inventory IDs from URL parameters if any
     const urlParams = new URLSearchParams(window.location.search);
     const inventoryIds = urlParams.get('inventories')?.split(',') || [];
-    
-    // Generate sample data for demonstration
-    const sampleInventories = createSampleInventories();
-    setInventories(sampleInventories);
+    setSelectedCount(inventoryIds.length || mockData.length);
   }, []);
 
-  const createSampleInventories = (): InventoryItem[] => {
-    const campaigns = [
-      { name: "Americana", color: "#dc2626" },
-      { name: "BMW", color: "#2563eb" },
-      { name: "Coca-Cola", color: "#dc2626" },
-      { name: "Apple", color: "#6b7280" },
-      { name: "Nike", color: "#16a34a" },
-      { name: "Ray-Ban", color: "#ea580c" },
-      { name: "Tudor", color: "#991b1b" },
-      { name: "Netflix", color: "#ef4444" },
-      { name: "Samsung", color: "#3b82f6" },
-      { name: "Microsoft", color: "#059669" }
-    ];
-
-    const locations = [
-      "Midtown/Theater District - 54th & Broadway",
-      "Times Square - 42nd & 7th Ave", 
-      "Union Square - 14th & Broadway",
-      "SoHo - Spring & Broadway",
-      "Financial District - Wall & Water"
-    ];
-
-    return locations.map((location, i) => {
-      const spotCount = Math.floor(Math.random() * 5) + 3;
-      const spots: Spot[] = [];
-      
-      for (let j = 1; j <= spotCount; j++) {
-        const spotCampaigns = campaigns
-          .filter(() => Math.random() > 0.7)
-          .slice(0, Math.floor(Math.random() * 2) + 1)
-          .map((campaign, index) => {
-            const startOffset = Math.floor(Math.random() * 60) - 30;
-            const duration = Math.floor(Math.random() * 21) + 7;
-            
-            const startDate = new Date();
-            startDate.setDate(startDate.getDate() + startOffset);
-            const endDate = new Date(startDate);
-            endDate.setDate(startDate.getDate() + duration);
-
-            const status: 'pending' | 'confirmed' = Math.random() > 0.7 ? 'pending' : 'confirmed';
-            
-            return {
-              id: `camp-${i}-${j}-${index}`,
-              name: campaign.name,
-              startDate,
-              endDate,
-              color: campaign.color,
-              status,
-              details: {
-                dates: `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`,
-                duration: `${duration} days`,
-                advertiser: campaign.name,
-                contractNumber: `CNT${Math.floor(Math.random() * 100000).toString().padStart(5, '0')}`,
-                campaignStatus: Math.random() > 0.7 ? 'Pending Approval' : 'Live Campaign',
-                purchaseType: 'GRP',
-                accountExecutive: 'John Smith',
-                spotLength: '30s',
-                holdUntil: Math.random() > 0.7 ? '12/15/2024' : undefined,
-                saturation: 'Standard',
-                dayPart: 'Prime Time'
-              }
-            };
-          });
-        
-        spots.push({
-          id: `spot-${i}-${j}`,
-          name: `Spot ${j}`,
-          campaigns: spotCampaigns
-        });
-      }
-
-      return {
-        id: `inv-${i + 1000}`,
-        name: `${i + 1000}`,
-        description: location,
-        expanded: false,
-        spots
-      };
-    });
+  const toggleExpansion = (inventoryId: string) => {
+    setInventories(prev => 
+      prev.map(inv => 
+        inv.id === inventoryId 
+          ? { ...inv, expanded: !inv.expanded }
+          : inv
+      )
+    );
   };
 
-  const toggleInventoryExpansion = (inventoryId: string) => {
-    setInventories(prev => prev.map(inv => 
-      inv.id === inventoryId ? { ...inv, expanded: !inv.expanded } : inv
-    ));
-  };
-
-  const getTimelineWidth = () => {
-    const levels = {
-      minute: 2000,
-      hour: 1500,
-      day: 1200,
-      week: 800,
-      month: 600,
-      quarter: 400,
-      year: 300
-    };
-    return levels[zoomLevel];
-  };
-
-  const getColumnWidth = () => {
-    const levels = {
-      minute: 20,
-      hour: 15,
-      day: 12,
-      week: 8,
-      month: 6,
-      quarter: 4,
-      year: 3
-    };
-    return levels[zoomLevel];
-  };
-
-  const generateTimeColumns = () => {
-    const columnWidth = getColumnWidth();
-    const totalColumns = Math.floor(getTimelineWidth() / columnWidth);
+  // Generate timeline columns based on zoom level
+  const getTimelineColumns = () => {
     const columns = [];
-    
-    for (let i = 0; i < totalColumns; i++) {
-      const date = new Date(currentDate);
-      
-      switch (zoomLevel) {
-        case 'day':
-          date.setDate(currentDate.getDate() + i);
+    const today = new Date();
+    const startDate = new Date(today);
+
+    switch (zoomLevel) {
+      case 'minute':
+        startDate.setHours(today.getHours() - 2, 0, 0, 0); // Start 2 hours before
+        for (let i = 0; i < 480; i++) { // 8 hours of minutes
+          const date = new Date(startDate);
+          date.setMinutes(startDate.getMinutes() + i);
+          columns.push({
+            date: new Date(date),
+            label: date.getMinutes().toString().padStart(2, '0'),
+            width: 20
+          });
+        }
+        break;
+      case 'hour':
+        startDate.setDate(today.getDate() - 3); // Start 3 days before
+        startDate.setHours(0, 0, 0, 0);
+        for (let i = 0; i < 168; i++) { // 7 days of hours
+          const date = new Date(startDate);
+          date.setHours(startDate.getHours() + i);
+          columns.push({
+            date: new Date(date),
+            label: date.getHours().toString().padStart(2, '0'),
+            width: 30
+          });
+        }
+        break;
+      case 'day':
+        startDate.setDate(1); // Start of current month
+        startDate.setMonth(today.getMonth() - 1); // Show 1 month before
+        for (let i = 0; i < 90; i++) { // 3 months of days
+          const date = new Date(startDate);
+          date.setDate(startDate.getDate() + i);
           columns.push({
             date: new Date(date),
             label: date.getDate().toString(),
-            isWeekend: date.getDay() === 0 || date.getDay() === 6
+            width: 40
           });
-          break;
-        case 'week':
-          date.setDate(currentDate.getDate() + (i * 7));
+        }
+        break;
+      case 'week':
+        startDate.setDate(1);
+        startDate.setMonth(today.getMonth() - 2); // Show 2 months before
+        for (let i = 0; i < 24; i++) { // 6 months of weeks
+          const date = new Date(startDate);
+          date.setDate(startDate.getDate() + (i * 7));
           columns.push({
             date: new Date(date),
             label: `W${Math.ceil(date.getDate() / 7)}`,
-            isWeekend: false
+            width: 60
           });
-          break;
-        case 'month':
-          date.setMonth(currentDate.getMonth() + i);
+        }
+        break;
+      case 'month':
+        startDate.setDate(1);
+        startDate.setMonth(today.getMonth() - 6); // Show 6 months before
+        for (let i = 0; i < 24; i++) { // 24 months
+          const date = new Date(startDate);
+          date.setMonth(startDate.getMonth() + i);
           columns.push({
             date: new Date(date),
-            label: date.toLocaleDateString('en', { month: 'short' }),
-            isWeekend: false
+            label: date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+            width: 80
           });
-          break;
-        default:
-          date.setDate(currentDate.getDate() + i);
+        }
+        break;
+      case 'quarter':
+        startDate.setDate(1);
+        startDate.setMonth(0); // Start of current year
+        startDate.setFullYear(today.getFullYear() - 1); // Start 1 year before
+        for (let i = 0; i < 12; i++) { // 3 years of quarters
+          const date = new Date(startDate);
+          date.setMonth(startDate.getMonth() + (i * 3));
           columns.push({
             date: new Date(date),
-            label: date.getDate().toString(),
-            isWeekend: date.getDay() === 0 || date.getDay() === 6
+            label: `Q${Math.floor(date.getMonth() / 3) + 1} ${date.getFullYear().toString().slice(-2)}`,
+            width: 100
           });
-      }
+        }
+        break;
+      case 'year':
+        startDate.setDate(1);
+        startDate.setMonth(0);
+        startDate.setFullYear(today.getFullYear() - 5); // Start 5 years before
+        for (let i = 0; i < 15; i++) { // 15 years
+          const date = new Date(startDate);
+          date.setFullYear(startDate.getFullYear() + i);
+          columns.push({
+            date: new Date(date),
+            label: date.getFullYear().toString(),
+            width: 120
+          });
+        }
+        break;
     }
-    
     return columns;
   };
 
-  const getCampaignPosition = (campaign: CampaignBlock) => {
-    const columnWidth = getColumnWidth();
-    const startDiff = Math.floor((campaign.startDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24));
-    const endDiff = Math.floor((campaign.endDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+  const timelineColumns = getTimelineColumns();
+  const totalWidth = timelineColumns.reduce((sum, col) => sum + col.width, 0);
+
+  // Calculate campaign block positioning
+  const getCampaignStyle = (campaign: CampaignBlock) => {
+    const startCol = timelineColumns.findIndex(col => {
+      if (zoomLevel === 'year') {
+        return col.date.getFullYear() === campaign.startDate.getFullYear();
+      } else if (zoomLevel === 'quarter') {
+        return Math.floor(col.date.getMonth() / 3) === Math.floor(campaign.startDate.getMonth() / 3) &&
+               col.date.getFullYear() === campaign.startDate.getFullYear();
+      } else if (zoomLevel === 'month') {
+        return col.date.getMonth() === campaign.startDate.getMonth() && 
+               col.date.getFullYear() === campaign.startDate.getFullYear();
+      } else if (zoomLevel === 'week') {
+        const weekStart = new Date(col.date);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        return campaign.startDate >= weekStart && campaign.startDate <= weekEnd;
+      } else if (zoomLevel === 'day') {
+        return col.date.toDateString() === campaign.startDate.toDateString();
+      } else if (zoomLevel === 'hour') {
+        return col.date.getDate() === campaign.startDate.getDate() &&
+               col.date.getMonth() === campaign.startDate.getMonth() &&
+               col.date.getHours() === campaign.startDate.getHours();
+      } else if (zoomLevel === 'minute') {
+        return col.date.getHours() === campaign.startDate.getHours() &&
+               col.date.getMinutes() === campaign.startDate.getMinutes();
+      }
+      return false;
+    });
+
+    const endCol = timelineColumns.findIndex(col => {
+      if (zoomLevel === 'year') {
+        return col.date.getFullYear() === campaign.endDate.getFullYear();
+      } else if (zoomLevel === 'quarter') {
+        return Math.floor(col.date.getMonth() / 3) === Math.floor(campaign.endDate.getMonth() / 3) &&
+               col.date.getFullYear() === campaign.endDate.getFullYear();
+      } else if (zoomLevel === 'month') {
+        return col.date.getMonth() === campaign.endDate.getMonth() && 
+               col.date.getFullYear() === campaign.endDate.getFullYear();
+      } else if (zoomLevel === 'week') {
+        const weekStart = new Date(col.date);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        return campaign.endDate >= weekStart && campaign.endDate <= weekEnd;
+      } else if (zoomLevel === 'day') {
+        return col.date.toDateString() === campaign.endDate.toDateString();
+      } else if (zoomLevel === 'hour') {
+        return col.date.getDate() === campaign.endDate.getDate() &&
+               col.date.getMonth() === campaign.endDate.getMonth() &&
+               col.date.getHours() === campaign.endDate.getHours();
+      } else if (zoomLevel === 'minute') {
+        return col.date.getHours() === campaign.endDate.getHours() &&
+               col.date.getMinutes() === campaign.endDate.getMinutes();
+      }
+      return false;
+    });
+
+    if (startCol === -1) return { display: 'none' };
+
+    const columnWidth = timelineColumns[0]?.width || 80;
+    const left = startCol * columnWidth;
+    const width = (endCol !== -1 ? (endCol - startCol + 1) : 1) * columnWidth - 2;
+
     return {
-      left: Math.max(0, startDiff * columnWidth),
-      width: Math.max(columnWidth, (endDiff - startDiff) * columnWidth)
+      position: 'absolute' as const,
+      left: `${left}px`,
+      width: `${Math.max(width, 40)}px`,
+      height: '28px',
+      backgroundColor: campaign.color,
+      color: 'white',
+      borderRadius: '3px',
+      padding: '2px 6px',
+      fontSize: '11px',
+      fontWeight: '500',
+      display: 'flex',
+      alignItems: 'center',
+      cursor: 'pointer',
+      zIndex: 2,
+      opacity: campaign.status === 'pending' ? 0.8 : 1,
+      border: campaign.status === 'pending' ? '1px dashed rgba(255,255,255,0.6)' : 'none',
+      top: '1px'
     };
   };
 
-  const handleMouseEnter = (campaign: CampaignBlock, event: React.MouseEvent) => {
-    setHoveredCampaign(campaign);
-    setHoverPosition({ x: event.clientX, y: event.clientY });
+  // Generate consolidated campaigns for inventory level view
+  const getConsolidatedCampaigns = (inventory: InventoryItem): CampaignBlock[] => {
+    const allCampaigns = inventory.spots.flatMap(spot => spot.campaigns);
+    
+    // Group campaigns by name and merge overlapping periods
+    const campaignGroups = new Map<string, CampaignBlock[]>();
+    
+    allCampaigns.forEach(campaign => {
+      if (!campaignGroups.has(campaign.name)) {
+        campaignGroups.set(campaign.name, []);
+      }
+      campaignGroups.get(campaign.name)!.push(campaign);
+    });
+
+    // Create consolidated campaigns with merged date ranges
+    const consolidated: CampaignBlock[] = [];
+    
+    campaignGroups.forEach((campaigns, name) => {
+      if (campaigns.length === 0) return;
+      
+      const startDate = new Date(Math.min(...campaigns.map(c => c.startDate.getTime())));
+      const endDate = new Date(Math.max(...campaigns.map(c => c.endDate.getTime())));
+      const firstCampaign = campaigns[0];
+      
+      consolidated.push({
+        ...firstCampaign,
+        id: `consolidated-${inventory.id}-${name}`,
+        startDate,
+        endDate,
+        details: {
+          ...firstCampaign.details,
+          dates: `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`,
+          duration: `${Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))} days`
+        }
+      });
+    });
+    
+    return consolidated;
   };
 
-  const handleMouseMove = (event: React.MouseEvent) => {
-    if (hoveredCampaign) {
-      setHoverPosition({ x: event.clientX, y: event.clientY });
-    }
+  // Generate all rows (inventories + expanded spots)
+  const getAllRows = () => {
+    const rows: Array<{
+      type: 'inventory' | 'spot';
+      data: InventoryItem | Spot;
+      parentInventory?: InventoryItem;
+      campaigns?: CampaignBlock[];
+    }> = [];
+
+    inventories.forEach(inventory => {
+      const consolidatedCampaigns = getConsolidatedCampaigns(inventory);
+      rows.push({ 
+        type: 'inventory', 
+        data: inventory,
+        campaigns: consolidatedCampaigns
+      });
+      
+      if (inventory.expanded) {
+        inventory.spots.forEach(spot => {
+          rows.push({ 
+            type: 'spot', 
+            data: spot,
+            parentInventory: inventory,
+            campaigns: spot.campaigns
+          });
+        });
+      }
+    });
+
+    return rows;
   };
+
+  const allRows = getAllRows();
 
   const navigateDate = (direction: 'prev' | 'next') => {
     const newDate = new Date(currentDate);
-    const increment = zoomLevel === 'day' ? 7 : zoomLevel === 'week' ? 30 : 90;
-    
-    if (direction === 'prev') {
-      newDate.setDate(currentDate.getDate() - increment);
+    if (zoomLevel === 'month') {
+      newDate.setMonth(currentDate.getMonth() + (direction === 'next' ? 3 : -3));
+    } else if (zoomLevel === 'week') {
+      newDate.setMonth(currentDate.getMonth() + (direction === 'next' ? 1 : -1));
     } else {
-      newDate.setDate(currentDate.getDate() + increment);
+      newDate.setDate(currentDate.getDate() + (direction === 'next' ? 30 : -30));
     }
-    
     setCurrentDate(newDate);
   };
 
-  const zoomIn = () => {
-    const levels: ZoomLevel[] = ['year', 'quarter', 'month', 'week', 'day', 'hour', 'minute'];
-    const currentIndex = levels.indexOf(zoomLevel);
-    if (currentIndex < levels.length - 1) {
-      setZoomLevel(levels[currentIndex + 1]);
-    }
-  };
-
-  const zoomOut = () => {
-    const levels: ZoomLevel[] = ['year', 'quarter', 'month', 'week', 'day', 'hour', 'minute'];
-    const currentIndex = levels.indexOf(zoomLevel);
-    if (currentIndex > 0) {
-      setZoomLevel(levels[currentIndex - 1]);
-    }
-  };
-
-  const resetView = () => {
-    setCurrentDate(new Date());
-    setZoomLevel('month');
-  };
-
-  const timeColumns = generateTimeColumns();
-
   return (
-    <div className="h-screen flex flex-col bg-background">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b bg-white">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => window.history.back()}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
-          <div>
-            <h1 className="text-xl font-semibold">Availability Timeline</h1>
-            <p className="text-sm text-muted-foreground">
-              Interactive scheduling view with campaign blocks
-            </p>
+    <div className="h-screen flex bg-background pb-16">
+      {/* Left Panel - Inventory List */}
+      <div className="w-80 border-r bg-muted/20 flex flex-col">
+        {/* Header */}
+        <div className="p-4 border-b bg-background">
+          <div className="flex items-center gap-2 mb-3">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => window.close()}
+              className="p-1"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <h2 className="text-lg font-semibold">Digital Avails</h2>
           </div>
+          <p className="text-sm text-muted-foreground">
+            {selectedCount} selected
+          </p>
         </div>
-        
-        <div className="flex items-center gap-2 text-sm">
-          <span>Selected: {selectedCount}</span>
-        </div>
+
+
+
+        {/* Inventory List */}
+        <ScrollArea className="flex-1">
+          <div>
+            {allRows.map((row, index) => (
+              <div 
+                key={`${row.type}-${row.data.id}`}
+                className={`h-8 flex items-center px-4 border-b border-border/30 text-sm ${
+                  row.type === 'inventory' ? 'bg-background hover:bg-muted/50' : 'bg-muted/30 hover:bg-muted/60'
+                }`}
+                style={{ height: '32px', minHeight: '32px', maxHeight: '32px' }}
+              >
+                {row.type === 'inventory' ? (
+                  <>
+                    <input type="checkbox" className="mr-3" defaultChecked />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => toggleExpansion((row.data as InventoryItem).id)}
+                      className="h-5 w-5 p-0 mr-2"
+                    >
+                      {(row.data as InventoryItem).expanded ? (
+                        <ChevronDown className="h-3 w-3" />
+                      ) : (
+                        <ChevronRight className="h-3 w-3" />
+                      )}
+                    </Button>
+                    <span className="font-medium mr-3">{(row.data as InventoryItem).name}</span>
+                    <span className="text-muted-foreground truncate">
+                      {(row.data as InventoryItem).description}
+                    </span>
+                  </>
+                ) : (
+                  <div className="flex items-center ml-8">
+                    <div className="w-3 h-3 bg-primary/20 border border-primary/40 rounded-sm mr-3" />
+                    <span className="text-muted-foreground">{(row.data as Spot).name}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
       </div>
 
-      {/* Timeline Content */}
+      {/* Right Panel - Timeline */}
       <div className="flex-1 flex flex-col">
         {/* Timeline Header */}
-        <div className="flex border-b bg-white">
-          {/* Left Panel Header */}
-          <div className="w-80 border-r p-4 bg-muted/30">
-            <h3 className="font-medium">Inventory Assets</h3>
-          </div>
-          
-          {/* Timeline Header */}
-          <div className="flex-1 overflow-x-auto">
-            <div style={{ width: getTimelineWidth() }}>
-              <div className="flex border-b bg-muted/50 p-2">
-                <div className="text-center font-medium">
-                  {currentDate.toLocaleDateString('en', { 
-                    month: 'long', 
-                    year: 'numeric' 
-                  })} - {zoomLevel} view
-                </div>
-              </div>
-              <div className="flex">
-                {timeColumns.map((column, index) => (
-                  <div
-                    key={index}
-                    className={`border-r text-center py-2 text-xs ${
-                      column.isWeekend ? 'bg-muted/30' : 'bg-white'
-                    }`}
-                    style={{ width: getColumnWidth() }}
-                  >
-                    {column.label}
-                  </div>
-                ))}
-              </div>
+        <div className="p-4 border-b bg-background">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-medium">Availability Timeline</h3>
+            <div className="text-sm text-muted-foreground">
+              Current view: {zoomLevel.charAt(0).toUpperCase() + zoomLevel.slice(1)}
             </div>
           </div>
         </div>
 
-        {/* Timeline Body */}
-        <div className="flex-1 flex">
-          {/* Left Panel - Inventory List */}
-          <div className="w-80 border-r bg-white">
-            <ScrollArea className="h-full">
-              <div className="p-4 space-y-1">
-                {inventories.map((inventory) => (
-                  <div key={inventory.id}>
-                    {/* Inventory Row */}
-                    <div 
-                      className="flex items-center justify-between h-8 px-2 hover:bg-muted/50 cursor-pointer rounded"
-                      onClick={() => toggleInventoryExpansion(inventory.id)}
-                    >
-                      <div className="flex items-center gap-2">
-                        {inventory.expanded ? (
-                          <ChevronDown className="h-4 w-4" />
-                        ) : (
-                          <ChevronRight className="h-4 w-4" />
-                        )}
-                        <span className="font-medium text-sm">{inventory.name}</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        {inventory.spots.length} spots
-                      </span>
-                    </div>
-
-                    {/* Spots (when expanded) */}
-                    {inventory.expanded && (
-                      <div className="ml-6 space-y-1">
-                        {inventory.spots.map((spot) => (
-                          <div 
-                            key={spot.id}
-                            className="flex items-center h-8 px-2 hover:bg-muted/30 cursor-pointer rounded text-sm text-muted-foreground"
-                          >
-                            {spot.name}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+        {/* Timeline Grid */}
+        <div className="flex-1 overflow-auto">
+          <div className="relative" style={{ minWidth: totalWidth }}>
+            {/* Column Headers */}
+            <div className="sticky top-0 z-10 bg-background border-b">
+              <div className="flex">
+                {timelineColumns.map((column, index) => (
+                  <div 
+                    key={index}
+                    className="border-r border-border p-2 text-center bg-muted/30"
+                    style={{ width: column.width }}
+                  >
+                    <span className="text-xs font-medium">{column.label}</span>
                   </div>
                 ))}
               </div>
-            </ScrollArea>
-          </div>
+            </div>
 
-          {/* Right Panel - Timeline Grid */}
-          <div className="flex-1 overflow-auto" onMouseMove={handleMouseMove}>
-            <div style={{ width: getTimelineWidth() }}>
-              {inventories.map((inventory) => (
-                <div key={inventory.id}>
-                  {/* Inventory Timeline Row */}
-                  <div className="flex border-b relative h-8 bg-white hover:bg-muted/20">
-                    {timeColumns.map((_, index) => (
-                      <div
-                        key={index}
-                        className="border-r h-full"
-                        style={{ width: getColumnWidth() }}
+            {/* Timeline Rows */}
+            <div>
+              {allRows.map((row, rowIndex) => (
+                <div key={`${row.type}-${row.data.id}`} className="relative">
+                  {/* Grid Background */}
+                  <div className="flex" style={{ height: '32px', minHeight: '32px', maxHeight: '32px' }}>
+                    {timelineColumns.map((column, colIndex) => (
+                      <div 
+                        key={colIndex}
+                        className="border-r border-b border-border/30"
+                        style={{ width: column.width, height: '32px' }}
                       />
                     ))}
-                    
-                    {/* Campaign blocks for consolidated view */}
-                    {!inventory.expanded && inventory.spots.flatMap(spot => spot.campaigns).map((campaign) => {
-                      const position = getCampaignPosition(campaign);
-                      return (
+                  </div>
+
+                  {/* Campaign Blocks - Show for both inventory (when collapsed) and spots (when expanded) */}
+                  {row.campaigns && row.campaigns.length > 0 && (
+                    <div className="absolute inset-0 overflow-hidden" style={{ height: '32px' }}>
+                      {row.campaigns.map((campaign) => (
                         <div
                           key={campaign.id}
-                          className="absolute top-1 h-6 rounded text-white text-xs flex items-center px-1 cursor-pointer opacity-90 hover:opacity-100"
-                          style={{
-                            left: position.left,
-                            width: position.width,
-                            backgroundColor: campaign.color,
-                            border: campaign.status === 'pending' ? '2px dashed white' : 'none'
+                          style={getCampaignStyle(campaign)}
+                          onMouseEnter={(e) => {
+                            setHoveredCampaign(campaign);
+                            setHoverPosition({ x: e.clientX, y: e.clientY });
                           }}
-                          onMouseEnter={(e) => handleMouseEnter(campaign, e)}
                           onMouseLeave={() => setHoveredCampaign(null)}
+                          onMouseMove={(e) => {
+                            setHoverPosition({ x: e.clientX, y: e.clientY });
+                          }}
                         >
                           <span className="truncate">{campaign.name}</span>
                         </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Spot Timeline Rows (when expanded) */}
-                  {inventory.expanded && inventory.spots.map((spot) => (
-                    <div key={spot.id} className="flex border-b relative h-8 bg-white hover:bg-muted/20">
-                      {timeColumns.map((_, index) => (
-                        <div
-                          key={index}
-                          className="border-r h-full"
-                          style={{ width: getColumnWidth() }}
-                        />
                       ))}
-                      
-                      {/* Campaign blocks for each spot */}
-                      {spot.campaigns.map((campaign) => {
-                        const position = getCampaignPosition(campaign);
-                        return (
-                          <div
-                            key={campaign.id}
-                            className="absolute top-1 h-6 rounded text-white text-xs flex items-center px-1 cursor-pointer opacity-90 hover:opacity-100"
-                            style={{
-                              left: position.left,
-                              width: position.width,
-                              backgroundColor: campaign.color,
-                              border: campaign.status === 'pending' ? '2px dashed white' : 'none'
-                            }}
-                            onMouseEnter={(e) => handleMouseEnter(campaign, e)}
-                            onMouseLeave={() => setHoveredCampaign(null)}
-                          >
-                            <span className="truncate">{campaign.name}</span>
-                          </div>
-                        );
-                      })}
                     </div>
-                  ))}
+                  )}
                 </div>
               ))}
             </div>
@@ -470,21 +620,58 @@ export default function AvailabilityView() {
         </div>
       </div>
 
-      {/* Footer Controls */}
-      <div className="border-t bg-white p-4">
+      {/* Fixed Footer with Controls and Legends */}
+      <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border px-6 py-3 z-20">
         <div className="flex items-center justify-between">
-          {/* Left: Date Navigation */}
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => navigateDate('prev')}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => navigateDate('next')}>
-              <ChevronRightIcon className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" onClick={resetView}>
-              <RotateCcw className="h-4 w-4 mr-2" />
-              Today
-            </Button>
+          {/* Left: Zoom Controls */}
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => {
+                  const levels: ZoomLevel[] = ['minute', 'hour', 'day', 'week', 'month', 'quarter', 'year'];
+                  const currentIndex = levels.indexOf(zoomLevel);
+                  if (currentIndex > 0) setZoomLevel(levels[currentIndex - 1]);
+                }}
+                disabled={zoomLevel === 'minute'}
+                className="h-8 w-8 p-0"
+              >
+                <ZoomIn className="h-3 w-3" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => {
+                  const levels: ZoomLevel[] = ['minute', 'hour', 'day', 'week', 'month', 'quarter', 'year'];
+                  const currentIndex = levels.indexOf(zoomLevel);
+                  if (currentIndex < levels.length - 1) setZoomLevel(levels[currentIndex + 1]);
+                }}
+                disabled={zoomLevel === 'year'}
+                className="h-8 w-8 p-0"
+              >
+                <ZoomOut className="h-3 w-3" />
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                {zoomLevel.charAt(0).toUpperCase() + zoomLevel.slice(1)} view
+              </span>
+            </div>
+
+            {/* Date Navigation */}
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => navigateDate('prev')}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-sm font-medium px-3 min-w-[120px] text-center">
+                {currentDate.toLocaleDateString('en-US', { 
+                  month: 'long', 
+                  year: 'numeric' 
+                })}
+              </span>
+              <Button variant="outline" size="sm" onClick={() => navigateDate('next')}>
+                <ChevronRightIcon className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
 
           {/* Center: Availability Status Legends */}
@@ -507,52 +694,95 @@ export default function AvailabilityView() {
                 <div className="w-3 h-3 bg-blue-500 rounded"></div>
                 <span className="text-sm">Maintenance</span>
               </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-orange-500 rounded"></div>
+                <span className="text-sm">Pending</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-gray-400 rounded"></div>
+                <span className="text-sm">Unavailable</span>
+              </div>
             </div>
           </div>
 
-          {/* Right: Zoom Controls */}
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={zoomOut}>
-              <ZoomOut className="h-4 w-4" />
-            </Button>
-            <span className="text-sm text-muted-foreground min-w-[60px] text-center">
-              {zoomLevel}
-            </span>
-            <Button variant="outline" size="sm" onClick={zoomIn}>
-              <ZoomIn className="h-4 w-4" />
-            </Button>
+          {/* Right: Instructions */}
+          <div className="text-xs text-muted-foreground">
+            Ctrl + Scroll to zoom
           </div>
         </div>
       </div>
 
-      {/* Campaign Details Tooltip */}
+      {/* Campaign Hover Tooltip */}
       {hoveredCampaign && (
-        <div
-          className="fixed z-50 bg-popover border rounded-lg shadow-lg p-4 max-w-sm"
-          style={{
-            left: hoverPosition.x + 10,
-            top: hoverPosition.y - 100
+        <div 
+          className="fixed z-50 bg-white border border-gray-200 rounded-lg shadow-xl p-4 max-w-sm"
+          style={{ 
+            left: hoverPosition.x + 10, 
+            top: hoverPosition.y - 10,
+            pointerEvents: 'none'
           }}
         >
-          <div className="space-y-2">
-            <div className="font-semibold text-sm">{hoveredCampaign.name}</div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 border-b pb-2">
+              <div 
+                className="w-4 h-4 rounded"
+                style={{ backgroundColor: hoveredCampaign.color }}
+              />
+              <h4 className="font-semibold">{hoveredCampaign.name}</h4>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
               <div>
-                <span className="text-muted-foreground">Dates:</span>
-                <div>{hoveredCampaign.details.dates}</div>
+                <span className="text-gray-500 block">Dates:</span>
+                <span className="font-medium">{hoveredCampaign.details.dates}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Duration:</span>
-                <div>{hoveredCampaign.details.duration}</div>
+                <span className="text-gray-500 block">Duration:</span>
+                <span className="font-medium">{hoveredCampaign.details.duration}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Status:</span>
-                <div>{hoveredCampaign.details.campaignStatus}</div>
+                <span className="text-gray-500 block">Advertiser:</span>
+                <span className="font-medium">{hoveredCampaign.details.advertiser}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Contract:</span>
-                <div>{hoveredCampaign.details.contractNumber}</div>
+                <span className="text-gray-500 block">Contract Number:</span>
+                <span className="font-medium">{hoveredCampaign.details.contractNumber}</span>
               </div>
+              <div>
+                <span className="text-gray-500 block">Campaign Status:</span>
+                <span className="font-medium">{hoveredCampaign.details.campaignStatus}</span>
+              </div>
+              <div>
+                <span className="text-gray-500 block">Purchase Type:</span>
+                <span className="font-medium">{hoveredCampaign.details.purchaseType}</span>
+              </div>
+              <div>
+                <span className="text-gray-500 block">Account Executive:</span>
+                <span className="font-medium">{hoveredCampaign.details.accountExecutive}</span>
+              </div>
+              <div>
+                <span className="text-gray-500 block">Spot Length:</span>
+                <span className="font-medium">{hoveredCampaign.details.spotLength}</span>
+              </div>
+              {hoveredCampaign.details.holdUntil && (
+                <div>
+                  <span className="text-gray-500 block">Hold Until:</span>
+                  <span className="font-medium">{hoveredCampaign.details.holdUntil}</span>
+                </div>
+              )}
+              <div>
+                <span className="text-gray-500 block">Saturation:</span>
+                <span className="font-medium">{hoveredCampaign.details.saturation}</span>
+              </div>
+              <div>
+                <span className="text-gray-500 block">Day Part:</span>
+                <span className="font-medium">{hoveredCampaign.details.dayPart}</span>
+              </div>
+            </div>
+
+            {/* Media Preview Placeholder */}
+            <div className="mt-3 p-2 bg-black rounded text-center">
+              <span className="text-white text-xs">No media</span>
             </div>
           </div>
         </div>

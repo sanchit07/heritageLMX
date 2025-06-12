@@ -276,12 +276,12 @@ export default function MapView() {
             const offsetLat = (Math.random() - 0.5) * 0.01;
             const offsetLng = (Math.random() - 0.5) * 0.01;
             points.push({
-              type: 'Feature',
+              type: 'Feature' as const,
               properties: {
                 intensity: baseIntensity * timeMultiplier
               },
               geometry: {
-                type: 'Point',
+                type: 'Point' as const,
                 coordinates: [inv.location.lng + offsetLng, inv.location.lat + offsetLat]
               }
             });
