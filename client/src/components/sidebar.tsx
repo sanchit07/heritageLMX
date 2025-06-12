@@ -131,7 +131,7 @@ export function Sidebar() {
                           }`}
                         >
                           <ChevronRight className="w-3 h-3 mr-2" />
-                          <span>{subItem.label}</span>
+                          {subItem.label}
                         </div>
                       </Link>
                     ))}
