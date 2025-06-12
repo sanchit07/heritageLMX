@@ -714,7 +714,7 @@ export default function NegotiationPage() {
                         {/* Discount - Inventory level */}
                         {visibleColumns.discount && item.isFirstSchedule && (
                           <td className="px-4 py-4 border-r" rowSpan={scheduleCount}>
-                            <div className="flex items-center space-x-2">
+                            <div className="space-y-1">
                               <Input
                                 type="text"
                                 placeholder="20"
