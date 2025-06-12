@@ -102,6 +102,55 @@ export default function NegotiationPage() {
   const [newTag, setNewTag] = useState("");
   const [predefinedTags] = useState(["SAB", "GB", "Premium", "Standard", "Express", "Priority"]);
 
+  // Inventory data for ViewButton
+  const inventoriesForView = [
+    {
+      id: "inv1",
+      name: "Billboard - 5th Avenue Premium",
+      location: { 
+        lat: 40.7614, 
+        lng: -73.9776, 
+        address: "5th Avenue & 42nd Street" 
+      },
+      type: "billboard",
+      cpm: 42.50,
+      mediaOwner: "ClearChannel Outdoor",
+      format: "traditional",
+      venueType: "street",
+      status: 'available' as const
+    },
+    {
+      id: "inv2",
+      name: "Digital Display - Times Square",
+      location: { 
+        lat: 40.7589, 
+        lng: -73.9851, 
+        address: "1 Times Square" 
+      },
+      type: "digital",
+      cpm: 65.0,
+      mediaOwner: "JCDecaux",
+      format: "video",
+      venueType: "outdoor",
+      status: 'available' as const
+    },
+    {
+      id: "inv3",
+      name: "Transit Bus #421 - Routes 5-9",
+      location: { 
+        lat: 40.7309, 
+        lng: -73.9872, 
+        address: "Metro Transit Center" 
+      },
+      type: "transit",
+      cpm: 18.75,
+      mediaOwner: "Transit Media Inc",
+      format: "bus-side",
+      venueType: "transit",
+      status: 'available' as const
+    }
+  ];
+
 
 
   // Calculate negotiation columns based on discount
@@ -586,7 +635,11 @@ export default function NegotiationPage() {
             </div>
             
             <div className="flex items-center space-x-2">
-              <ViewButton />
+              <ViewButton 
+                inventories={inventoriesForView}
+                variant="outline"
+                size="sm"
+              />
               <Dialog open={showSettings} onOpenChange={setShowSettings}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline">
