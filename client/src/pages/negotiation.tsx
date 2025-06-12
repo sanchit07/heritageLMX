@@ -40,8 +40,6 @@ export default function NegotiationPage() {
     adPlays: true,
     scheduleRateCard: true,
     discount: true,
-    negotiationMonthlyRateCard: true,
-    negotiationDiscountedMonthlyRateCard: true,
     discountedScheduleRateCard: true
   });
 
@@ -153,30 +151,7 @@ export default function NegotiationPage() {
 
 
 
-  // Calculate negotiation columns based on discount
-  const calculateNegotiationMonthlyRateCard = (item: any, index: number) => {
-    const discount = discountValues[index] || "20";
-    const discountType = discountTypes[index] || "percent";
-    const monthlyRateCard = parseFloat(item.monthlyRateCard.toString()) || 0;
 
-    if (discountType === "percent") {
-      return (monthlyRateCard * (1 - parseFloat(discount) / 100)).toFixed(2);
-    } else {
-      return Math.max(0, monthlyRateCard - parseFloat(discount)).toFixed(2);
-    }
-  };
-
-  const calculateNegotiationDiscountedMonthlyRateCard = (item: any, index: number) => {
-    const discount = discountValues[index] || "20";
-    const discountType = discountTypes[index] || "percent";
-    const discountedMonthlyRateCard = parseFloat(item.discountedMonthlyRateCard.toString()) || 0;
-
-    if (discountType === "percent") {
-      return (discountedMonthlyRateCard * (1 - parseFloat(discount) / 100)).toFixed(2);
-    } else {
-      return Math.max(0, discountedMonthlyRateCard - parseFloat(discount)).toFixed(2);
-    }
-  };
 
   // Calculate rate card values based on SOV percentage
   const calculateRateCardValues = (basePrice: number, sovPercent: number) => {
@@ -688,8 +663,6 @@ export default function NegotiationPage() {
                     {visibleColumns.monthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monthly Rate Card</th>}
                     {visibleColumns.discountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Monthly Rate Card</th>}
                     {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
-                    {visibleColumns.negotiationMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Monthly Rate Card</th>}
-                    {visibleColumns.negotiationDiscountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Negotiation Discounted Monthly Rate Card</th>}
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tags</th>
                     {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
@@ -764,18 +737,7 @@ export default function NegotiationPage() {
                             </div>
                           </td>
                         )}
-                        {/* Negotiation Monthly Rate Card - Inventory level */}
-                        {visibleColumns.negotiationMonthlyRateCard && item.isFirstSchedule && (
-                          <td className="px-4 py-4 text-sm text-gray-900 border-r" rowSpan={scheduleCount}>
-                            USD {calculateNegotiationMonthlyRateCard(item, index)}
-                          </td>
-                        )}
-                        {/* Negotiation Discounted Monthly Rate Card - Inventory level */}
-                        {visibleColumns.negotiationDiscountedMonthlyRateCard && item.isFirstSchedule && (
-                          <td className="px-4 py-4 text-sm text-gray-900 border-r" rowSpan={scheduleCount}>
-                            USD {calculateNegotiationDiscountedMonthlyRateCard(item, index)}
-                          </td>
-                        )}
+
                         {/* Schedules - Per Row */}
                         <td className="px-4 py-4 text-sm text-gray-900">
                           {item.dates}
