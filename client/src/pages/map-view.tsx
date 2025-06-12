@@ -68,98 +68,107 @@ export default function MapView() {
 
     if (map.current) return;
 
-    mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
+    try {
+      mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
     
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current!,
-      style: 'mapbox://styles/mapbox/light-v11',
-      center: [lng, lat],
-      zoom: zoom,
-      attributionControl: false
-    });
+      map.current = new mapboxgl.Map({
+        container: mapContainer.current!,
+        style: 'mapbox://styles/mapbox/light-v11',
+        center: [lng, lat],
+        zoom: zoom,
+        attributionControl: false
+      });
 
-    // Add navigation controls
-    map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
-    
-    // Add geolocate control
-    map.current.addControl(
-      new mapboxgl.GeolocateControl({
-        positionOptions: {
-          enableHighAccuracy: true
+      // Add navigation controls
+      map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+      
+      // Add geolocate control
+      map.current.addControl(
+        new mapboxgl.GeolocateControl({
+          positionOptions: {
+            enableHighAccuracy: true
+          },
+          trackUserLocation: true,
+          showUserHeading: true
+        }),
+        'top-right'
+      );
+
+      // Initialize drawing tools
+      draw.current = new MapboxDraw({
+        displayControlsDefault: false,
+        controls: {
+          polygon: true,
+          trash: true
         },
-        trackUserLocation: true,
-        showUserHeading: true
-      }),
-      'top-right'
-    );
+        defaultMode: 'draw_polygon'
+      });
 
-    // Initialize drawing tools
-    draw.current = new MapboxDraw({
-      displayControlsDefault: false,
-      controls: {
-        polygon: true,
-        trash: true
-      },
-      defaultMode: 'draw_polygon'
-    });
+      map.current.on('move', () => {
+        if (map.current) {
+          setLng(parseFloat(map.current.getCenter().lng.toFixed(4)));
+          setLat(parseFloat(map.current.getCenter().lat.toFixed(4)));
+          setZoom(parseFloat(map.current.getZoom().toFixed(2)));
+        }
+      });
 
-    map.current.on('move', () => {
-      if (map.current) {
-        setLng(parseFloat(map.current.getCenter().lng.toFixed(4)));
-        setLat(parseFloat(map.current.getCenter().lat.toFixed(4)));
-        setZoom(parseFloat(map.current.getZoom().toFixed(2)));
-      }
-    });
+      // Parse URL parameters for inventory filtering
+      const urlParams = new URLSearchParams(window.location.search);
+      const inventoryIds = urlParams.get('inventories')?.split(',') || [];
+      
+      // In a real application, fetch inventories based on IDs
+      // For now, use sample data
+      const sampleInventories: Inventory[] = [
+        {
+          id: "inv1",
+          name: "Billboard - 5th Avenue Premium",
+          type: "billboard",
+          format: "traditional",
+          mediaOwner: "ClearChannel Outdoor",
+          location: { lat: 40.7614, lng: -73.9776, address: "5th Avenue & 42nd Street" },
+          cpm: 42.50,
+          impressions: 400000,
+          availability: 85
+        },
+        {
+          id: "inv2", 
+          name: "Transit Bus #421 - Routes 5-9",
+          type: "transit",
+          format: "bus-side",
+          mediaOwner: "Transit Media Inc",
+          location: { lat: 40.7309, lng: -73.9872, address: "Metro Transit Center" },
+          cpm: 18.75,
+          impressions: 120000,
+          availability: 100
+        },
+        {
+          id: "inv3",
+          name: "Digital Display - Times Square",
+          type: "digital",
+          format: "video",
+          mediaOwner: "JCDecaux",
+          location: { lat: 40.7589, lng: -73.9851, address: "1 Times Square" },
+          cpm: 65.0,
+          impressions: 200000,
+          availability: 50
+        }
+      ];
 
-    // Parse URL parameters for inventory filtering
-    const urlParams = new URLSearchParams(window.location.search);
-    const inventoryIds = urlParams.get('inventories')?.split(',') || [];
-    
-    // In a real application, fetch inventories based on IDs
-    // For now, use sample data
-    const sampleInventories: Inventory[] = [
-      {
-        id: "inv1",
-        name: "Billboard - 5th Avenue Premium",
-        type: "billboard",
-        format: "traditional",
-        mediaOwner: "ClearChannel Outdoor",
-        location: { lat: 40.7614, lng: -73.9776, address: "5th Avenue & 42nd Street" },
-        cpm: 42.50,
-        impressions: 400000,
-        availability: 85
-      },
-      {
-        id: "inv2", 
-        name: "Transit Bus #421 - Routes 5-9",
-        type: "transit",
-        format: "bus-side",
-        mediaOwner: "Transit Media Inc",
-        location: { lat: 40.7309, lng: -73.9872, address: "Metro Transit Center" },
-        cpm: 18.75,
-        impressions: 120000,
-        availability: 100
-      },
-      {
-        id: "inv3",
-        name: "Digital Display - Times Square",
-        type: "digital",
-        format: "video",
-        mediaOwner: "JCDecaux",
-        location: { lat: 40.7589, lng: -73.9851, address: "1 Times Square" },
-        cpm: 65.0,
-        impressions: 200000,
-        availability: 50
-      }
-    ];
-
-    setInventories(sampleInventories);
-    setFilteredInventories(sampleInventories);
+      setInventories(sampleInventories);
+      setFilteredInventories(sampleInventories);
+    } catch (error) {
+      console.error('Error initializing map:', error);
+    }
 
     return () => {
       if (map.current) {
-        map.current.remove();
-        map.current = null;
+        try {
+          map.current.remove();
+        } catch (error) {
+          console.warn('Error removing map:', error);
+        } finally {
+          map.current = null;
+        }
       }
     };
   }, []);
