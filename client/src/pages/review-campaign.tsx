@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sidebar } from "@/components/sidebar";
 import { Button } from "@/components/ui/button";
@@ -6,13 +7,14 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical } from "lucide-react";
+import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import type { Campaign } from "@shared/schema";
 
 export default function ReviewCampaignPage() {
   const [, setLocation] = useLocation();
+  const [showInvoicePanel, setShowInvoicePanel] = useState(false);
 
   const { data: campaigns } = useQuery<Campaign[]>({
     queryKey: ["/api/campaigns"],
@@ -140,7 +142,7 @@ export default function ReviewCampaignPage() {
                 <DropdownMenuItem>
                   Delivery Summary
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setShowInvoicePanel(true)}>
                   Invoice
                 </DropdownMenuItem>
                 
@@ -451,6 +453,143 @@ export default function ReviewCampaignPage() {
           </div>
         </div>
       </div>
+
+      {/* Invoice Side Panel */}
+      {showInvoicePanel && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50">
+          <div className="absolute right-0 top-0 h-full w-1/2 bg-white shadow-xl">
+            <div className="flex flex-col h-full">
+              {/* Panel Header */}
+              <div className="flex items-center justify-between p-4 border-b bg-blue-600 text-white">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-semibold">Landmark Demo \ Invoice</span>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setShowInvoicePanel(false)}
+                  className="text-white hover:bg-blue-700"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+
+              {/* Invoice Content */}
+              <div className="flex-1 overflow-auto p-6 bg-gray-50">
+                {/* Company Header */}
+                <div className="bg-white rounded-lg p-6 mb-6">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                        MW
+                      </div>
+                      <div>
+                        <div className="font-bold text-lg">Moving Walls Sdn Bhd</div>
+                        <div className="text-sm text-gray-600">15-5-8, Level 5, Enterprise 4, Technology Park Malaysia,</div>
+                        <div className="text-sm text-gray-600">57000 Bukit Jalil,</div>
+                        <div className="text-sm text-gray-600">Wilayah Persekutuan Kuala Lumpur,</div>
+                        <div className="text-sm text-gray-600">Malaysia</div>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="flex items-center gap-2">
+                      <Download className="w-4 h-4" />
+                      Download Invoice
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Invoice Details */}
+                <div className="bg-white rounded-lg p-6 mb-6">
+                  <div className="text-center mb-6">
+                    <h2 className="text-xl font-bold">Billing Invoice</h2>
+                    <div className="text-blue-600 font-medium">MA-MOV-MY-JUN-25-32259-29</div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-8 mb-8">
+                    {/* Prepared For */}
+                    <div>
+                      <h3 className="font-semibold mb-2">PREPARED FOR</h3>
+                      <div className="text-sm">
+                        <div className="font-medium">Moving Walls Sdn Bhd</div>
+                        <div className="text-gray-600">31, Jalan R6, Kingsbridge Manor</div>
+                        <div className="text-gray-600">Johor-eesburg</div>
+                        <div className="text-gray-600">Malaysia - 2091</div>
+                        <div className="text-gray-600 mt-1">Tel: +60108623103</div>
+                      </div>
+                      <div className="mt-4 text-sm">
+                        <div className="font-medium">Summary of payments for Landmark Demo</div>
+                        <div className="text-gray-600">Payment to be cleared within 45 days of the invoice prepared date.</div>
+                        <div className="text-gray-600">Seat Id: 2000965</div>
+                        <div className="text-gray-600">Pay in MYR</div>
+                      </div>
+                    </div>
+
+                    {/* Prepared Date */}
+                    <div className="text-right">
+                      <h3 className="font-semibold mb-2">PREPARED DATE</h3>
+                      <div className="text-sm">Jun 13, 2025</div>
+                    </div>
+                  </div>
+
+                  {/* Cost Breakdown */}
+                  <div className="border rounded-lg p-4 mb-6">
+                    <div className="text-sm text-gray-600 mb-4">
+                      The Media Cost is the raw media cost payable to the publisher (media owners). This cost excludes any applicable charges / additional fees / taxes and is updated real-time to the advertiser seat.
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="font-medium">Media Cost</span>
+                        <span className="font-medium">MYR 500,000</span>
+                      </div>
+                      <div className="text-sm text-gray-600">Summary of media cost charged to advertiser's seat (inclusive of non-invoiced custom fees)</div>
+                      
+                      <div className="flex justify-between">
+                        <span>Custom Fee (10%)</span>
+                        <span>MYR 50,000</span>
+                      </div>
+                      
+                      <div className="flex justify-between">
+                        <span>Sub-Total</span>
+                        <span>MYR 550,000</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Final Totals */}
+                  <div className="space-y-2 border-t pt-4">
+                    <div className="flex justify-between font-medium">
+                      <span>Sub-Total</span>
+                      <span>MYR 550,000</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Tech fee (20%)</span>
+                      <span>MYR 110,000</span>
+                    </div>
+                    <div className="flex justify-between font-semibold">
+                      <span>Gross Total</span>
+                      <span>MYR 660,000</span>
+                    </div>
+                    <div className="flex justify-between font-semibold">
+                      <span>Net Total</span>
+                      <span>MYR 660,000</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-lg border-t pt-2">
+                      <span>Gross Total</span>
+                      <span>MYR 660,000</span>
+                    </div>
+                  </div>
+
+                  {/* Payment Instructions */}
+                  <div className="mt-8 p-4 bg-gray-50 rounded-lg text-sm text-gray-600">
+                    <p>To ensure that we correctly match your payment, always refer to the invoice numbers when making your payment. If paying for multiple invoices, send an email to maxlmx@movingwalls.com with your company name, seat id and total payment amount. Do not miss to list the invoice numbers and respective amounts in the email. Please send your payments only to the bank account listed below if you are paying offline.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

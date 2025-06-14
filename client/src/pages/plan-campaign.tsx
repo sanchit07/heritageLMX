@@ -359,7 +359,6 @@ export default function PlanCampaignPage() {
             </div>
             <div className="flex items-center gap-3">
               <Badge variant="outline">Booking Draft</Badge>
-              <Button variant="outline">Edit Campaign</Button>
             </div>
           </div>
         </div>
