@@ -54,7 +54,7 @@ export default function ReviewCampaignPage() {
                   <SelectItem value="es">Spanish</SelectItem>
                 </SelectContent>
               </Select>
-              <div className="text-xs text-gray-500">Powered by Translate</div>
+              
               <div className="relative">
                 <Bell className="w-5 h-5 text-gray-600" />
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">1</div>
@@ -83,7 +83,7 @@ export default function ReviewCampaignPage() {
                 <div className="font-medium">{campaign.startDate} - {campaign.endDate}</div>
               </div>
               <div>
-                <span className="text-gray-500">Budget:</span>
+                <span className="text-gray-500">Total Cost:</span>
                 <div className="font-medium">$50,000</div>
               </div>
             </div>
