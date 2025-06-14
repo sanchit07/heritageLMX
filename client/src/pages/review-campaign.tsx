@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical, X, MessageSquare, FolderOpen, FileText, Receipt, Archive, Trash2, RefreshCw, RotateCcw, Shield, CheckCircle } from "lucide-react";
+import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical, X, MessageSquare, FolderOpen, FileText, Receipt, Archive, Trash2, RefreshCw, RotateCcw, Shield, CheckCircle, Camera } from "lucide-react";
 import { useLocation } from "wouter";
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import type { Campaign } from "@shared/schema";
@@ -221,6 +221,10 @@ export default function ReviewCampaignPage() {
                 <DropdownMenuItem onClick={() => setLocation("/campaigns/delivery-summary/1")}>
                   <FileText className="w-4 h-4 mr-2" />
                   Delivery Summary
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLocation("/campaigns/proof-of-play/1")}>
+                  <Camera className="w-4 h-4 mr-2" />
+                  Proof of Play
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setShowInvoicePanel(true)}>
                   <Receipt className="w-4 h-4 mr-2" />

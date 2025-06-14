@@ -51,6 +51,27 @@ export const billboards = pgTable("billboards", {
   status: text("status").notNull().default("available"),
 });
 
+export const proofOfPlay = pgTable("proof_of_play", {
+  id: serial("id").primaryKey(),
+  campaignId: integer("campaign_id").notNull(),
+  inventoryId: integer("inventory_id").notNull(),
+  inventoryName: text("inventory_name").notNull(),
+  creativeId: text("creative_id").notNull(),
+  creativeName: text("creative_name").notNull(),
+  scheduleId: text("schedule_id").notNull(),
+  schedulePeriod: text("schedule_period").notNull(),
+  imageUrl: text("image_url").notNull(),
+  capturedAt: timestamp("captured_at").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  approvedAt: timestamp("approved_at"),
+  approvedBy: text("approved_by"),
+  rejectedAt: timestamp("rejected_at"),
+  rejectedBy: text("rejected_by"),
+  rejectionReason: text("rejection_reason"),
+  location: text("location").notNull(),
+  notes: text("notes"),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -64,9 +85,18 @@ export const insertBillboardSchema = createInsertSchema(billboards).omit({
   id: true,
 });
 
+export const insertProofOfPlaySchema = createInsertSchema(proofOfPlay).omit({
+  id: true,
+  capturedAt: true,
+  approvedAt: true,
+  rejectedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertCampaign = z.infer<typeof insertCampaignSchema>;
 export type Campaign = typeof campaigns.$inferSelect;
 export type InsertBillboard = z.infer<typeof insertBillboardSchema>;
 export type Billboard = typeof billboards.$inferSelect;
+export type InsertProofOfPlay = z.infer<typeof insertProofOfPlaySchema>;
+export type ProofOfPlay = typeof proofOfPlay.$inferSelect;
