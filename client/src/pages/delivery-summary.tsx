@@ -5,8 +5,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-import { ArrowLeft, Search, Bell, User, Eye, Download, Calendar, MapPin, TrendingUp, Target, DollarSign, Percent, Image, Palette } from "lucide-react";
+import { ArrowLeft, Search, Bell, User, Eye, Download, Calendar, MapPin, TrendingUp, Target, DollarSign, Percent, Image, Palette, MoreHorizontal } from "lucide-react";
 import { useLocation } from "wouter";
 import type { Campaign } from "@shared/schema";
 
@@ -197,22 +198,38 @@ export default function DeliverySummaryPage() {
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.plannedAdPlays.toLocaleString()}</td>
-                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.actualAdPlays.toLocaleString()}</td>
+                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.plannedAdPlays?.toLocaleString() || '0'}</td>
+                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.actualAdPlays?.toLocaleString() || '0'}</td>
                 <td className="px-4 py-4 whitespace-nowrap">
                   <div className="text-sm text-mw-red font-medium">
-                    {inventory.plannedSOV}%
+                    {inventory.plannedSOV || 0}%
                   </div>
                 </td>
                 <td className="px-4 py-4 whitespace-nowrap">
                   <div className="text-sm text-gray-600">
-                    {inventory.actualSOV}%
+                    {inventory.actualSOV || 0}%
                   </div>
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.plannedImpressions.toLocaleString()}</td>
-                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.actualImpressions.toLocaleString()}</td>
+                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.plannedImpressions?.toLocaleString() || '0'}</td>
+                <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.actualImpressions?.toLocaleString() || '0'}</td>
                 <td className="px-4 py-4 whitespace-nowrap">
-                  <Button size="sm" variant="outline" className="text-blue-600 border-blue-300 hover:bg-blue-50">Daily Summary</Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem>
+                        <Image className="w-4 h-4 mr-2" />
+                        PoP
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <Eye className="w-4 h-4 mr-2" />
+                        View Details
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </td>
               </tr>
             ))}
@@ -230,12 +247,12 @@ export default function DeliverySummaryPage() {
             <thead className="bg-gray-50 border-b">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Creative Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Inventories</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned Ad Plays</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actual Ad Plays</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned SOV %</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delivered SOV %</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PoP Images</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned Impressions</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actual Impressions</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
@@ -245,32 +262,44 @@ export default function DeliverySummaryPage() {
                   <td className="px-4 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <Palette className="w-4 h-4 text-mw-red mr-2" />
-                      <div className="text-sm font-medium text-gray-900">{creative.name}</div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">{creative.name}</div>
+                        <div className="text-xs text-gray-500">{creative.inventories?.length || 0} inventory(s)</div>
+                      </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-600">{creative.inventories.length} inventory(s)</div>
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{creative.totalPlannedPlays.toLocaleString()}</td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{creative.totalActualPlays.toLocaleString()}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{creative.totalPlannedPlays?.toLocaleString() || '0'}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{creative.totalActualPlays?.toLocaleString() || '0'}</td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     <div className="text-sm text-mw-red font-medium">
-                      {creative.totalPlannedSOV}%
+                      {creative.totalPlannedSOV || 0}%
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-600">
-                      {creative.totalActualSOV}%
+                      {creative.totalActualSOV || 0}%
                     </div>
                   </td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{creative.totalPlannedImpressions?.toLocaleString() || '0'}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{creative.totalActualImpressions?.toLocaleString() || '0'}</td>
                   <td className="px-4 py-4 whitespace-nowrap">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Image className="w-3 h-3 mr-1" />
-                      {creative.proofOfPlay.length} images
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap">
-                    <Button size="sm" variant="outline" className="text-blue-600 border-blue-300 hover:bg-blue-50">View Details</Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                          <Image className="w-4 h-4 mr-2" />
+                          PoP
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Eye className="w-4 h-4 mr-2" />
+                          View Details
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}
@@ -289,54 +318,60 @@ export default function DeliverySummaryPage() {
             <thead className="bg-gray-50 border-b">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Schedule Period</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Creative</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Inventory</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned Ad Plays</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actual Ad Plays</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned SOV %</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delivered SOV %</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PoP Images</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned Impressions</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actual Impressions</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredData.map((schedule, index) => (
                 <tr key={`${schedule.id}-${index}`}>
                   <td className="px-4 py-4 whitespace-nowrap">
-                    <div className="flex items-center text-sm text-gray-900">
-                      <Calendar className="w-3 h-3 mr-1" />
-                      {schedule.period}
+                    <div className="flex items-center">
+                      <Calendar className="w-4 h-4 text-mw-red mr-2" />
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">{schedule.period}</div>
+                        <div className="text-xs text-gray-500">{schedule.creative} • {schedule.inventoryName}</div>
+                        <div className="text-xs text-gray-500">{schedule.location}</div>
+                      </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{schedule.creative}</div>
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-600">{schedule.inventoryName}</div>
-                    <div className="text-xs text-gray-500">{schedule.location}</div>
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{schedule.plannedPlays.toLocaleString()}</td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{schedule.actualPlays.toLocaleString()}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{schedule.plannedPlays?.toLocaleString() || '0'}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{schedule.actualPlays?.toLocaleString() || '0'}</td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     <div className="text-sm text-mw-red font-medium">
-                      {schedule.plannedSOV}%
+                      {schedule.plannedSOV || 0}%
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-600">
-                      {schedule.actualSOV}%
+                      {schedule.actualSOV || 0}%
                     </div>
                   </td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{schedule.plannedImpressions?.toLocaleString() || '0'}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{schedule.actualImpressions?.toLocaleString() || '0'}</td>
                   <td className="px-4 py-4 whitespace-nowrap">
-                    <div className="flex -space-x-1">
-                      {schedule.proofOfPlay.slice(0, 3).map((image, imgIndex) => (
-                        <img key={imgIndex} src={image} alt={`PoP ${imgIndex + 1}`} className="w-8 h-8 rounded border object-cover" />
-                      ))}
-                      {schedule.proofOfPlay.length > 3 && (
-                        <div className="w-8 h-8 rounded border bg-gray-100 flex items-center justify-center text-xs text-gray-600">
-                          +{schedule.proofOfPlay.length - 3}
-                        </div>
-                      )}
-                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                          <Image className="w-4 h-4 mr-2" />
+                          PoP
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Eye className="w-4 h-4 mr-2" />
+                          View Details
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}
@@ -480,16 +515,40 @@ export default function DeliverySummaryPage() {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
             <Input type="text" placeholder="Search inventories" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
           </div>
-          <Select value={reportView} onValueChange={setReportView}>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="Select view" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="inventories">By Inventories</SelectItem>
-              <SelectItem value="schedules">By Schedules</SelectItem>
-              <SelectItem value="creatives">By Creatives</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <Select value={reportView} onValueChange={setReportView}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Select view" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="inventories">By Inventories</SelectItem>
+                <SelectItem value="schedules">By Schedules</SelectItem>
+                <SelectItem value="creatives">By Creatives</SelectItem>
+              </SelectContent>
+            </Select>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Download className="w-4 h-4" />
+                  Download
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem>
+                  <Download className="w-4 h-4 mr-2" />
+                  Export as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Download className="w-4 h-4 mr-2" />
+                  Export as Excel
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Download className="w-4 h-4 mr-2" />
+                  Export as PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </div>
 
