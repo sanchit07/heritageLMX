@@ -31,11 +31,23 @@ interface InvoiceSplit {
   status: "pending" | "paid" | "overdue";
 }
 
+// Utility function to format dates as MMM DD, YYYY
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit'
+  });
+};
+
 export default function InvoicePage() {
   const [selectedBrand, setSelectedBrand] = useState("Moving Walls Sdn Bhd");
   const [selectedCampaigns, setSelectedCampaigns] = useState<number[]>([]);
   const [showSplitDialog, setShowSplitDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showInvoicePreview, setShowInvoicePreview] = useState(false);
+  const [previewInvoice, setPreviewInvoice] = useState<InvoiceData | null>(null);
   const [editingInvoice, setEditingInvoice] = useState<InvoiceData | null>(null);
   const [invoiceSplits, setInvoiceSplits] = useState<InvoiceSplit[]>([]);
   const [generatedInvoices, setGeneratedInvoices] = useState<InvoiceData[]>([
@@ -146,6 +158,14 @@ export default function InvoicePage() {
     ));
     setShowEditDialog(false);
     setEditingInvoice(null);
+  };
+
+  const previewInvoiceDetails = (invoiceId: string) => {
+    const invoice = generatedInvoices.find(inv => inv.id === invoiceId);
+    if (!invoice) return;
+
+    setPreviewInvoice(invoice);
+    setShowInvoicePreview(true);
   };
 
   const addInvoiceSplit = () => {
@@ -296,7 +316,12 @@ export default function InvoicePage() {
                       .map(invoice => (
                         <div key={invoice.id} className="border rounded-lg p-4">
                           <div className="flex items-center justify-between mb-2">
-                            <div className="font-medium text-blue-600">{invoice.invoiceNumber}</div>
+                            <button 
+                              onClick={() => previewInvoiceDetails(invoice.id)}
+                              className="font-medium text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                            >
+                              {invoice.invoiceNumber}
+                            </button>
                             <div className="flex gap-1">
                               <Button 
                                 variant="ghost" 
@@ -324,13 +349,13 @@ export default function InvoicePage() {
                                 invoice.status === "paid" ? "default" :
                                 invoice.status === "sent" ? "secondary" :
                                 invoice.status === "overdue" ? "destructive" : "outline"
-                              } size="sm">
+                              }>
                                 {invoice.status}
                               </Badge>
                             </div>
                             <div>Campaigns: {invoice.campaignIds.length}</div>
                             <div>Splits: {invoice.splits.length}</div>
-                            <div>Due: {new Date(invoice.dueDate).toLocaleDateString()}</div>
+                            <div>Due: {formatDate(invoice.dueDate)}</div>
                           </div>
 
                           <div className="flex gap-2">
@@ -360,6 +385,163 @@ export default function InvoicePage() {
           </div>
         </div>
       </div>
+
+      {/* Invoice Preview Panel */}
+      {showInvoicePreview && previewInvoice && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50">
+          <div className="absolute right-0 top-0 h-full w-1/2 bg-white shadow-xl">
+            <div className="flex flex-col h-full">
+              {/* Panel Header */}
+              <div className="flex items-center justify-between p-4 border-b bg-blue-600 text-white">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-semibold">{previewInvoice.brand} \ Invoice Preview</span>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setShowInvoicePreview(false)}
+                  className="text-white hover:bg-blue-700"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+
+              {/* Invoice Content */}
+              <div className="flex-1 overflow-auto p-6 bg-gray-50">
+                {/* Company Header */}
+                <div className="bg-white rounded-lg p-6 mb-6">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                        MW
+                      </div>
+                      <div>
+                        <div className="font-bold text-lg">Moving Walls Sdn Bhd</div>
+                        <div className="text-sm text-gray-600">15-5-8, Level 5, Enterprise 4, Technology Park Malaysia,</div>
+                        <div className="text-sm text-gray-600">57000 Bukit Jalil,</div>
+                        <div className="text-sm text-gray-600">Wilayah Persekutuan Kuala Lumpur,</div>
+                        <div className="text-sm text-gray-600">Malaysia</div>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="flex items-center gap-2">
+                      <Download className="w-4 h-4" />
+                      Download Invoice
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Invoice Details */}
+                <div className="bg-white rounded-lg p-6 mb-6">
+                  <div className="text-center mb-6">
+                    <h2 className="text-xl font-bold">Billing Invoice</h2>
+                    <div className="text-blue-600 font-medium">{previewInvoice.invoiceNumber}</div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-8 mb-8">
+                    {/* Prepared For */}
+                    <div>
+                      <h3 className="font-semibold mb-2">PREPARED FOR</h3>
+                      <div className="text-sm">
+                        <div className="font-medium">{previewInvoice.brand}</div>
+                        <div className="text-gray-600">31, Jalan R6, Kingsbridge Manor</div>
+                        <div className="text-gray-600">Johor-eesburg</div>
+                        <div className="text-gray-600">Malaysia - 2091</div>
+                        <div className="text-gray-600 mt-1">Tel: +60108623103</div>
+                      </div>
+                      <div className="mt-4 text-sm">
+                        <div className="font-medium">Summary of payments for {previewInvoice.brand}</div>
+                        <div className="text-gray-600">Payment to be cleared within 45 days of the invoice prepared date.</div>
+                        <div className="text-gray-600">Seat Id: 2000965</div>
+                        <div className="text-gray-600">Pay in MYR</div>
+                      </div>
+                    </div>
+
+                    {/* Prepared Date */}
+                    <div className="text-right">
+                      <h3 className="font-semibold mb-2">PREPARED DATE</h3>
+                      <div className="text-sm">{formatDate(previewInvoice.createdDate)}</div>
+                      <div className="text-sm text-gray-600 mt-2">Due Date: {formatDate(previewInvoice.dueDate)}</div>
+                      <div className="text-sm">
+                        <Badge variant={
+                          previewInvoice.status === "paid" ? "default" :
+                          previewInvoice.status === "sent" ? "secondary" :
+                          previewInvoice.status === "overdue" ? "destructive" : "outline"
+                        }>
+                          {previewInvoice.status.toUpperCase()}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Cost Breakdown */}
+                  <div className="border rounded-lg p-4 mb-6">
+                    <div className="text-sm text-gray-600 mb-4">
+                      The Media Cost is the raw media cost payable to the publisher (media owners). This cost excludes any applicable charges / additional fees / taxes and is updated real-time to the advertiser seat.
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="font-medium">Media Cost</span>
+                        <span className="font-medium">MYR {Math.round(previewInvoice.totalAmount * 0.76).toLocaleString()}</span>
+                      </div>
+                      <div className="text-sm text-gray-600">Summary of media cost charged to advertiser's seat (inclusive of non-invoiced custom fees)</div>
+                      
+                      <div className="flex justify-between">
+                        <span>Custom Fee (10%)</span>
+                        <span>MYR {Math.round(previewInvoice.totalAmount * 0.076).toLocaleString()}</span>
+                      </div>
+                      
+                      <div className="flex justify-between">
+                        <span>Sub-Total</span>
+                        <span>MYR {Math.round(previewInvoice.totalAmount * 0.836).toLocaleString()}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Final Totals */}
+                  <div className="space-y-2 border-t pt-4">
+                    <div className="flex justify-between font-medium">
+                      <span>Sub-Total</span>
+                      <span>MYR {Math.round(previewInvoice.totalAmount * 0.836).toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Tech fee (20%)</span>
+                      <span>MYR {Math.round(previewInvoice.totalAmount * 0.164).toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-lg border-t pt-2">
+                      <span>Total Amount</span>
+                      <span>MYR {previewInvoice.totalAmount.toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  {/* Invoice Splits */}
+                  {previewInvoice.splits.length > 1 && (
+                    <div className="mt-6">
+                      <h3 className="font-semibold mb-3">Payment Schedule ({previewInvoice.splits.length} splits)</h3>
+                      <div className="space-y-2">
+                        {previewInvoice.splits.map((split, index) => (
+                          <div key={split.id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div>
+                              <div className="font-medium">{split.description}</div>
+                              <div className="text-sm text-gray-600">Due: {formatDate(split.dueDate)} ({split.paymentTerms} days)</div>
+                            </div>
+                            <div className="font-semibold">MYR {split.amount.toLocaleString()}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Payment Instructions */}
+                  <div className="mt-8 p-4 bg-gray-50 rounded-lg text-sm text-gray-600">
+                    <p>To ensure that we correctly match your payment, always refer to the invoice numbers when making your payment. If paying for multiple invoices, send an email to maxlmx@movingwalls.com with your company name, seat id and total payment amount. Do not miss to list the invoice numbers and respective amounts in the email.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Edit Invoice Dialog */}
       {showEditDialog && editingInvoice && (
