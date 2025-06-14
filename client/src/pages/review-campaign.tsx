@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical, X } from "lucide-react";
+import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical, X, MessageSquare, FolderOpen, FileText, Receipt, Archive, Trash2, RefreshCw, RotateCcw, Shield, CheckCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import type { Campaign } from "@shared/schema";
@@ -187,18 +187,23 @@ export default function ReviewCampaignPage() {
               <DropdownMenuContent align="end" className="w-48">
                 {/* Primary Actions */}
                 <DropdownMenuItem onClick={() => setLocation("/negotiation")}>
+                  <MessageSquare className="w-4 h-4 mr-2" />
                   Negotiation
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setLocation("/deals/plan-campaign")}>
+                  <RotateCcw className="w-4 h-4 mr-2" />
                   Reopen
                 </DropdownMenuItem>
                 <DropdownMenuItem>
+                  <Shield className="w-4 h-4 mr-2" />
                   Reserve
                 </DropdownMenuItem>
                 <DropdownMenuItem>
+                  <CheckCircle className="w-4 h-4 mr-2" />
                   Book
                 </DropdownMenuItem>
                 <DropdownMenuItem className="text-red-600">
+                  <X className="w-4 h-4 mr-2" />
                   Reject
                 </DropdownMenuItem>
                 
@@ -206,25 +211,30 @@ export default function ReviewCampaignPage() {
                 
                 {/* Secondary Actions */}
                 <DropdownMenuItem onClick={() => setShowDealHistoryPanel(true)}>
-                  <span className="mr-2">🔄</span>
+                  <RefreshCw className="w-4 h-4 mr-2" />
                   Deal History
                 </DropdownMenuItem>
                 <DropdownMenuItem>
+                  <FolderOpen className="w-4 h-4 mr-2" />
                   Creatives
                 </DropdownMenuItem>
                 <DropdownMenuItem>
+                  <FileText className="w-4 h-4 mr-2" />
                   Delivery Summary
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setShowInvoicePanel(true)}>
+                  <Receipt className="w-4 h-4 mr-2" />
                   Invoice
                 </DropdownMenuItem>
                 
                 <DropdownMenuSeparator />
                 
                 <DropdownMenuItem>
+                  <Archive className="w-4 h-4 mr-2" />
                   Archive
                 </DropdownMenuItem>
                 <DropdownMenuItem className="text-red-600">
+                  <Trash2 className="w-4 h-4 mr-2" />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
