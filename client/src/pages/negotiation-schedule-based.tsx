@@ -67,26 +67,20 @@ export default function NegotiationPage() {
     { name: "Discount", percentage: -12, chargedOn: "Net Total", invoiced: false }
   ]);
 
-  // Discount values state with 20% default
-  const [discountValues, setDiscountValues] = useState<{ [key: string]: string }>({
-    "0_0": "20", // Digital Billboard Alpha - Schedule 1
-    "0_1": "15", // Digital Billboard Alpha - Schedule 2
-    "1_0": "20", // Digital Billboard Gamma - Schedule 1
-    "2_0": "20", // Static Billboard Beta - Schedule 1
-    "2_1": "25", // Static Billboard Beta - Schedule 2
-    "2_2": "18", // Static Billboard Beta - Schedule 3
-    "3_0": "20"  // Digital Billboard Delta - Schedule 1
+  // Discount values state - inventory level (not schedule level)
+  const [discountValues, setDiscountValues] = useState<{ [key: number]: string }>({
+    0: "20", // Digital Billboard Alpha
+    1: "20", // Digital Billboard Gamma
+    2: "20", // Static Billboard Beta
+    3: "20"  // Digital Billboard Delta
   });
 
-  // Discount types state (percentage or amount)
-  const [discountTypes, setDiscountTypes] = useState<{ [key: string]: string }>({
-    "0_0": "percent",
-    "0_1": "percent",
-    "1_0": "percent",
-    "2_0": "percent",
-    "2_1": "percent",
-    "2_2": "percent",
-    "3_0": "percent"
+  // Discount types state - inventory level (not schedule level)
+  const [discountTypes, setDiscountTypes] = useState<{ [key: number]: string }>({
+    0: "percent",
+    1: "percent",
+    2: "percent",
+    3: "percent"
   });
 
   // Inventory data with multiple schedules
@@ -377,36 +371,42 @@ export default function NegotiationPage() {
     }
   };
 
-  const handleDiscountChange = (inventoryIndex: number, scheduleIndex: number, value: string) => {
-    const key = `${inventoryIndex}_${scheduleIndex}`;
+  // Handle inventory-level discount changes
+  const handleInventoryDiscountChange = (inventoryIndex: number, value: string) => {
     const numericValue = value.replace(/[^0-9.]/g, '');
-    setDiscountValues(prev => ({ ...prev, [key]: numericValue }));
+    setDiscountValues(prev => ({ ...prev, [inventoryIndex]: numericValue }));
     
-    // Auto-calculate proposed price
-    const currentPrice = inventoryData[inventoryIndex].schedules[scheduleIndex].scheduleRateCard;
-    const discountType = discountTypes[key];
-    if (currentPrice) {
-      calculateProposedPrice(inventoryIndex, scheduleIndex, currentPrice, numericValue, discountType);
-    }
+    // Auto-calculate proposed price for all schedules in this inventory
+    const inventory = inventoryData[inventoryIndex];
+    const discountType = discountTypes[inventoryIndex];
+    inventory.schedules.forEach((_, scheduleIndex) => {
+      const currentPrice = inventory.schedules[scheduleIndex].scheduleRateCard;
+      if (currentPrice) {
+        calculateProposedPrice(inventoryIndex, scheduleIndex, currentPrice, numericValue, discountType);
+      }
+    });
   };
 
-  const handleDiscountTypeChange = (inventoryIndex: number, scheduleIndex: number, type: string) => {
-    const key = `${inventoryIndex}_${scheduleIndex}`;
-    setDiscountTypes(prev => ({ ...prev, [key]: type }));
+  const handleInventoryDiscountTypeChange = (inventoryIndex: number, type: string) => {
+    setDiscountTypes(prev => ({ ...prev, [inventoryIndex]: type }));
     
-    // Recalculate proposed price with new discount type
-    const currentPrice = inventoryData[inventoryIndex].schedules[scheduleIndex].scheduleRateCard;
-    const discount = discountValues[key];
-    if (currentPrice && discount) {
-      calculateProposedPrice(inventoryIndex, scheduleIndex, currentPrice, discount, type);
+    // Recalculate proposed price for all schedules with new discount type
+    const inventory = inventoryData[inventoryIndex];
+    const discount = discountValues[inventoryIndex];
+    if (discount) {
+      inventory.schedules.forEach((_, scheduleIndex) => {
+        const currentPrice = inventory.schedules[scheduleIndex].scheduleRateCard;
+        if (currentPrice) {
+          calculateProposedPrice(inventoryIndex, scheduleIndex, currentPrice, discount, type);
+        }
+      });
     }
   };
 
   const calculateProposedPrice = (inventoryIndex: number, scheduleIndex: number, currentPrice?: string, discount?: string, discountType?: string) => {
-    const key = `${inventoryIndex}_${scheduleIndex}`;
     const price = parseFloat(currentPrice || inventoryData[inventoryIndex].schedules[scheduleIndex].scheduleRateCard || "0");
-    const discountVal = parseFloat(discount || discountValues[key] || "0");
-    const type = discountType || discountTypes[key];
+    const discountVal = parseFloat(discount || discountValues[inventoryIndex as keyof typeof discountValues] || "0");
+    const type = discountType || discountTypes[inventoryIndex as keyof typeof discountTypes] || "percent";
     
     let proposedPrice = price;
     
@@ -422,22 +422,19 @@ export default function NegotiationPage() {
   const applyCampaignDiscount = () => {
     const discount = parseFloat(campaignDiscount);
     
-    // Apply discount to all schedules
-    const newDiscountValues: { [key: string]: string } = {};
-    const newDiscountTypes: { [key: string]: string } = {};
+    // Apply discount to all inventories (not individual schedules)
+    const newDiscountValues: { [key: number]: string } = {};
+    const newDiscountTypes: { [key: number]: string } = {};
     
-    inventoryData.forEach((item, invIndex) => {
-      item.schedules.forEach((_, schedIndex) => {
-        const key = `${invIndex}_${schedIndex}`;
-        newDiscountValues[key] = discount.toString();
-        newDiscountTypes[key] = "percent";
-      });
+    inventoryData.forEach((_, invIndex) => {
+      newDiscountValues[invIndex] = discount.toString();
+      newDiscountTypes[invIndex] = "percent";
     });
     
     setDiscountValues(newDiscountValues);
     setDiscountTypes(newDiscountTypes);
     
-    // Trigger calculation for all schedules
+    // Trigger calculation for all schedules across all inventories
     setTimeout(() => {
       inventoryData.forEach((item, invIndex) => {
         item.schedules.forEach((_, schedIndex) => {
@@ -726,36 +723,31 @@ export default function NegotiationPage() {
                           </td>
                         )}
                         
-                        {/* Discount - Merged for multiple schedules */}
+                        {/* Discount - Merged for multiple schedules, One per inventory */}
                         {visibleColumns.discount && isFirstSchedule && (
-                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-top" rowSpan={item.schedules.length}>
-                            <div className="space-y-2 min-h-full flex flex-col justify-center">
-                              {item.schedules.map((_, schedIdx) => {
-                                const schedKey = `${inventoryIndex}_${schedIdx}`;
-                                return (
-                                  <div key={schedKey} className="flex items-center space-x-1">
-                                    <Input
-                                      type="text"
-                                      value={discountValues[schedKey] || ""}
-                                      onChange={(e) => handleDiscountChange(inventoryIndex, schedIdx, e.target.value)}
-                                      className="w-16 text-sm"
-                                      placeholder="0"
-                                    />
-                                    <Select
-                                      value={discountTypes[schedKey] || "percent"}
-                                      onValueChange={(value) => handleDiscountTypeChange(inventoryIndex, schedIdx, value)}
-                                    >
-                                      <SelectTrigger className="w-12 h-8">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="percent">%</SelectItem>
-                                        <SelectItem value="amount">$</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                );
-                              })}
+                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
+                            <div className="flex items-center justify-center h-full">
+                              <div className="flex items-center space-x-1">
+                                <Input
+                                  type="text"
+                                  value={discountValues[inventoryIndex] || ""}
+                                  onChange={(e) => handleInventoryDiscountChange(inventoryIndex, e.target.value)}
+                                  className="w-16 text-sm"
+                                  placeholder="0"
+                                />
+                                <Select
+                                  value={discountTypes[inventoryIndex] || "percent"}
+                                  onValueChange={(value) => handleInventoryDiscountTypeChange(inventoryIndex, value)}
+                                >
+                                  <SelectTrigger className="w-12 h-8">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="percent">%</SelectItem>
+                                    <SelectItem value="amount">$</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             </div>
                           </td>
                         )}
@@ -813,8 +805,8 @@ export default function NegotiationPage() {
                                 const value = e.target.value.replace(/[^0-9.]/g, '');
                                 handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'scheduleRateCard', value);
                                 // Auto-calculate proposed price if discount is present
-                                const discount = discountValues[itemKey];
-                                const discountType = discountTypes[itemKey];
+                                const discount = discountValues[inventoryIndex as keyof typeof discountValues];
+                                const discountType = discountTypes[inventoryIndex as keyof typeof discountTypes];
                                 if (discount) {
                                   calculateProposedPrice(inventoryIndex, scheduleIndex, value, discount, discountType);
                                 }
