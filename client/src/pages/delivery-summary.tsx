@@ -298,8 +298,12 @@ export default function DeliverySummaryPage() {
                           <Image className="w-4 h-4 mr-2" />
                           PoP
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLocation("/campaigns/proof-of-play/1")}>
+                          <Camera className="w-4 h-4 mr-2" />
+                          Proof of Play
+                        </DropdownMenuItem>
                         <DropdownMenuItem>
-                          <Eye className="w-4 h-4 mr-2" />
+                          <FileText className="w-4 h-4 mr-2" />
                           View Details
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -370,8 +374,12 @@ export default function DeliverySummaryPage() {
                           <Image className="w-4 h-4 mr-2" />
                           PoP
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLocation("/campaigns/proof-of-play/1")}>
+                          <Camera className="w-4 h-4 mr-2" />
+                          Proof of Play
+                        </DropdownMenuItem>
                         <DropdownMenuItem>
-                          <Eye className="w-4 h-4 mr-2" />
+                          <FileText className="w-4 h-4 mr-2" />
                           View Details
                         </DropdownMenuItem>
                       </DropdownMenuContent>
