@@ -173,7 +173,6 @@ export default function DeliverySummaryPage() {
           <thead className="bg-gray-50 border-b">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Inventory Name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned Ad Plays</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actual Ad Plays</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned SOV %</th>
@@ -189,13 +188,13 @@ export default function DeliverySummaryPage() {
                 <td className="px-4 py-4 whitespace-nowrap">
                   <div className="flex items-center">
                     <Badge variant="outline" className="bg-blue-50 text-blue-700 mr-2">{inventory.type}</Badge>
-                    <div className="text-sm font-medium text-gray-900">{inventory.name}</div>
-                  </div>
-                </td>
-                <td className="px-4 py-4 whitespace-nowrap">
-                  <div className="flex items-center text-sm text-gray-600">
-                    <MapPin className="w-3 h-3 mr-1" />
-                    {inventory.location}
+                    <div>
+                      <div className="text-sm font-medium text-gray-900">{inventory.name}</div>
+                      <div className="flex items-center text-xs text-gray-500">
+                        <MapPin className="w-3 h-3 mr-1" />
+                        {inventory.location}
+                      </div>
+                    </div>
                   </div>
                 </td>
                 <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{inventory.plannedAdPlays.toLocaleString()}</td>
