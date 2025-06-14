@@ -21,6 +21,7 @@ export const campaigns = pgTable("campaigns", {
   createdBy: text("created_by").notNull(),
   createdDate: text("created_date").notNull(),
   status: text("status").notNull().default("active"),
+  budget: integer("budget").default(0),
 });
 
 export const billboards = pgTable("billboards", {

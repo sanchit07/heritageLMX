@@ -7,6 +7,7 @@ import {
   FileText, 
   Ruler,
   Settings,
+  Receipt,
   ChevronRight,
   ChevronDown
 } from "lucide-react";
@@ -28,6 +29,7 @@ const navigationItems = [
   { icon: MessageSquare, label: "Connect", path: "/connect" },
   { icon: Ruler, label: "Measure", path: "/measure" },
   { icon: FileText, label: "Content Suite", path: "/content" },
+  { icon: Receipt, label: "Invoice", path: "/invoice" },
   { icon: Settings, label: "Manage DSP", path: "/manage-dsp" },
   { 
     icon: Settings, 
