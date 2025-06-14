@@ -780,10 +780,11 @@ export default function NegotiationPage() {
                           <td className="px-4 py-4">
                             <Input
                               type="text"
-                              value={adPlaysValues[index] || (item.adPlays > 0 ? item.adPlays.toString() : '')}
+                              value={adPlaysValues[index] || getAdPlaysForBonus(bonusTypes[index] || "None", index)}
                               onChange={(e) => handleAdPlaysChange(index, e.target.value)}
                               className="w-32 text-sm"
                               placeholder="e.g. 500 or 100-1000"
+                              readOnly={bonusTypes[index] === "SAB"}
                             />
                           </td>
                         )}
@@ -1186,87 +1187,7 @@ export default function NegotiationPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Schedule Tags Dialog */}
-        <Dialog open={showTagDialog !== null} onOpenChange={(open) => !open && handleTagDialogClose()}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Manage Schedule Tags</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label className="text-sm font-medium">Current Tags</Label>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {showTagDialog !== null && (scheduleTags[showTagDialog] || []).map((tag, tagIndex) => (
-                    <Badge 
-                      key={tagIndex} 
-                      variant="secondary" 
-                      className="bg-blue-100 text-blue-700"
-                    >
-                      {tag}
-                      <button
-                        onClick={() => removeTagFromSchedule(showTagDialog!, tagIndex)}
-                        className="ml-1 text-blue-600 hover:text-blue-800"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </Badge>
-                  ))}
-                  {showTagDialog !== null && (scheduleTags[showTagDialog] || []).length === 0 && (
-                    <span className="text-sm text-gray-500">No tags assigned</span>
-                  )}
-                </div>
-              </div>
 
-              <div>
-                <Label className="text-sm font-medium">Quick Tags</Label>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {predefinedTags.map((tag) => (
-                    <Button
-                      key={tag}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => showTagDialog !== null && addTagToSchedule(showTagDialog, tag)}
-                      className="text-xs h-7"
-                      disabled={showTagDialog !== null && (scheduleTags[showTagDialog] || []).includes(tag)}
-                    >
-                      {tag}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-sm font-medium">Add Custom Tag</Label>
-                <div className="flex gap-2 mt-2">
-                  <Input
-                    value={newTag}
-                    onChange={(e) => setNewTag(e.target.value)}
-                    placeholder="Enter custom tag"
-                    className="flex-1"
-                    onKeyPress={(e) => {
-                      if (e.key === 'Enter' && showTagDialog !== null) {
-                        addTagToSchedule(showTagDialog, newTag);
-                      }
-                    }}
-                  />
-                  <Button
-                    size="sm"
-                    onClick={() => showTagDialog !== null && addTagToSchedule(showTagDialog, newTag)}
-                    disabled={!newTag.trim() || (showTagDialog !== null && (scheduleTags[showTagDialog] || []).includes(newTag.trim()))}
-                  >
-                    Add
-                  </Button>
-                </div>
-              </div>
-
-              <div className="flex justify-end space-x-2 pt-4">
-                <Button variant="outline" onClick={handleTagDialogClose}>
-                  Done
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
       </div>
     </div>
   );
