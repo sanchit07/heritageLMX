@@ -69,7 +69,7 @@ export default function ReviewCampaignPage() {
         {/* Campaign Info Box */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="bg-gray-50 rounded-lg p-4">
-            <div className="grid grid-cols-4 gap-4 text-sm">
+            <div className="grid grid-cols-5 gap-4 text-sm">
               <div>
                 <span className="text-gray-500">Campaign:</span>
                 <div className="font-medium">{campaign.name}</div>
@@ -85,6 +85,10 @@ export default function ReviewCampaignPage() {
               <div>
                 <span className="text-gray-500">Total Cost:</span>
                 <div className="font-medium">$50,000</div>
+              </div>
+              <div>
+                <span className="text-gray-500">Est. Impressions:</span>
+                <div className="font-medium">5.7M</div>
               </div>
             </div>
           </div>
