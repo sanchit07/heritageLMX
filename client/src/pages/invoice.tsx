@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Download, FileText, Calendar, DollarSign, Split, Plus, X, Receipt } from "lucide-react";
+import { Download, FileText, Calendar, DollarSign, Split, Plus, X, Receipt, Edit, Trash2 } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import type { Campaign } from "@shared/schema";
 
@@ -35,6 +35,8 @@ export default function InvoicePage() {
   const [selectedBrand, setSelectedBrand] = useState("Moving Walls Sdn Bhd");
   const [selectedCampaigns, setSelectedCampaigns] = useState<number[]>([]);
   const [showSplitDialog, setShowSplitDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingInvoice, setEditingInvoice] = useState<InvoiceData | null>(null);
   const [invoiceSplits, setInvoiceSplits] = useState<InvoiceSplit[]>([]);
   const [generatedInvoices, setGeneratedInvoices] = useState<InvoiceData[]>([
     {
@@ -120,6 +122,30 @@ export default function InvoicePage() {
 
     setInvoiceSplits(invoice.splits);
     setShowSplitDialog(true);
+  };
+
+  const editInvoice = (invoiceId: string) => {
+    const invoice = generatedInvoices.find(inv => inv.id === invoiceId);
+    if (!invoice) return;
+
+    setEditingInvoice(invoice);
+    setShowEditDialog(true);
+  };
+
+  const deleteInvoice = (invoiceId: string) => {
+    if (confirm("Are you sure you want to delete this invoice?")) {
+      setGeneratedInvoices(generatedInvoices.filter(inv => inv.id !== invoiceId));
+    }
+  };
+
+  const saveEditedInvoice = () => {
+    if (!editingInvoice) return;
+
+    setGeneratedInvoices(generatedInvoices.map(inv => 
+      inv.id === editingInvoice.id ? editingInvoice : inv
+    ));
+    setShowEditDialog(false);
+    setEditingInvoice(null);
   };
 
   const addInvoiceSplit = () => {
@@ -271,17 +297,37 @@ export default function InvoicePage() {
                         <div key={invoice.id} className="border rounded-lg p-4">
                           <div className="flex items-center justify-between mb-2">
                             <div className="font-medium text-blue-600">{invoice.invoiceNumber}</div>
-                            <Badge variant={
-                              invoice.status === "paid" ? "default" :
-                              invoice.status === "sent" ? "secondary" :
-                              invoice.status === "overdue" ? "destructive" : "outline"
-                            }>
-                              {invoice.status}
-                            </Badge>
+                            <div className="flex gap-1">
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                onClick={() => editInvoice(invoice.id)}
+                                className="text-blue-600 hover:text-blue-700"
+                              >
+                                <Edit className="w-3 h-3" />
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                onClick={() => deleteInvoice(invoice.id)}
+                                className="text-red-600 hover:text-red-700"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            </div>
                           </div>
                           
                           <div className="text-sm text-gray-600 mb-3">
-                            <div>Amount: MYR {invoice.totalAmount.toLocaleString()}</div>
+                            <div className="flex items-center justify-between mb-1">
+                              <span>Amount: MYR {invoice.totalAmount.toLocaleString()}</span>
+                              <Badge variant={
+                                invoice.status === "paid" ? "default" :
+                                invoice.status === "sent" ? "secondary" :
+                                invoice.status === "overdue" ? "destructive" : "outline"
+                              } size="sm">
+                                {invoice.status}
+                              </Badge>
+                            </div>
                             <div>Campaigns: {invoice.campaignIds.length}</div>
                             <div>Splits: {invoice.splits.length}</div>
                             <div>Due: {new Date(invoice.dueDate).toLocaleDateString()}</div>
@@ -314,6 +360,100 @@ export default function InvoicePage() {
           </div>
         </div>
       </div>
+
+      {/* Edit Invoice Dialog */}
+      {showEditDialog && editingInvoice && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50">
+          <div className="absolute right-0 top-0 h-full w-1/2 bg-white shadow-xl">
+            <div className="flex flex-col h-full">
+              <div className="flex items-center justify-between p-4 border-b">
+                <h2 className="text-lg font-semibold">Edit Invoice</h2>
+                <Button variant="ghost" size="sm" onClick={() => setShowEditDialog(false)}>
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+
+              <div className="flex-1 overflow-auto p-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Invoice Number</label>
+                    <input
+                      type="text"
+                      value={editingInvoice.invoiceNumber}
+                      onChange={(e) => setEditingInvoice({...editingInvoice, invoiceNumber: e.target.value})}
+                      className="w-full border rounded px-3 py-2"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Brand</label>
+                    <Select 
+                      value={editingInvoice.brand} 
+                      onValueChange={(value) => setEditingInvoice({...editingInvoice, brand: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {brands.map(brand => (
+                          <SelectItem key={brand} value={brand}>{brand}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Total Amount (MYR)</label>
+                    <input
+                      type="number"
+                      value={editingInvoice.totalAmount}
+                      onChange={(e) => setEditingInvoice({...editingInvoice, totalAmount: parseInt(e.target.value)})}
+                      className="w-full border rounded px-3 py-2"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Due Date</label>
+                    <input
+                      type="date"
+                      value={editingInvoice.dueDate}
+                      onChange={(e) => setEditingInvoice({...editingInvoice, dueDate: e.target.value})}
+                      className="w-full border rounded px-3 py-2"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Status</label>
+                    <Select 
+                      value={editingInvoice.status} 
+                      onValueChange={(value) => setEditingInvoice({...editingInvoice, status: value as any})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="draft">Draft</SelectItem>
+                        <SelectItem value="sent">Sent</SelectItem>
+                        <SelectItem value="paid">Paid</SelectItem>
+                        <SelectItem value="overdue">Overdue</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex gap-3">
+                  <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={saveEditedInvoice}>
+                    Save Changes
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Split Invoice Dialog */}
       {showSplitDialog && (
