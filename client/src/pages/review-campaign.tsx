@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { ArrowLeft, Download, Share2, Edit, MapPin, Bell, User, MoreVertical } from "lucide-react";
 import { useLocation } from "wouter";
 import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
@@ -110,11 +110,12 @@ export default function ReviewCampaignPage() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
+                {/* Primary Actions */}
                 <DropdownMenuItem onClick={() => setLocation("/negotiation")}>
                   Negotiation
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  Reject
+                <DropdownMenuItem onClick={() => setLocation("/plan-campaign")}>
+                  Reopen
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   Reserve
@@ -122,8 +123,30 @@ export default function ReviewCampaignPage() {
                 <DropdownMenuItem>
                   Book
                 </DropdownMenuItem>
+                <DropdownMenuItem className="text-red-600">
+                  Reject
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                {/* Secondary Actions */}
                 <DropdownMenuItem>
-                  Reopen
+                  Creatives
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Delivery Summary
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Invoice
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem>
+                  Archive
+                </DropdownMenuItem>
+                <DropdownMenuItem className="text-red-600">
+                  Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
