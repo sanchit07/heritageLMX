@@ -123,7 +123,7 @@ export default function ReviewCampaignPage() {
                   Book
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                  Sync to SF
+                  Reopen
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
