@@ -101,7 +101,7 @@ export default function ReviewCampaignPage() {
               <span className="mr-2">🔄</span>
               <span className="text-red-400">Deal History</span>
             </div>
-            <Button variant="outline" className="border-red-300 text-red-500 hover:bg-red-50 px-6 py-2 rounded-full">
+            <Button variant="outline" className="border-red-300 text-red-500 hover:bg-red-50 px-6 py-2 rounded-full" onClick={() => setLocation("/plan-campaign")}>
               Edit
             </Button>
             <Button variant="outline" className="border-gray-300 text-gray-600 hover:bg-gray-50 px-6 py-2 rounded-full">
