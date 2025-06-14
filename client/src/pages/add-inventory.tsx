@@ -343,6 +343,98 @@ export default function AddInventoryPage() {
                   <Input defaultValue="English and Malay" />
                 </div>
               </div>
+
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">Webcam Specifications</h3>
+                <p className="text-sm text-gray-600">Configure the surveillance camera that captures Proof of Play images every 10 seconds</p>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Camera IP Address</Label>
+                    <Input placeholder="192.168.1.100" />
+                  </div>
+                  <div>
+                    <Label>Camera Port</Label>
+                    <Input placeholder="8080" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Camera Username</Label>
+                    <Input placeholder="admin" />
+                  </div>
+                  <div>
+                    <Label>Camera Password</Label>
+                    <Input type="password" placeholder="••••••••" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Image Resolution</Label>
+                    <Select defaultValue="1920x1080">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1920x1080">1920x1080 (Full HD)</SelectItem>
+                        <SelectItem value="1280x720">1280x720 (HD)</SelectItem>
+                        <SelectItem value="3840x2160">3840x2160 (4K)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Capture Interval</Label>
+                    <Select defaultValue="10">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="5">5 seconds</SelectItem>
+                        <SelectItem value="10">10 seconds</SelectItem>
+                        <SelectItem value="15">15 seconds</SelectItem>
+                        <SelectItem value="30">30 seconds</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Camera Protocol</Label>
+                    <Select defaultValue="RTSP">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="RTSP">RTSP</SelectItem>
+                        <SelectItem value="HTTP">HTTP</SelectItem>
+                        <SelectItem value="ONVIF">ONVIF</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Camera Status</Label>
+                    <div className="flex items-center space-x-2 pt-2">
+                      <Switch />
+                      <span className="text-sm text-gray-600">Active</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <Label>RTSP Stream URL</Label>
+                  <Input placeholder="rtsp://192.168.1.100:554/stream1" />
+                  <p className="text-xs text-gray-500 mt-1">Full URL path for camera stream access</p>
+                </div>
+
+                <div>
+                  <Label>Storage Location</Label>
+                  <Input placeholder="/storage/cameras/site_001/" />
+                  <p className="text-xs text-gray-500 mt-1">Local or cloud storage path for captured images</p>
+                </div>
+              </div>
             </div>
           </div>
         );

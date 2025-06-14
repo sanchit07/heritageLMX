@@ -73,6 +73,7 @@ The build process creates optimized bundles for both client and server code, wit
 
 ## Changelog
 - June 14, 2025. Initial setup
+- June 14, 2025. Added comprehensive Proof of Play system with webcam integration, image approval workflow, and Webcam Specifications section in inventory management
 
 ## User Preferences
 
