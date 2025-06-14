@@ -1,0 +1,79 @@
+# MediaWorks Campaign Management Platform
+
+## Overview
+
+This is a comprehensive out-of-home (OOH) advertising management platform built as a full-stack web application. The system manages billboard inventories, campaign planning, and proposal generation for media agencies and advertisers. It features an intuitive dashboard for inventory management, campaign creation, and real-time collaboration tools.
+
+## System Architecture
+
+The application follows a modern full-stack architecture with clear separation between client and server:
+
+- **Frontend**: React 18 with TypeScript, using Vite as the build tool
+- **Backend**: Express.js server with TypeScript 
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **UI Framework**: Tailwind CSS with shadcn/ui components for consistent design
+- **State Management**: TanStack Query for server state management
+- **Routing**: Wouter for lightweight client-side routing
+
+## Key Components
+
+### Frontend Architecture
+- **Component-based React application** with TypeScript for type safety
+- **Responsive design** using Tailwind CSS with custom MW brand colors
+- **shadcn/ui component library** for consistent UI elements
+- **Modular page structure** with dedicated routes for different features
+- **Custom hooks** for mobile detection and toast notifications
+
+### Backend Architecture
+- **Express.js REST API** with middleware for logging and error handling
+- **Type-safe database operations** using Drizzle ORM
+- **Modular route handling** for campaigns and billboards
+- **Memory storage fallback** for development with sample data
+- **Validation layer** using Zod schemas
+
+### Database Schema
+- **Users table**: Authentication and user management
+- **Campaigns table**: Campaign metadata, dates, and client information
+- **Billboards table**: Comprehensive inventory management with support for multiple billboard types (Digital, Classic, Transit, Retail, Audio, Street Furniture)
+
+## Data Flow
+
+1. **Client requests** are routed through Wouter to appropriate page components
+2. **TanStack Query** manages API calls and caching for server state
+3. **Express routes** handle HTTP requests and interact with the database
+4. **Drizzle ORM** provides type-safe database queries to PostgreSQL
+5. **Response data** flows back through the query client to update UI components
+
+## External Dependencies
+
+### Core Technologies
+- **React ecosystem**: React 18, TypeScript, Vite
+- **Database**: PostgreSQL with Neon serverless driver
+- **ORM**: Drizzle with pg-core for PostgreSQL operations
+- **UI Library**: Radix UI primitives with shadcn/ui components
+- **Maps**: Mapbox GL with drawing tools for location-based features
+
+### Development Tools
+- **Build tooling**: Vite with ESBuild for production builds
+- **Type checking**: TypeScript with strict configuration
+- **Styling**: Tailwind CSS with PostCSS processing
+- **Validation**: Zod for runtime type validation
+
+## Deployment Strategy
+
+The application is configured for deployment on Replit with the following setup:
+
+- **Development mode**: `npm run dev` runs the Express server with Vite middleware
+- **Production build**: Vite builds the client, ESBuild bundles the server
+- **Port configuration**: Server runs on port 5000, exposed as port 80
+- **Environment**: Node.js 20 with PostgreSQL 16 module
+- **Auto-scaling**: Configured for autoscale deployment target
+
+The build process creates optimized bundles for both client and server code, with the client assets served statically in production.
+
+## Changelog
+- June 14, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

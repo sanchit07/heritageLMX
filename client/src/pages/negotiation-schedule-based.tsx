@@ -1,0 +1,996 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { ArrowLeft, Settings, Plus, X } from "lucide-react";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { ViewButton } from "@/components/view-button";
+
+interface Schedule {
+  id: string;
+  dates: string;
+  bonusType: string;
+  sov: string;
+  adPlays: string;
+  scheduleRateCard: string;
+  discountedScheduleRateCard: string;
+}
+
+interface InventoryItem {
+  id: number;
+  name: string;
+  schedules: Schedule[];
+  monthlyRateCard: string;
+  discountedMonthlyRateCard: string;
+}
+
+export default function NegotiationPage() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [selectedRateCard, setSelectedRateCard] = useState("monthly");
+  const [selectedSOV, setSelectedSOV] = useState("10");
+  const [showCustomFees, setShowCustomFees] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
+  const [selectedItems, setSelectedItems] = useState<number[]>([]);
+  const [selectAll, setSelectAll] = useState(false);
+  const [showBulkEdit, setShowBulkEdit] = useState(false);
+  const [bulkCurrentPrice, setBulkCurrentPrice] = useState("");
+  const [bulkDiscountValue, setBulkDiscountValue] = useState("");
+  const [bulkDiscountType, setBulkDiscountType] = useState("percent");
+  const [bulkProposedPrice, setBulkProposedPrice] = useState("");
+  const [campaignDiscount, setCampaignDiscount] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("Payment to be cleared within 45 days of the invoice prepared date");
+  const [isEditingPaymentTerms, setIsEditingPaymentTerms] = useState(false);
+  
+  // Column visibility settings
+  const [visibleColumns, setVisibleColumns] = useState({
+    monthlyRateCard: true,
+    discountedMonthlyRateCard: true,
+    sov: true,
+    adPlays: true,
+    scheduleRateCard: true,
+    discount: true,
+    discountedScheduleRateCard: true
+  });
+
+  // Custom fees state
+  const [customFees, setCustomFees] = useState([
+    { name: "Media Fee I", percentage: 10, chargedOn: "Media Cost", invoiced: true },
+    { name: "VAT", percentage: 5, chargedOn: "Sub Total", invoiced: true },
+    { name: "SST", percentage: 15.30, chargedOn: "Sub Total", invoiced: true },
+    { name: "Discount", percentage: -12, chargedOn: "Net Total", invoiced: false }
+  ]);
+
+  // Discount values state with 20% default
+  const [discountValues, setDiscountValues] = useState<{ [key: string]: string }>({
+    "0_0": "20",
+    "1_0": "20",
+    "2_0": "20",
+    "3_0": "20"
+  });
+
+  // Discount types state (percentage or amount)
+  const [discountTypes, setDiscountTypes] = useState<{ [key: string]: string }>({
+    "0_0": "percent",
+    "1_0": "percent",
+    "2_0": "percent",
+    "3_0": "percent"
+  });
+
+  // Inventory data with schedules
+  const [inventoryData, setInventoryData] = useState<InventoryItem[]>([
+    {
+      id: 1,
+      name: "Digital Billboard Alpha",
+      monthlyRateCard: "12,000",
+      discountedMonthlyRateCard: "9,600",
+      schedules: [
+        {
+          id: "1_1",
+          dates: "Jul 25 - Jul 31, 2022",
+          bonusType: "SAB",
+          sov: "NA",
+          adPlays: "500-1000",
+          scheduleRateCard: "850.00",
+          discountedScheduleRateCard: "500.00"
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: "Digital Billboard Gamma",
+      monthlyRateCard: "14,000",
+      discountedMonthlyRateCard: "11,200",
+      schedules: [
+        {
+          id: "2_1",
+          dates: "Aug 01 - Aug 31, 2022",
+          bonusType: "GB",
+          sov: "15%",
+          adPlays: "3600",
+          scheduleRateCard: "920.00",
+          discountedScheduleRateCard: "500.00"
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: "Static Billboard Beta",
+      monthlyRateCard: "8,500",
+      discountedMonthlyRateCard: "6,800",
+      schedules: [
+        {
+          id: "3_1",
+          dates: "Jul 25 - Jul 31, 2022",
+          bonusType: "None",
+          sov: "20%",
+          adPlays: "1800",
+          scheduleRateCard: "780.00",
+          discountedScheduleRateCard: "500.00"
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: "Digital Billboard Delta",
+      monthlyRateCard: "18,000",
+      discountedMonthlyRateCard: "14,400",
+      schedules: [
+        {
+          id: "4_1",
+          dates: "Aug 01 - Aug 31, 2022",
+          bonusType: "SAB",
+          sov: "NA",
+          adPlays: "600-1200",
+          scheduleRateCard: "890.00",
+          discountedScheduleRateCard: "500.00"
+        }
+      ]
+    }
+  ]);
+
+  // Inventory data for ViewButton
+  const inventoriesForView = [
+    {
+      id: "inv1",
+      name: "Billboard - 5th Avenue Premium",
+      location: { 
+        lat: 40.7614, 
+        lng: -73.9776, 
+        address: "5th Avenue & 42nd Street" 
+      },
+      type: "billboard",
+      cpm: 42.50,
+      mediaOwner: "ClearChannel Outdoor",
+      format: "traditional",
+      venueType: "street",
+      status: 'available' as const
+    },
+    {
+      id: "inv2",
+      name: "Digital Display - Times Square",
+      location: { 
+        lat: 40.7589, 
+        lng: -73.9851, 
+        address: "1 Times Square" 
+      },
+      type: "digital",
+      cpm: 65.0,
+      mediaOwner: "JCDecaux",
+      format: "video",
+      venueType: "outdoor",
+      status: 'available' as const
+    },
+    {
+      id: "inv3",
+      name: "Transit Bus #421 - Routes 5-9",
+      location: { 
+        lat: 40.7309, 
+        lng: -73.9872, 
+        address: "Metro Transit Center" 
+      },
+      type: "transit",
+      cpm: 18.75,
+      mediaOwner: "Transit Media Inc",
+      format: "bus-side",
+      venueType: "transit",
+      status: 'available' as const
+    }
+  ];
+
+  // Helper function to get SOV based on bonus type
+  const getSOVForBonus = (bonusType: string) => {
+    if (bonusType === "SAB") {
+      return "NA";
+    }
+    return bonusType === "GB" ? "15%" : "10%";
+  };
+
+  // Helper function to get Ad Plays based on bonus type
+  const getAdPlaysForBonus = (bonusType: string) => {
+    if (bonusType === "SAB") {
+      return "500-1000";
+    }
+    return bonusType === "GB" ? "3600" : "2400";
+  };
+
+  // Handle bonus type change for a specific schedule
+  const handleBonusTypeChange = (inventoryIndex: number, scheduleIndex: number, bonusType: string) => {
+    setInventoryData(prev => {
+      const newData = [...prev];
+      const schedule = newData[inventoryIndex].schedules[scheduleIndex];
+      schedule.bonusType = bonusType;
+      schedule.sov = getSOVForBonus(bonusType);
+      schedule.adPlays = getAdPlaysForBonus(bonusType);
+      return newData;
+    });
+  };
+
+  // Handle schedule field updates
+  const handleScheduleFieldUpdate = (inventoryIndex: number, scheduleIndex: number, field: string, value: string) => {
+    setInventoryData(prev => {
+      const newData = [...prev];
+      const schedule = newData[inventoryIndex].schedules[scheduleIndex];
+      (schedule as any)[field] = value;
+      return newData;
+    });
+  };
+
+  const handleSelectItem = (inventoryIndex: number, scheduleIndex: number) => {
+    const itemKey = `${inventoryIndex}_${scheduleIndex}`;
+    const itemIndex = parseInt(itemKey.replace('_', ''));
+    setSelectedItems(prev => 
+      prev.includes(itemIndex) 
+        ? prev.filter(i => i !== itemIndex)
+        : [...prev, itemIndex]
+    );
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectAll(checked);
+    if (checked) {
+      const allItems: number[] = [];
+      inventoryData.forEach((item, invIndex) => {
+        item.schedules.forEach((_, schedIndex) => {
+          allItems.push(parseInt(`${invIndex}${schedIndex}`));
+        });
+      });
+      setSelectedItems(allItems);
+    } else {
+      setSelectedItems([]);
+    }
+  };
+
+  const handleDiscountChange = (inventoryIndex: number, scheduleIndex: number, value: string) => {
+    const key = `${inventoryIndex}_${scheduleIndex}`;
+    const numericValue = value.replace(/[^0-9.]/g, '');
+    setDiscountValues(prev => ({ ...prev, [key]: numericValue }));
+    
+    // Auto-calculate proposed price
+    const currentPrice = inventoryData[inventoryIndex].schedules[scheduleIndex].scheduleRateCard;
+    const discountType = discountTypes[key];
+    if (currentPrice) {
+      calculateProposedPrice(inventoryIndex, scheduleIndex, currentPrice, numericValue, discountType);
+    }
+  };
+
+  const handleDiscountTypeChange = (inventoryIndex: number, scheduleIndex: number, type: string) => {
+    const key = `${inventoryIndex}_${scheduleIndex}`;
+    setDiscountTypes(prev => ({ ...prev, [key]: type }));
+    
+    // Recalculate proposed price with new discount type
+    const currentPrice = inventoryData[inventoryIndex].schedules[scheduleIndex].scheduleRateCard;
+    const discount = discountValues[key];
+    if (currentPrice && discount) {
+      calculateProposedPrice(inventoryIndex, scheduleIndex, currentPrice, discount, type);
+    }
+  };
+
+  const calculateProposedPrice = (inventoryIndex: number, scheduleIndex: number, currentPrice?: string, discount?: string, discountType?: string) => {
+    const key = `${inventoryIndex}_${scheduleIndex}`;
+    const price = parseFloat(currentPrice || inventoryData[inventoryIndex].schedules[scheduleIndex].scheduleRateCard || "0");
+    const discountVal = parseFloat(discount || discountValues[key] || "0");
+    const type = discountType || discountTypes[key];
+    
+    let proposedPrice = price;
+    
+    if (type === "percent") {
+      proposedPrice = price - (price * discountVal / 100);
+    } else {
+      proposedPrice = price - discountVal;
+    }
+    
+    handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'discountedScheduleRateCard', Math.max(0, proposedPrice).toFixed(2));
+  };
+
+  const applyCampaignDiscount = () => {
+    const discount = parseFloat(campaignDiscount);
+    
+    // Apply discount to all schedules
+    const newDiscountValues: { [key: string]: string } = {};
+    const newDiscountTypes: { [key: string]: string } = {};
+    
+    inventoryData.forEach((item, invIndex) => {
+      item.schedules.forEach((_, schedIndex) => {
+        const key = `${invIndex}_${schedIndex}`;
+        newDiscountValues[key] = discount.toString();
+        newDiscountTypes[key] = "percent";
+      });
+    });
+    
+    setDiscountValues(newDiscountValues);
+    setDiscountTypes(newDiscountTypes);
+    
+    // Trigger calculation for all schedules
+    setTimeout(() => {
+      inventoryData.forEach((item, invIndex) => {
+        item.schedules.forEach((_, schedIndex) => {
+          calculateProposedPrice(invIndex, schedIndex, undefined, discount.toString(), "percent");
+        });
+      });
+    }, 0);
+  };
+
+  const removeCustomFee = (index: number) => {
+    setCustomFees(prevFees => prevFees.filter((_, i) => i !== index));
+  };
+
+  const addCustomFee = () => {
+    const newFee = {
+      name: "New Fee",
+      percentage: 0,
+      chargedOn: "Media Cost",
+      invoiced: false
+    };
+    setCustomFees(prevFees => [...prevFees, newFee]);
+  };
+
+  const saveCustomFees = () => {
+    toast({
+      title: "Success",
+      description: "Custom fees have been saved successfully.",
+    });
+    setShowCustomFees(false);
+  };
+
+  const saveNegotiation = () => {
+    toast({
+      title: "Success",
+      description: "Negotiation saved successfully.",
+    });
+    setShowSummary(false);
+    setLocation("/campaigns/review/254");
+  };
+
+  const calculateTotals = () => {
+    let subTotal = 0;
+    inventoryData.forEach(item => {
+      item.schedules.forEach(schedule => {
+        subTotal += parseFloat(schedule.discountedScheduleRateCard || "0");
+      });
+    });
+    
+    let netTotal = subTotal;
+    customFees.filter(fee => fee.chargedOn === "Sub Total").forEach(fee => {
+      netTotal += (subTotal * fee.percentage / 100);
+    });
+    
+    let grandTotal = netTotal;
+    customFees.filter(fee => fee.chargedOn === "Net Total").forEach(fee => {
+      grandTotal += (netTotal * fee.percentage / 100);
+    });
+    
+    return {
+      subTotal: subTotal.toFixed(2),
+      netTotal: netTotal.toFixed(2),
+      grandTotal: grandTotal.toFixed(2)
+    };
+  };
+
+  // Calculate total number of schedules for display
+  const totalSchedules = inventoryData.reduce((sum, item) => sum + item.schedules.length, 0);
+
+  return (
+    <div className="h-screen bg-gray-50 flex flex-col">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">
+              Negotiation - Campaign_3924
+            </h1>
+            <p className="text-sm text-gray-500">Traditional | {inventoryData.length} Inventories | {totalSchedules} Schedules</p>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation("/campaigns")}
+              className="text-gray-600"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+            <ViewButton 
+              inventories={inventoriesForView}
+              className="text-sm px-3 py-2"
+            />
+            <Button
+              onClick={() => setShowSummary(true)}
+              className="bg-green-600 hover:bg-green-700 text-white text-sm px-4 py-2"
+            >
+              Summary
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Controls */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Label className="text-sm font-medium">Rate Card:</Label>
+                <Select value={selectedRateCard} onValueChange={setSelectedRateCard}>
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="weekly">Weekly</SelectItem>
+                    <SelectItem value="daily">Daily</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <Label className="text-sm font-medium">SOV:</Label>
+                <Select value={selectedSOV} onValueChange={setSelectedSOV}>
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">5%</SelectItem>
+                    <SelectItem value="10">10%</SelectItem>
+                    <SelectItem value="15">15%</SelectItem>
+                    <SelectItem value="20">20%</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Label className="text-sm font-medium">Campaign Discount:</Label>
+                <Input
+                  type="text"
+                  value={campaignDiscount}
+                  onChange={(e) => setCampaignDiscount(e.target.value.replace(/[^0-9.]/g, ''))}
+                  placeholder="20"
+                  className="w-16 text-sm"
+                />
+                <span className="text-sm text-gray-500">%</span>
+                <Button 
+                  size="sm" 
+                  onClick={applyCampaignDiscount}
+                  disabled={!campaignDiscount}
+                  className="text-xs"
+                >
+                  Apply
+                </Button>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              {selectedItems.length > 0 && (
+                <Button
+                  size="sm"
+                  onClick={() => setShowBulkEdit(true)}
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                >
+                  Bulk Edit ({selectedItems.length})
+                </Button>
+              )}
+              
+              <Dialog open={showCustomFees} onOpenChange={setShowCustomFees}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline">
+                    Custom Fees
+                  </Button>
+                </DialogTrigger>
+              </Dialog>
+              
+              <Dialog open={showSettings} onOpenChange={setShowSettings}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline">
+                    <Settings className="w-4 h-4" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Column Settings</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    {Object.entries(visibleColumns).map(([key, value]) => (
+                      <div key={key} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={key}
+                          checked={value}
+                          onCheckedChange={(checked) =>
+                            setVisibleColumns(prev => ({ ...prev, [key]: !!checked }))
+                          }
+                        />
+                        <Label htmlFor={key} className="text-sm">
+                          {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
+        </div>
+
+        {/* Inventory Table */}
+        <div className="flex-1 overflow-auto">
+          <div className="bg-white border">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b sticky top-0">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <Checkbox
+                      checked={selectAll}
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inventory</th>
+                  {visibleColumns.monthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Monthly Rate Card</th>}
+                  {visibleColumns.discountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Monthly Rate Card</th>}
+                  {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bonus</th>
+                  {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
+                  {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
+                  {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
+                  {visibleColumns.discountedScheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Schedule Rate Card</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {inventoryData.map((item, inventoryIndex) => {
+                  return item.schedules.map((schedule, scheduleIndex) => {
+                    const isFirstSchedule = scheduleIndex === 0;
+                    const itemKey = `${inventoryIndex}_${scheduleIndex}`;
+                    const isSelected = selectedItems.includes(parseInt(itemKey.replace('_', '')));
+                    
+                    return (
+                      <tr key={schedule.id} className={isSelected ? "bg-blue-50" : ""}>
+                        {/* Checkbox */}
+                        <td className="px-4 py-4">
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => handleSelectItem(inventoryIndex, scheduleIndex)}
+                          />
+                        </td>
+                        
+                        {/* Inventory Name - Show only for first schedule */}
+                        <td className="px-4 py-4">
+                          {isFirstSchedule && (
+                            <div className="text-sm font-medium text-gray-900">{item.name}</div>
+                          )}
+                        </td>
+                        
+                        {/* Monthly Rate Card - Show only for first schedule */}
+                        {visibleColumns.monthlyRateCard && (
+                          <td className="px-4 py-4">
+                            {isFirstSchedule && (
+                              <span className="text-sm text-gray-900">MYR {item.monthlyRateCard}</span>
+                            )}
+                          </td>
+                        )}
+                        
+                        {/* Discounted Monthly Rate Card - Show only for first schedule */}
+                        {visibleColumns.discountedMonthlyRateCard && (
+                          <td className="px-4 py-4">
+                            {isFirstSchedule && (
+                              <span className="text-sm text-gray-900">MYR {item.discountedMonthlyRateCard}</span>
+                            )}
+                          </td>
+                        )}
+                        
+                        {/* Discount - Per Schedule */}
+                        {visibleColumns.discount && (
+                          <td className="px-4 py-4">
+                            <div className="flex items-center space-x-1">
+                              <Input
+                                type="text"
+                                value={discountValues[itemKey] || ""}
+                                onChange={(e) => handleDiscountChange(inventoryIndex, scheduleIndex, e.target.value)}
+                                className="w-16 text-sm"
+                                placeholder="0"
+                              />
+                              <Select
+                                value={discountTypes[itemKey] || "percent"}
+                                onValueChange={(value) => handleDiscountTypeChange(inventoryIndex, scheduleIndex, value)}
+                              >
+                                <SelectTrigger className="w-12 h-8">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="percent">%</SelectItem>
+                                  <SelectItem value="amount">$</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </td>
+                        )}
+                        
+                        {/* Schedules - Per Schedule */}
+                        <td className="px-4 py-4 text-sm text-gray-900">
+                          {schedule.dates}
+                        </td>
+                        
+                        {/* Bonus - Per Schedule */}
+                        <td className="px-4 py-4">
+                          <Select
+                            value={schedule.bonusType}
+                            onValueChange={(value) => handleBonusTypeChange(inventoryIndex, scheduleIndex, value)}
+                          >
+                            <SelectTrigger className="w-24 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="None">None</SelectItem>
+                              <SelectItem value="SAB">SAB</SelectItem>
+                              <SelectItem value="GB">GB</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </td>
+                        
+                        {/* SOV - Per Schedule */}
+                        {visibleColumns.sov && (
+                          <td className="px-4 py-4 text-sm text-gray-900">
+                            {schedule.sov}
+                          </td>
+                        )}
+                        
+                        {/* Ad Plays - Per Schedule */}
+                        {visibleColumns.adPlays && (
+                          <td className="px-4 py-4">
+                            <Input
+                              type="text"
+                              value={schedule.adPlays}
+                              onChange={(e) => handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'adPlays', e.target.value)}
+                              className="w-32 text-sm"
+                              placeholder="e.g. 500 or 100-1000"
+                              readOnly={schedule.bonusType === "SAB"}
+                            />
+                          </td>
+                        )}
+                        
+                        {/* Schedule Rate Card - Per Schedule */}
+                        {visibleColumns.scheduleRateCard && (
+                          <td className="px-4 py-4">
+                            <Input
+                              type="text"
+                              value={schedule.scheduleRateCard}
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/[^0-9.]/g, '');
+                                handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'scheduleRateCard', value);
+                                // Auto-calculate proposed price if discount is present
+                                const discount = discountValues[itemKey];
+                                const discountType = discountTypes[itemKey];
+                                if (discount) {
+                                  calculateProposedPrice(inventoryIndex, scheduleIndex, value, discount, discountType);
+                                }
+                              }}
+                              className="w-32 text-sm"
+                              placeholder="Enter price"
+                            />
+                          </td>
+                        )}
+                        
+                        {/* Discounted Schedule Rate Card - Per Schedule */}
+                        {visibleColumns.discountedScheduleRateCard && (
+                          <td className="px-4 py-4">
+                            <Input
+                              type="text"
+                              value={schedule.discountedScheduleRateCard}
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/[^0-9.]/g, '');
+                                handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'discountedScheduleRateCard', value);
+                              }}
+                              className="w-32 text-sm"
+                              placeholder="Enter proposed price"
+                            />
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  });
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Summary Side Panel */}
+        {showSummary && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 z-50">
+            <div className="absolute right-0 top-0 h-full w-[500px] bg-white shadow-xl">
+              <div className="flex flex-col h-full">
+                {/* Header */}
+                <div className="flex items-center justify-between p-4 border-b">
+                  <h2 className="text-lg font-semibold">Negotiation Summary</h2>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowSummary(false)}
+                    className="text-red-600"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-1" />
+                    Back
+                  </Button>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 p-4 overflow-y-auto">
+                  <div className="space-y-4">
+                    {/* Price Header */}
+                    <div className="flex justify-between items-center mb-4">
+                      <div></div>
+                      <h3 className="font-medium text-gray-700">Proposed Price</h3>
+                    </div>
+
+                    {/* Sub Total */}
+                    <div className="bg-gray-50 p-3 rounded">
+                      <div className="flex justify-between items-center">
+                        <span className="font-medium">Sub Total</span>
+                        <span className="font-medium">MYR {calculateTotals().subTotal}</span>
+                      </div>
+                      {customFees.filter(fee => fee.chargedOn === "Sub Total").map((fee, index) => {
+                        const feeAmount = (parseFloat(calculateTotals().subTotal) * fee.percentage / 100).toFixed(2);
+                        const sign = fee.percentage >= 0 ? "+" : "-";
+                        return (
+                          <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                            <span className="text-gray-600">{fee.name} ({fee.percentage}%)</span>
+                            <span className="text-gray-600">{sign} MYR {Math.abs(parseFloat(feeAmount)).toFixed(2)}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Net Total */}
+                    <div className="bg-gray-50 p-3 rounded">
+                      <div className="flex justify-between items-center">
+                        <span className="font-medium">Net Total</span>
+                        <span className="font-medium">MYR {calculateTotals().netTotal}</span>
+                      </div>
+                      {customFees.filter(fee => fee.chargedOn === "Net Total").map((fee, index) => {
+                        const feeAmount = (parseFloat(calculateTotals().netTotal) * fee.percentage / 100).toFixed(2);
+                        const sign = fee.percentage >= 0 ? "+" : "-";
+                        return (
+                          <div key={index} className="flex justify-between items-center mt-2 text-sm">
+                            <span className="text-gray-600">{fee.name} ({fee.percentage}%)</span>
+                            <span className="text-gray-600">{sign} MYR {Math.abs(parseFloat(feeAmount)).toFixed(2)}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Payment Terms */}
+                    {paymentTerms && (
+                      <div className="bg-gray-50 p-3 rounded">
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="font-medium">Payment Terms</h3>
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setIsEditingPaymentTerms(!isEditingPaymentTerms)}
+                              className="text-blue-600 hover:text-blue-700"
+                            >
+                              {isEditingPaymentTerms ? "Cancel" : "Edit"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setPaymentTerms("");
+                                setIsEditingPaymentTerms(false);
+                              }}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                        {isEditingPaymentTerms ? (
+                          <div className="space-y-2">
+                            <textarea
+                              value={paymentTerms}
+                              onChange={(e) => setPaymentTerms(e.target.value)}
+                              className="w-full p-2 text-sm border rounded resize-none"
+                              rows={3}
+                              placeholder="Enter payment terms..."
+                            />
+                            <div className="flex justify-end space-x-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setIsEditingPaymentTerms(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => setIsEditingPaymentTerms(false)}
+                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                              >
+                                Save
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-600">
+                            {paymentTerms}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    
+                    {!paymentTerms && (
+                      <div className="bg-gray-50 p-3 rounded border-dashed border-2 border-gray-300">
+                        <div className="text-center">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              setPaymentTerms("Payment to be cleared within 45 days of the invoice prepared date");
+                              setIsEditingPaymentTerms(true);
+                            }}
+                            className="text-blue-600 hover:text-blue-700"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add Payment Terms
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Grand Total */}
+                    <div className="bg-blue-100 p-3 rounded border border-blue-200">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold">Grand Total</span>
+                        <span className="font-bold">MYR {calculateTotals().grandTotal}</span>
+                      </div>
+                    </div>
+
+                    {/* Footer Note */}
+                    <div className="text-xs text-gray-500 text-center mt-4">
+                      Your proposal will be adjusted based on the preferred price you provided. Custom fees can't be edited after proposal is sent to advertiser.
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="border-t p-4 flex justify-end space-x-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowSummary(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={saveNegotiation}
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    Save Changes
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Custom Fees Dialog */}
+        <Dialog open={showCustomFees} onOpenChange={setShowCustomFees}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>Custom Fees</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6">
+
+              {/* Custom Fees Table */}
+              <div className="bg-white border rounded-lg">
+                <div className="flex items-center justify-between p-4 border-b">
+                  <h3 className="font-semibold">Manage Custom Fees of Proposal</h3>
+                  <Button 
+                    size="sm" 
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                    onClick={addCustomFee}
+                  >
+                    Add
+                  </Button>
+                </div>
+                
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Fee Name</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Percentage</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Charged on</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {customFees.map((fee, index) => (
+                        <tr key={index} className="border-b">
+                          <td className="px-4 py-3">
+                            <Input value={fee.name} className="text-sm" readOnly />
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center">
+                              <Input value={fee.percentage.toString()} className="w-16 text-sm" readOnly />
+                              <span className="ml-2 text-red-500">%</span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <Select 
+                              value={fee.chargedOn}
+                              onValueChange={(value) => {
+                                const updatedFees = [...customFees];
+                                updatedFees[index].chargedOn = value;
+                                setCustomFees(updatedFees);
+                              }}
+                            >
+                              <SelectTrigger className="w-32">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Sub Total">Sub Total</SelectItem>
+                                <SelectItem value="Net Total">Net Total</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="px-4 py-3">
+                            <Button 
+                              size="sm" 
+                              variant="ghost" 
+                              className="text-red-500"
+                              onClick={() => removeCustomFee(index)}
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              
+              <div className="text-center text-sm text-gray-600">
+                Your proposal will be adjusted based on the preferred price you provided.
+              </div>
+              
+              <div className="flex justify-end">
+                <Button onClick={saveCustomFees} className="bg-red-600 hover:bg-red-700 text-white">
+                  Save Changes
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+}

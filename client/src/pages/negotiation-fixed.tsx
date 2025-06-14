@@ -424,7 +424,14 @@ export default function NegotiationPage() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">
+              Negotiation - Campaign_3924
+            </h1>
+            <p className="text-sm text-gray-500">Traditional | 4 Inventories Selected</p>
+          </div>
+          
+          <div className="flex items-center space-x-2">
             <Button
               variant="ghost"
               size="sm"
@@ -432,17 +439,8 @@ export default function NegotiationPage() {
               className="text-gray-600"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Campaigns
+              Back
             </Button>
-            <div>
-              <h1 className="text-xl font-semibold text-gray-900">
-                Negotiation - Campaign_3924
-              </h1>
-              <p className="text-sm text-gray-500">Traditional | 4 Inventories Selected</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-2">
             <ViewButton 
               inventories={inventoriesForView}
               className="text-sm px-3 py-2"
@@ -459,50 +457,7 @@ export default function NegotiationPage() {
 
       {/* Main Content */}
       <div className="flex-1 flex">
-        {/* Left Panel - Chat */}
-        <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
-          {/* Chat Header */}
-          <div className="p-4 border-b border-gray-200">
-            <h2 className="font-semibold text-gray-900">Negotiation Chat</h2>
-            <p className="text-sm text-gray-500">Collaborate on pricing</p>
-          </div>
-          
-          {/* Chat Messages */}
-          <div className="flex-1 p-4 overflow-y-auto">
-            <div className="space-y-4">
-              <div className="bg-blue-50 p-3 rounded-lg">
-                <p className="text-sm font-medium text-blue-900">System</p>
-                <p className="text-sm text-blue-800 mt-1">
-                  Negotiation session started. Current discount level: {discountLevel}
-                </p>
-              </div>
-              
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <p className="text-sm font-medium text-gray-900">Agent</p>
-                <p className="text-sm text-gray-700 mt-1">
-                  I've applied a 20% discount across all inventories. Please review the proposed pricing.
-                </p>
-              </div>
-            </div>
-          </div>
-          
-          {/* Chat Input */}
-          <div className="p-4 border-t border-gray-200">
-            <div className="flex space-x-2">
-              <Input
-                value={chatMessage}
-                onChange={(e) => setChatMessage(e.target.value)}
-                placeholder="Type a message..."
-                className="flex-1"
-              />
-              <Button size="sm" className="px-3">
-                <Send className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Panel - Negotiation Table */}
+        {/* Main Panel - Negotiation Table */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Controls */}
           <div className="bg-white border-b border-gray-200 px-6 py-4">

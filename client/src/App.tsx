@@ -11,7 +11,7 @@ import CampaignsPage from "@/pages/campaigns";
 import PlanCampaignPage from "@/pages/plan-campaign";
 import ReviewCampaignPage from "@/pages/review-campaign";
 import ProposalPage from "@/pages/proposal";
-import NegotiationPage from "@/pages/negotiation-fixed";
+import NegotiationPage from "@/pages/negotiation-schedule-based";
 import MapView from "@/pages/map-view";
 import AvailabilityView from "@/pages/availability-view";
 import SellingTermsPage from "@/pages/selling-terms";
