@@ -86,19 +86,51 @@ export default function NegotiationPage() {
     3: "percent"
   });
 
-  // Schedule tags state
-  const [scheduleTags, setScheduleTags] = useState<{ [key: number]: string[] }>({
-    0: ["SAB"],
-    1: ["GB"],
-    2: [],
-    3: ["SAB", "Premium"],
-    4: ["GB"]
+  // Bonus types state
+  const [bonusTypes, setBonusTypes] = useState<{ [key: number]: string }>({
+    0: "SAB",
+    1: "GB", 
+    2: "None",
+    3: "SAB",
+    4: "GB"
   });
 
-  // Tag input states
-  const [showTagDialog, setShowTagDialog] = useState<number | null>(null);
-  const [newTag, setNewTag] = useState("");
-  const [predefinedTags] = useState(["SAB", "GB", "Premium", "Standard", "Express", "Priority"]);
+  // Helper function to get SOV based on bonus type
+  const getSOVForBonus = (bonusType: string, index: number) => {
+    if (bonusType === "SAB") {
+      return "NA";
+    }
+    // For GB and None, return fixed percentages
+    const defaultSOVs = ["10%", "15%", "20%", "10%", "15%"];
+    return defaultSOVs[index] || "10%";
+  };
+
+  // Helper function to get Ad Plays based on bonus type
+  const getAdPlaysForBonus = (bonusType: string, index: number) => {
+    if (bonusType === "SAB") {
+      // Return range for SAB
+      const ranges = ["500-1000", "600-1200", "400-800", "500-1000", "600-1200"];
+      return ranges[index] || "500-1000";
+    }
+    // For GB and None, return absolute values
+    const absoluteValues = [2400, 3600, 1800, 2400, 3600];
+    return absoluteValues[index]?.toString() || "2400";
+  };
+
+  // Handle bonus type change
+  const handleBonusTypeChange = (index: number, bonusType: string) => {
+    setBonusTypes(prev => ({
+      ...prev,
+      [index]: bonusType
+    }));
+    
+    // Update ad plays based on bonus type
+    const newAdPlays = getAdPlaysForBonus(bonusType, index);
+    setAdPlaysValues(prev => ({
+      ...prev,
+      [index]: newAdPlays
+    }));
+  };
 
   // Inventory data for ViewButton
   const inventoriesForView = [
@@ -288,28 +320,7 @@ export default function NegotiationPage() {
     setLocation("/campaigns/review/254");
   };
 
-  // Tag management functions
-  const addTagToSchedule = (scheduleIndex: number, tag: string) => {
-    if (!tag.trim()) return;
-    
-    setScheduleTags(prev => ({
-      ...prev,
-      [scheduleIndex]: [...(prev[scheduleIndex] || []), tag.trim()]
-    }));
-    setNewTag("");
-  };
 
-  const removeTagFromSchedule = (scheduleIndex: number, tagIndex: number) => {
-    setScheduleTags(prev => ({
-      ...prev,
-      [scheduleIndex]: prev[scheduleIndex].filter((_, index) => index !== tagIndex)
-    }));
-  };
-
-  const handleTagDialogClose = () => {
-    setShowTagDialog(null);
-    setNewTag("");
-  };
 
   const calculateTotals = () => {
     // Calculate summary totals based on proposed prices
@@ -664,7 +675,7 @@ export default function NegotiationPage() {
                     {visibleColumns.discountedMonthlyRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Monthly Rate Card</th>}
                     {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tags</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bonus</th>
                     {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
                     {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
                     {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
@@ -742,38 +753,26 @@ export default function NegotiationPage() {
                         <td className="px-4 py-4 text-sm text-gray-900">
                           {item.dates}
                         </td>
-                        {/* Tags - Per Row */}
+                        {/* Bonus - Per Row */}
                         <td className="px-4 py-4">
-                          <div className="flex flex-wrap gap-1 items-center">
-                            {(scheduleTags[index] || []).map((tag, tagIndex) => (
-                              <Badge 
-                                key={tagIndex} 
-                                variant="secondary" 
-                                className="text-xs px-2 py-1 bg-blue-100 text-blue-700 hover:bg-blue-200"
-                              >
-                                {tag}
-                                <button
-                                  onClick={() => removeTagFromSchedule(index, tagIndex)}
-                                  className="ml-1 text-blue-600 hover:text-blue-800"
-                                >
-                                  <X className="w-3 h-3" />
-                                </button>
-                              </Badge>
-                            ))}
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setShowTagDialog(index)}
-                              className="text-xs p-1 h-6 w-6 text-gray-400 hover:text-gray-600"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </Button>
-                          </div>
+                          <Select
+                            value={bonusTypes[index] || "None"}
+                            onValueChange={(value) => handleBonusTypeChange(index, value)}
+                          >
+                            <SelectTrigger className="w-24 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="None">None</SelectItem>
+                              <SelectItem value="SAB">SAB</SelectItem>
+                              <SelectItem value="GB">GB</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </td>
                         {/* SOV - Per Row */}
                         {visibleColumns.sov && (
                           <td className="px-4 py-4 text-sm text-gray-900">
-                            {item.sov}
+                            {getSOVForBonus(bonusTypes[index] || "None", index)}
                           </td>
                         )}
                         {/* Ad Plays - Per Row */}
