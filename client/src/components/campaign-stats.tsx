@@ -13,15 +13,20 @@ const statusCards = [
 
 interface CampaignStatsProps {
   campaigns: Campaign[];
+  selectedStatus?: string;
+  onStatusSelect?: (status: string) => void;
 }
 
-export function CampaignStats({ campaigns }: CampaignStatsProps) {
+export function CampaignStats({ campaigns, selectedStatus = "generated", onStatusSelect }: CampaignStatsProps) {
   const getStatusCount = (status: string) => {
     return campaigns.filter(campaign => campaign.status === status).length;
   };
 
-  const getColorClasses = (color: string) => {
-    return "bg-blue-50 text-mw-blue border border-blue-200";
+  const getColorClasses = (status: string, isSelected: boolean) => {
+    if (isSelected) {
+      return "bg-mw-blue text-white border border-mw-blue";
+    }
+    return "bg-blue-50 text-mw-blue border border-blue-200 hover:bg-blue-100";
   };
 
   return (
@@ -38,16 +43,28 @@ export function CampaignStats({ campaigns }: CampaignStatsProps) {
             const Icon = card.icon;
             const count = getStatusCount(card.status);
             
+            const isSelected = selectedStatus === card.status;
+            
             return (
-              <div key={card.status} className="flex items-center space-x-3 min-w-max">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getColorClasses(card.color)}`}>
+              <button 
+                key={card.status} 
+                onClick={() => onStatusSelect?.(card.status)}
+                className={`flex items-center space-x-3 min-w-max p-2 rounded-lg transition-colors ${
+                  isSelected ? 'bg-mw-blue bg-opacity-10' : 'hover:bg-gray-50'
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getColorClasses(card.status, isSelected)}`}>
                   <Icon className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-lg font-bold text-text-primary">{count}</div>
-                  <div className="text-xs text-text-secondary">{card.label}</div>
+                  <div className={`text-lg font-bold ${isSelected ? 'text-mw-blue' : 'text-text-primary'}`}>
+                    {count}
+                  </div>
+                  <div className={`text-xs ${isSelected ? 'text-mw-blue' : 'text-text-secondary'}`}>
+                    {card.label}
+                  </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

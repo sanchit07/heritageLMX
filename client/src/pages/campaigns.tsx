@@ -11,14 +11,17 @@ import type { Campaign } from "@shared/schema";
 export default function CampaignsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterBy, setFilterBy] = useState("All");
+  const [selectedStatus, setSelectedStatus] = useState("generated");
 
   const { data: campaigns, isLoading } = useQuery<Campaign[]>({
     queryKey: ["/api/campaigns"],
   });
 
-  const filteredCampaigns = campaigns?.filter(campaign =>
-    campaign.name.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredCampaigns = campaigns?.filter(campaign => {
+    const matchesSearch = campaign.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = selectedStatus === "all" || campaign.status === selectedStatus;
+    return matchesSearch && matchesStatus;
+  }) || [];
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -54,7 +57,11 @@ export default function CampaignsPage() {
         </header>
 
         {/* Campaign Stats */}
-        <CampaignStats campaigns={campaigns || []} />
+        <CampaignStats 
+          campaigns={campaigns || []} 
+          selectedStatus={selectedStatus}
+          onStatusSelect={setSelectedStatus}
+        />
 
         {/* Main Content */}
         <div className="flex-1 bg-white px-6 py-6 overflow-auto">
