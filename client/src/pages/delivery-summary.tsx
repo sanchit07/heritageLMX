@@ -448,10 +448,6 @@ export default function DeliverySummaryPage() {
       <header className="bg-white border-b border-gray-200 px-6 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="sm" onClick={() => setLocation("/campaigns/1/review")} className="text-gray-600 hover:text-gray-800">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
             <span className="text-mw-red text-xl font-semibold">Delivery Summary</span>
           </div>
           <div className="flex items-center space-x-4">
@@ -471,17 +467,23 @@ export default function DeliverySummaryPage() {
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <h1 className="text-2xl font-bold text-gray-900">{deliveryData.campaign.name}</h1>
         
-        {/* Tab Navigation */}
-        <div className="flex mt-4">
-          <button onClick={() => setActiveTab("inventories")} className={`px-6 py-2 rounded-lg font-medium ${activeTab === "inventories" ? "bg-mw-red text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
-            Inventories
-          </button>
-          <button onClick={() => setActiveTab("networks")} className={`px-6 py-2 rounded-lg font-medium ml-2 ${activeTab === "networks" ? "bg-mw-red text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
-            Networks
-          </button>
-          <button onClick={() => setActiveTab("transit")} className={`px-6 py-2 rounded-lg font-medium ml-2 ${activeTab === "transit" ? "bg-mw-red text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
-            Transit
-          </button>
+        {/* Tab Navigation with Back Button */}
+        <div className="flex items-center mt-4">
+          <Button variant="ghost" size="sm" onClick={() => setLocation("/campaigns/1/review")} className="text-gray-600 hover:text-gray-800 mr-4">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+          <div className="flex">
+            <button onClick={() => setActiveTab("inventories")} className={`px-6 py-2 rounded-lg font-medium ${activeTab === "inventories" ? "bg-mw-red text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+              Inventories
+            </button>
+            <button onClick={() => setActiveTab("networks")} className={`px-6 py-2 rounded-lg font-medium ml-2 ${activeTab === "networks" ? "bg-mw-red text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+              Networks
+            </button>
+            <button onClick={() => setActiveTab("transit")} className={`px-6 py-2 rounded-lg font-medium ml-2 ${activeTab === "transit" ? "bg-mw-red text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+              Transit
+            </button>
+          </div>
         </div>
       </div>
 
@@ -592,10 +594,7 @@ export default function DeliverySummaryPage() {
         {reportView === "creatives" && renderCreativeView()}
         {reportView === "schedules" && renderScheduleView()}
 
-        {/* Mobile Note */}
-        <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
-          <p className="text-sm text-gray-600">There is no available mobile advertiser delivery report log.</p>
-        </div>
+        
       </div>
     </div>
   );
