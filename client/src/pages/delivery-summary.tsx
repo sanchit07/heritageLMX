@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-import { ArrowLeft, Search, Bell, User, Eye, Download, Calendar, MapPin, TrendingUp, Target, DollarSign, Percent, Image, Palette, MoreHorizontal } from "lucide-react";
+import { ArrowLeft, Search, Bell, User, Eye, Download, Calendar, MapPin, TrendingUp, Target, DollarSign, Percent, Image, Palette, MoreHorizontal, Camera, FileText } from "lucide-react";
 import { useLocation } from "wouter";
 import type { Campaign } from "@shared/schema";
 
@@ -224,8 +224,12 @@ export default function DeliverySummaryPage() {
                         <Image className="w-4 h-4 mr-2" />
                         PoP
                       </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setLocation("/campaigns/proof-of-play/1")}>
+                        <Camera className="w-4 h-4 mr-2" />
+                        Proof of Play
+                      </DropdownMenuItem>
                       <DropdownMenuItem>
-                        <Eye className="w-4 h-4 mr-2" />
+                        <FileText className="w-4 h-4 mr-2" />
                         View Details
                       </DropdownMenuItem>
                     </DropdownMenuContent>

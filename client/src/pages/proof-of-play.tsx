@@ -184,7 +184,12 @@ export default function ProofOfPlayPage() {
         {/* Header */}
         <div className="bg-white px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Proof of Play Management</h1>
+              <p className="text-sm text-gray-600">Campaign: Landmark Demo Campaign</p>
+            </div>
+            
+            <div className="flex items-center gap-2">
               <Button 
                 variant="ghost" 
                 onClick={() => setLocation("/campaigns/delivery-summary/1")}
@@ -193,13 +198,7 @@ export default function ProofOfPlayPage() {
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Proof of Play Management</h1>
-                <p className="text-sm text-gray-600">Campaign: Landmark Demo Campaign</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2">
+              
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
