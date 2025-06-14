@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Settings, Plus, X } from "lucide-react";
+import { ArrowLeft, Settings, Plus, X, Trash2, Copy } from "lucide-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { ViewButton } from "@/components/view-button";
@@ -69,21 +69,27 @@ export default function NegotiationPage() {
 
   // Discount values state with 20% default
   const [discountValues, setDiscountValues] = useState<{ [key: string]: string }>({
-    "0_0": "20",
-    "1_0": "20",
-    "2_0": "20",
-    "3_0": "20"
+    "0_0": "20", // Digital Billboard Alpha - Schedule 1
+    "0_1": "15", // Digital Billboard Alpha - Schedule 2
+    "1_0": "20", // Digital Billboard Gamma - Schedule 1
+    "2_0": "20", // Static Billboard Beta - Schedule 1
+    "2_1": "25", // Static Billboard Beta - Schedule 2
+    "2_2": "18", // Static Billboard Beta - Schedule 3
+    "3_0": "20"  // Digital Billboard Delta - Schedule 1
   });
 
   // Discount types state (percentage or amount)
   const [discountTypes, setDiscountTypes] = useState<{ [key: string]: string }>({
     "0_0": "percent",
+    "0_1": "percent",
     "1_0": "percent",
     "2_0": "percent",
+    "2_1": "percent",
+    "2_2": "percent",
     "3_0": "percent"
   });
 
-  // Inventory data with schedules
+  // Inventory data with multiple schedules
   const [inventoryData, setInventoryData] = useState<InventoryItem[]>([
     {
       id: 1,
@@ -99,6 +105,15 @@ export default function NegotiationPage() {
           adPlays: "500-1000",
           scheduleRateCard: "850.00",
           discountedScheduleRateCard: "500.00"
+        },
+        {
+          id: "1_2",
+          dates: "Aug 01 - Aug 07, 2022",
+          bonusType: "GB",
+          sov: "15%",
+          adPlays: "3600",
+          scheduleRateCard: "950.00",
+          discountedScheduleRateCard: "760.00"
         }
       ]
     },
@@ -133,6 +148,24 @@ export default function NegotiationPage() {
           adPlays: "1800",
           scheduleRateCard: "780.00",
           discountedScheduleRateCard: "500.00"
+        },
+        {
+          id: "3_2",
+          dates: "Aug 15 - Aug 21, 2022",
+          bonusType: "SAB",
+          sov: "NA",
+          adPlays: "400-800",
+          scheduleRateCard: "720.00",
+          discountedScheduleRateCard: "600.00"
+        },
+        {
+          id: "3_3",
+          dates: "Sep 01 - Sep 07, 2022",
+          bonusType: "GB",
+          sov: "10%",
+          adPlays: "2400",
+          scheduleRateCard: "800.00",
+          discountedScheduleRateCard: "640.00"
         }
       ]
     },
@@ -239,6 +272,83 @@ export default function NegotiationPage() {
       const schedule = newData[inventoryIndex].schedules[scheduleIndex];
       (schedule as any)[field] = value;
       return newData;
+    });
+  };
+
+  // Add new schedule to inventory
+  const addScheduleToInventory = (inventoryIndex: number) => {
+    setInventoryData(prev => {
+      const newData = [...prev];
+      const inventory = newData[inventoryIndex];
+      const newScheduleIndex = inventory.schedules.length;
+      
+      const newSchedule: Schedule = {
+        id: `${inventory.id}_${newScheduleIndex + 1}`,
+        dates: "Select dates",
+        bonusType: "None",
+        sov: "10%",
+        adPlays: "2400",
+        scheduleRateCard: "0.00",
+        discountedScheduleRateCard: "0.00"
+      };
+      
+      inventory.schedules.push(newSchedule);
+      return newData;
+    });
+    
+    toast({
+      title: "Success",
+      description: "New schedule added successfully.",
+    });
+  };
+
+  // Remove schedule from inventory
+  const removeScheduleFromInventory = (inventoryIndex: number, scheduleIndex: number) => {
+    setInventoryData(prev => {
+      const newData = [...prev];
+      const inventory = newData[inventoryIndex];
+      
+      // Don't allow removing the last schedule
+      if (inventory.schedules.length <= 1) {
+        toast({
+          title: "Warning",
+          description: "Cannot remove the last schedule from an inventory.",
+          variant: "destructive"
+        });
+        return prev;
+      }
+      
+      inventory.schedules.splice(scheduleIndex, 1);
+      return newData;
+    });
+    
+    toast({
+      title: "Success",
+      description: "Schedule removed successfully.",
+    });
+  };
+
+  // Duplicate schedule
+  const duplicateSchedule = (inventoryIndex: number, scheduleIndex: number) => {
+    setInventoryData(prev => {
+      const newData = [...prev];
+      const inventory = newData[inventoryIndex];
+      const originalSchedule = inventory.schedules[scheduleIndex];
+      const newScheduleIndex = inventory.schedules.length;
+      
+      const duplicatedSchedule: Schedule = {
+        ...originalSchedule,
+        id: `${inventory.id}_${newScheduleIndex + 1}`,
+        dates: `${originalSchedule.dates} (Copy)`
+      };
+      
+      inventory.schedules.push(duplicatedSchedule);
+      return newData;
+    });
+    
+    toast({
+      title: "Success",
+      description: "Schedule duplicated successfully.",
     });
   };
 
@@ -561,6 +671,7 @@ export default function NegotiationPage() {
                   {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
                   {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
                   {visibleColumns.discountedScheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discounted Schedule Rate Card</th>}
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -712,6 +823,48 @@ export default function NegotiationPage() {
                             />
                           </td>
                         )}
+                        
+                        {/* Actions - Per Schedule */}
+                        <td className="px-4 py-4">
+                          <div className="flex items-center space-x-1">
+                            {/* Add Schedule - Show only on first schedule */}
+                            {scheduleIndex === 0 && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => addScheduleToInventory(inventoryIndex)}
+                                className="text-green-600 hover:text-green-700 p-1"
+                                title="Add Schedule"
+                              >
+                                <Plus className="w-4 h-4" />
+                              </Button>
+                            )}
+                            
+                            {/* Duplicate Schedule */}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => duplicateSchedule(inventoryIndex, scheduleIndex)}
+                              className="text-blue-600 hover:text-blue-700 p-1"
+                              title="Duplicate Schedule"
+                            >
+                              <Copy className="w-4 h-4" />
+                            </Button>
+                            
+                            {/* Remove Schedule - Only show if more than 1 schedule */}
+                            {item.schedules.length > 1 && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => removeScheduleFromInventory(inventoryIndex, scheduleIndex)}
+                                className="text-red-600 hover:text-red-700 p-1"
+                                title="Remove Schedule"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
+                          </div>
+                        </td>
                       </tr>
                     );
                   });
