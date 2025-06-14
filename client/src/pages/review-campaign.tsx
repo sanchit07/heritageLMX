@@ -15,6 +15,7 @@ import type { Campaign } from "@shared/schema";
 export default function ReviewCampaignPage() {
   const [, setLocation] = useLocation();
   const [showInvoicePanel, setShowInvoicePanel] = useState(false);
+  const [showDealHistoryPanel, setShowDealHistoryPanel] = useState(false);
   const [invoiceSplits, setInvoiceSplits] = useState([
     {
       id: 1,
@@ -171,10 +172,6 @@ export default function ReviewCampaignPage() {
         {/* Action Buttons */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex justify-end space-x-4">
-            <div className="flex items-center text-gray-500 text-sm">
-              <span className="mr-2">🔄</span>
-              <span className="text-red-400">Deal History</span>
-            </div>
             <Button variant="outline" className="border-red-300 text-red-500 hover:bg-red-50 px-6 py-2 rounded-full" onClick={() => setLocation("/deals/plan-campaign")}>
               Edit
             </Button>
@@ -208,6 +205,10 @@ export default function ReviewCampaignPage() {
                 <DropdownMenuSeparator />
                 
                 {/* Secondary Actions */}
+                <DropdownMenuItem onClick={() => setShowDealHistoryPanel(true)}>
+                  <span className="mr-2">🔄</span>
+                  Deal History
+                </DropdownMenuItem>
                 <DropdownMenuItem>
                   Creatives
                 </DropdownMenuItem>
@@ -763,6 +764,152 @@ export default function ReviewCampaignPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Deal History Side Panel */}
+      {showDealHistoryPanel && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50">
+          <div className="absolute right-0 top-0 h-full w-3/4 bg-white shadow-xl">
+            <div className="flex flex-col h-full">
+              {/* Panel Header */}
+              <div className="flex items-center justify-between p-4 border-b bg-red-500 text-white">
+                <div className="flex items-center gap-2">
+                  <span className="mr-2">🔄</span>
+                  <span className="text-lg font-semibold">Deal History</span>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setShowDealHistoryPanel(false)}
+                  className="text-white hover:bg-red-600"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+
+              {/* Deal History Content */}
+              <div className="flex-1 overflow-auto p-6 bg-gray-50">
+                {/* Header Info */}
+                <div className="bg-white rounded-lg p-4 mb-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">Dates</h3>
+                      <p className="text-sm text-gray-600">Jun 01,2025 - Jun 15,2025</p>
+                    </div>
+                    <Button variant="outline" className="text-red-500 border-red-300 hover:bg-red-50">
+                      Back
+                    </Button>
+                  </div>
+                  <div className="text-sm text-gray-600">5 records found</div>
+                </div>
+
+                {/* Deal History Table */}
+                <div className="bg-white rounded-lg overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-gray-50 border-b">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Change Date
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Created By
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Field Name
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Billboard Name
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Previous Value
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Current Value
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Media Owner Name
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-900">14-Jun-2025</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">outsignage</td>
+                          <td className="px-4 py-3 text-sm text-blue-600">Campaign Status</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">BOOKING RESERVED</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">BOOKING APPROVED</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-900">14-Jun-2025</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">outsignage</td>
+                          <td className="px-4 py-3 text-sm text-blue-600">Campaign Status</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">NEGOTIATION_APPROVED</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">BOOKING RESERVED</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-900">14-Jun-2025</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">outsignage</td>
+                          <td className="px-4 py-3 text-sm text-blue-600">Campaign Status</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">UNDER_NEGOTIATION</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">NEGOTIATION_APPROVED</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-900">14-Jun-2025</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">outsignage</td>
+                          <td className="px-4 py-3 text-sm text-blue-600">Campaign Status</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">PROPOSAL GENERATED</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">UNDER_NEGOTIATION</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                        </tr>
+                        <tr className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-900">14-Jun-2025</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">outsignage</td>
+                          <td className="px-4 py-3 text-sm text-blue-600">Campaign Status</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">BOOKING_DRAFT</td>
+                          <td className="px-4 py-3 text-sm text-gray-600">PROPOSAL GENERATED</td>
+                          <td className="px-4 py-3 text-sm text-gray-900">Not disclosed</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Pagination */}
+                  <div className="px-4 py-3 bg-gray-50 border-t border-gray-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center text-sm text-gray-700">
+                        <span>Showing 1 to 5 of 5 results</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Button variant="outline" size="sm" disabled className="text-gray-400">
+                          First
+                        </Button>
+                        <Button variant="outline" size="sm" disabled className="text-gray-400">
+                          &lt;
+                        </Button>
+                        <span className="px-3 py-1 text-sm bg-blue-600 text-white rounded">1</span>
+                        <Button variant="outline" size="sm" disabled className="text-gray-400">
+                          &gt;
+                        </Button>
+                        <Button variant="outline" size="sm" disabled className="text-gray-400">
+                          Last
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
