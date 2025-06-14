@@ -272,9 +272,14 @@ export default function ProofOfPlayPage() {
                 </SelectContent>
               </Select>
               
-              <Button variant="outline" size="sm" className="gap-2">
-                <Filter className="w-4 h-4" />
-                More Filters
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="gap-2 text-red-600 border-red-300"
+                onClick={() => window.location.reload()}
+              >
+                <RefreshCw className="w-4 h-4" />
+                Sync Webcam
               </Button>
             </div>
           </div>
