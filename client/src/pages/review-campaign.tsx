@@ -218,7 +218,7 @@ export default function ReviewCampaignPage() {
                   <FolderOpen className="w-4 h-4 mr-2" />
                   Creatives
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLocation("/campaigns/delivery-summary/1")}>
                   <FileText className="w-4 h-4 mr-2" />
                   Delivery Summary
                 </DropdownMenuItem>
