@@ -468,11 +468,7 @@ export default function DeliverySummaryPage() {
         <h1 className="text-2xl font-bold text-gray-900">{deliveryData.campaign.name}</h1>
         
         {/* Tab Navigation with Back Button */}
-        <div className="flex items-center mt-4">
-          <Button variant="ghost" size="sm" onClick={() => setLocation("/campaigns/1/review")} className="text-gray-600 hover:text-gray-800 mr-4">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back
-          </Button>
+        <div className="flex items-center justify-between mt-4">
           <div className="flex">
             <button onClick={() => setActiveTab("inventories")} className={`px-6 py-2 rounded-lg font-medium ${activeTab === "inventories" ? "bg-mw-red text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
               Inventories
@@ -484,6 +480,10 @@ export default function DeliverySummaryPage() {
               Transit
             </button>
           </div>
+          <Button variant="ghost" size="sm" onClick={() => setLocation("/campaigns/review/1")} className="text-gray-600 hover:text-gray-800">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
         </div>
       </div>
 
