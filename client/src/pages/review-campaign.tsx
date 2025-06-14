@@ -75,7 +75,7 @@ export default function ReviewCampaignPage() {
                 <div className="font-medium">{campaign.name}</div>
               </div>
               <div>
-                <span className="text-gray-500">Client:</span>
+                <span className="text-gray-500">Brand:</span>
                 <div className="font-medium">{campaign.client}</div>
               </div>
               <div>
@@ -191,7 +191,7 @@ export default function ReviewCampaignPage() {
                       <span className="font-medium">{campaign.name}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Client:</span>
+                      <span className="text-gray-600">Brand:</span>
                       <span className="font-medium">{campaign.client}</span>
                     </div>
                     <div className="flex justify-between">
