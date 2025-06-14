@@ -42,9 +42,7 @@ export default function ProofOfPlayPage() {
   const [showBulkActions, setShowBulkActions] = useState(false);
   const [showImageDetails, setShowImageDetails] = useState<ProofOfPlayData | null>(null);
   const [showRemappingDialog, setShowRemappingDialog] = useState<ProofOfPlayData | null>(null);
-  const [webcamActive, setWebcamActive] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [uploadedImages, setUploadedImages] = useState<File[]>([]);
 
   // Mock data for demonstration - in real app, this would come from API
   const mockProofOfPlayData: ProofOfPlayData[] = [
@@ -111,39 +109,18 @@ export default function ProofOfPlayPage() {
     return matchesSearch && matchesStatus && matchesInventory && matchesCreative;
   });
 
-  // Webcam functions
-  const startWebcam = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        setWebcamActive(true);
-      }
-    } catch (error) {
-      console.error("Error accessing webcam:", error);
-    }
-  };
-
-  const stopWebcam = () => {
-    if (videoRef.current?.srcObject) {
-      const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
-      tracks.forEach(track => track.stop());
-      setWebcamActive(false);
-    }
-  };
-
-  const captureImage = () => {
-    if (videoRef.current && canvasRef.current) {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(video, 0, 0);
-        // In real app, would upload the captured image
-        console.log("Image captured");
-      }
+  // File upload function
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files) {
+      const newFiles = Array.from(files);
+      setUploadedImages(prev => [...prev, ...newFiles]);
+      
+      // In real app, would upload files to server and create new proof of play entries
+      console.log("Files uploaded:", newFiles.map(f => f.name));
+      
+      // Reset the input
+      event.target.value = '';
     }
   };
 
@@ -225,40 +202,25 @@ export default function ProofOfPlayPage() {
               <Button 
                 variant="outline" 
                 size="sm" 
-                onClick={webcamActive ? stopWebcam : startWebcam}
-                className={`gap-2 ${webcamActive ? 'text-red-600 border-red-300' : 'text-red-600 border-red-300'}`}
+                onClick={() => document.getElementById('file-upload')?.click()}
+                className="gap-2 text-red-600 border-red-300"
               >
-                <Camera className="w-4 h-4" />
-                {webcamActive ? 'Stop Webcam' : 'Start Webcam'}
+                <Upload className="w-4 h-4" />
+                Upload Images
               </Button>
+              <input
+                id="file-upload"
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
             </div>
           </div>
         </div>
 
-        {/* Webcam Section */}
-        {webcamActive && (
-          <div className="bg-white px-6 py-4 border-b border-gray-200">
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <video 
-                  ref={videoRef} 
-                  autoPlay 
-                  className="w-48 h-36 bg-black rounded-lg"
-                />
-                <canvas ref={canvasRef} className="hidden" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Button onClick={captureImage} className="bg-red-600 hover:bg-red-700 text-white gap-2">
-                  <Camera className="w-4 h-4" />
-                  Capture Image
-                </Button>
-                <p className="text-xs text-gray-600">
-                  Point webcam at inventory display to capture proof of play
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
+
 
         {/* Filters and Search */}
         <div className="bg-white px-6 py-4 border-b border-gray-200">
