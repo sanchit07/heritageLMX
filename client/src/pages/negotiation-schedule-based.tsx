@@ -678,67 +678,84 @@ export default function NegotiationPage() {
                 {inventoryData.map((item, inventoryIndex) => {
                   return item.schedules.map((schedule, scheduleIndex) => {
                     const isFirstSchedule = scheduleIndex === 0;
+                    const isLastSchedule = scheduleIndex === item.schedules.length - 1;
                     const itemKey = `${inventoryIndex}_${scheduleIndex}`;
                     const isSelected = selectedItems.includes(parseInt(itemKey.replace('_', '')));
                     
                     return (
-                      <tr key={schedule.id} className={isSelected ? "bg-blue-50" : ""}>
-                        {/* Checkbox */}
-                        <td className="px-4 py-4">
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => handleSelectItem(inventoryIndex, scheduleIndex)}
-                          />
-                        </td>
-                        
-                        {/* Inventory Name - Show only for first schedule */}
-                        <td className="px-4 py-4">
-                          {isFirstSchedule && (
-                            <div className="text-sm font-medium text-gray-900">{item.name}</div>
-                          )}
-                        </td>
-                        
-                        {/* Monthly Rate Card - Show only for first schedule */}
-                        {visibleColumns.monthlyRateCard && (
-                          <td className="px-4 py-4">
-                            {isFirstSchedule && (
-                              <span className="text-sm text-gray-900">MYR {item.monthlyRateCard}</span>
-                            )}
-                          </td>
-                        )}
-                        
-                        {/* Discounted Monthly Rate Card - Show only for first schedule */}
-                        {visibleColumns.discountedMonthlyRateCard && (
-                          <td className="px-4 py-4">
-                            {isFirstSchedule && (
-                              <span className="text-sm text-gray-900">MYR {item.discountedMonthlyRateCard}</span>
-                            )}
-                          </td>
-                        )}
-                        
-                        {/* Discount - Per Schedule */}
-                        {visibleColumns.discount && (
-                          <td className="px-4 py-4">
-                            <div className="flex items-center space-x-1">
-                              <Input
-                                type="text"
-                                value={discountValues[itemKey] || ""}
-                                onChange={(e) => handleDiscountChange(inventoryIndex, scheduleIndex, e.target.value)}
-                                className="w-16 text-sm"
-                                placeholder="0"
+                      <tr 
+                        key={schedule.id} 
+                        className={`${isSelected ? "bg-blue-50" : ""} ${isLastSchedule ? "border-b-2 border-gray-300" : ""}`}
+                      >
+                        {/* Checkbox - Merged for multiple schedules */}
+                        {isFirstSchedule && (
+                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
+                            <div className="flex items-center justify-center h-full">
+                              <Checkbox
+                                checked={isSelected}
+                                onCheckedChange={() => handleSelectItem(inventoryIndex, scheduleIndex)}
                               />
-                              <Select
-                                value={discountTypes[itemKey] || "percent"}
-                                onValueChange={(value) => handleDiscountTypeChange(inventoryIndex, scheduleIndex, value)}
-                              >
-                                <SelectTrigger className="w-12 h-8">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="percent">%</SelectItem>
-                                  <SelectItem value="amount">$</SelectItem>
-                                </SelectContent>
-                              </Select>
+                            </div>
+                          </td>
+                        )}
+                        
+                        {/* Inventory Name - Merged for multiple schedules */}
+                        {isFirstSchedule && (
+                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
+                            <div className="flex items-center h-full">
+                              <div className="text-sm font-medium text-gray-900">{item.name}</div>
+                            </div>
+                          </td>
+                        )}
+                        
+                        {/* Monthly Rate Card - Merged for multiple schedules */}
+                        {visibleColumns.monthlyRateCard && isFirstSchedule && (
+                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
+                            <div className="flex items-center h-full">
+                              <span className="text-sm text-gray-900">MYR {item.monthlyRateCard}</span>
+                            </div>
+                          </td>
+                        )}
+                        
+                        {/* Discounted Monthly Rate Card - Merged for multiple schedules */}
+                        {visibleColumns.discountedMonthlyRateCard && isFirstSchedule && (
+                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
+                            <div className="flex items-center h-full">
+                              <span className="text-sm text-gray-900">MYR {item.discountedMonthlyRateCard}</span>
+                            </div>
+                          </td>
+                        )}
+                        
+                        {/* Discount - Merged for multiple schedules */}
+                        {visibleColumns.discount && isFirstSchedule && (
+                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-top" rowSpan={item.schedules.length}>
+                            <div className="space-y-2 min-h-full flex flex-col justify-center">
+                              {item.schedules.map((_, schedIdx) => {
+                                const schedKey = `${inventoryIndex}_${schedIdx}`;
+                                return (
+                                  <div key={schedKey} className="flex items-center space-x-1">
+                                    <Input
+                                      type="text"
+                                      value={discountValues[schedKey] || ""}
+                                      onChange={(e) => handleDiscountChange(inventoryIndex, schedIdx, e.target.value)}
+                                      className="w-16 text-sm"
+                                      placeholder="0"
+                                    />
+                                    <Select
+                                      value={discountTypes[schedKey] || "percent"}
+                                      onValueChange={(value) => handleDiscountTypeChange(inventoryIndex, schedIdx, value)}
+                                    >
+                                      <SelectTrigger className="w-12 h-8">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="percent">%</SelectItem>
+                                        <SelectItem value="amount">$</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                );
+                              })}
                             </div>
                           </td>
                         )}
