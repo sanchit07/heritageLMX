@@ -15,6 +15,78 @@ import type { Campaign } from "@shared/schema";
 export default function ReviewCampaignPage() {
   const [, setLocation] = useLocation();
   const [showInvoicePanel, setShowInvoicePanel] = useState(false);
+  const [invoiceSplits, setInvoiceSplits] = useState([
+    {
+      id: 1,
+      amount: 550000,
+      dueDate: "2025-07-15",
+      paymentTerms: 45,
+      description: "Monthly Invoice 1 of 12"
+    }
+  ]);
+  const [splitType, setSplitType] = useState("monthly");
+  const [totalInvoiceAmount] = useState(660000);
+
+  const addInvoiceSplit = () => {
+    const newSplit = {
+      id: Date.now(),
+      amount: Math.round(totalInvoiceAmount / (invoiceSplits.length + 1)),
+      dueDate: new Date(Date.now() + (invoiceSplits.length + 1) * 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      paymentTerms: 45,
+      description: `Invoice ${invoiceSplits.length + 1}`
+    };
+    setInvoiceSplits([...invoiceSplits, newSplit]);
+  };
+
+  const removeInvoiceSplit = (id: number) => {
+    if (invoiceSplits.length > 1) {
+      setInvoiceSplits(invoiceSplits.filter(split => split.id !== id));
+    }
+  };
+
+  const updateInvoiceSplit = (id: number, field: string, value: any) => {
+    setInvoiceSplits(invoiceSplits.map(split => 
+      split.id === id ? { ...split, [field]: value } : split
+    ));
+  };
+
+  const generateSplitsByType = (type: string) => {
+    let numberOfSplits = 1;
+    let description = "Single Invoice";
+    
+    switch(type) {
+      case "monthly":
+        numberOfSplits = 12;
+        description = "Monthly Invoice";
+        break;
+      case "quarterly":
+        numberOfSplits = 4;
+        description = "Quarterly Invoice";
+        break;
+      case "bi-annual":
+        numberOfSplits = 2;
+        description = "Bi-Annual Invoice";
+        break;
+      case "annual":
+        numberOfSplits = 1;
+        description = "Annual Invoice";
+        break;
+    }
+
+    const amountPerSplit = Math.round(totalInvoiceAmount / numberOfSplits);
+    const newSplits = Array.from({ length: numberOfSplits }, (_, index) => ({
+      id: Date.now() + index,
+      amount: amountPerSplit,
+      dueDate: new Date(Date.now() + (index + 1) * (365 / numberOfSplits) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      paymentTerms: 45,
+      description: `${description} ${index + 1} of ${numberOfSplits}`
+    }));
+
+    setInvoiceSplits(newSplits);
+    setSplitType(type);
+  };
+
+  const totalSplitAmount = invoiceSplits.reduce((sum, split) => sum + split.amount, 0);
 
   const { data: campaigns } = useQuery<Campaign[]>({
     queryKey: ["/api/campaigns"],
@@ -493,97 +565,204 @@ export default function ReviewCampaignPage() {
                     </div>
                     <Button variant="outline" className="flex items-center gap-2">
                       <Download className="w-4 h-4" />
-                      Download Invoice
+                      Download All Invoices
                     </Button>
                   </div>
                 </div>
 
-                {/* Invoice Details */}
+                {/* Invoice Splitting Controls */}
                 <div className="bg-white rounded-lg p-6 mb-6">
-                  <div className="text-center mb-6">
-                    <h2 className="text-xl font-bold">Billing Invoice</h2>
-                    <div className="text-blue-600 font-medium">MA-MOV-MY-JUN-25-32259-29</div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-8 mb-8">
-                    {/* Prepared For */}
+                  <h3 className="text-lg font-semibold mb-4">Invoice Splitting Options</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                      <h3 className="font-semibold mb-2">PREPARED FOR</h3>
-                      <div className="text-sm">
-                        <div className="font-medium">Moving Walls Sdn Bhd</div>
-                        <div className="text-gray-600">31, Jalan R6, Kingsbridge Manor</div>
-                        <div className="text-gray-600">Johor-eesburg</div>
-                        <div className="text-gray-600">Malaysia - 2091</div>
-                        <div className="text-gray-600 mt-1">Tel: +60108623103</div>
-                      </div>
-                      <div className="mt-4 text-sm">
-                        <div className="font-medium">Summary of payments for Landmark Demo</div>
-                        <div className="text-gray-600">Payment to be cleared within 45 days of the invoice prepared date.</div>
-                        <div className="text-gray-600">Seat Id: 2000965</div>
-                        <div className="text-gray-600">Pay in MYR</div>
-                      </div>
+                      <label className="block text-sm font-medium mb-2">Split Type</label>
+                      <Select value={splitType} onValueChange={generateSplitsByType}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="annual">Annual (1 invoice)</SelectItem>
+                          <SelectItem value="bi-annual">Bi-Annual (2 invoices)</SelectItem>
+                          <SelectItem value="quarterly">Quarterly (4 invoices)</SelectItem>
+                          <SelectItem value="monthly">Monthly (12 invoices)</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
-
-                    {/* Prepared Date */}
-                    <div className="text-right">
-                      <h3 className="font-semibold mb-2">PREPARED DATE</h3>
-                      <div className="text-sm">Jun 13, 2025</div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Total Campaign Amount</label>
+                      <div className="text-lg font-semibold text-blue-600">MYR {totalInvoiceAmount.toLocaleString()}</div>
                     </div>
                   </div>
 
-                  {/* Cost Breakdown */}
-                  <div className="border rounded-lg p-4 mb-6">
-                    <div className="text-sm text-gray-600 mb-4">
-                      The Media Cost is the raw media cost payable to the publisher (media owners). This cost excludes any applicable charges / additional fees / taxes and is updated real-time to the advertiser seat.
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="text-sm text-gray-600">
+                      {invoiceSplits.length} invoice(s) • Total: MYR {totalSplitAmount.toLocaleString()}
+                      {totalSplitAmount !== totalInvoiceAmount && (
+                        <span className="text-red-600 ml-2">
+                          (Difference: MYR {(totalInvoiceAmount - totalSplitAmount).toLocaleString()})
+                        </span>
+                      )}
                     </div>
-
-                    <div className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="font-medium">Media Cost</span>
-                        <span className="font-medium">MYR 500,000</span>
-                      </div>
-                      <div className="text-sm text-gray-600">Summary of media cost charged to advertiser's seat (inclusive of non-invoiced custom fees)</div>
-                      
-                      <div className="flex justify-between">
-                        <span>Custom Fee (10%)</span>
-                        <span>MYR 50,000</span>
-                      </div>
-                      
-                      <div className="flex justify-between">
-                        <span>Sub-Total</span>
-                        <span>MYR 550,000</span>
-                      </div>
-                    </div>
+                    <Button variant="outline" size="sm" onClick={addInvoiceSplit}>
+                      Add Custom Split
+                    </Button>
                   </div>
 
-                  {/* Final Totals */}
-                  <div className="space-y-2 border-t pt-4">
-                    <div className="flex justify-between font-medium">
-                      <span>Sub-Total</span>
-                      <span>MYR 550,000</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Tech fee (20%)</span>
-                      <span>MYR 110,000</span>
-                    </div>
-                    <div className="flex justify-between font-semibold">
-                      <span>Gross Total</span>
-                      <span>MYR 660,000</span>
-                    </div>
-                    <div className="flex justify-between font-semibold">
-                      <span>Net Total</span>
-                      <span>MYR 660,000</span>
-                    </div>
-                    <div className="flex justify-between font-bold text-lg border-t pt-2">
-                      <span>Gross Total</span>
-                      <span>MYR 660,000</span>
-                    </div>
+                  {/* Invoice Splits List */}
+                  <div className="space-y-3 max-h-64 overflow-auto">
+                    {invoiceSplits.map((split, index) => (
+                      <div key={split.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                        <div className="flex-1 grid grid-cols-4 gap-3">
+                          <div>
+                            <label className="block text-xs text-gray-500 mb-1">Description</label>
+                            <input
+                              type="text"
+                              value={split.description}
+                              onChange={(e) => updateInvoiceSplit(split.id, 'description', e.target.value)}
+                              className="w-full text-sm border rounded px-2 py-1"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs text-gray-500 mb-1">Amount (MYR)</label>
+                            <input
+                              type="number"
+                              value={split.amount}
+                              onChange={(e) => updateInvoiceSplit(split.id, 'amount', parseInt(e.target.value))}
+                              className="w-full text-sm border rounded px-2 py-1"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs text-gray-500 mb-1">Due Date</label>
+                            <input
+                              type="date"
+                              value={split.dueDate}
+                              onChange={(e) => updateInvoiceSplit(split.id, 'dueDate', e.target.value)}
+                              className="w-full text-sm border rounded px-2 py-1"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs text-gray-500 mb-1">Payment Terms (days)</label>
+                            <input
+                              type="number"
+                              value={split.paymentTerms}
+                              onChange={(e) => updateInvoiceSplit(split.id, 'paymentTerms', parseInt(e.target.value))}
+                              className="w-full text-sm border rounded px-2 py-1"
+                            />
+                          </div>
+                        </div>
+                        {invoiceSplits.length > 1 && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => removeInvoiceSplit(split.id)}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </div>
+                    ))}
                   </div>
+                </div>
 
-                  {/* Payment Instructions */}
-                  <div className="mt-8 p-4 bg-gray-50 rounded-lg text-sm text-gray-600">
-                    <p>To ensure that we correctly match your payment, always refer to the invoice numbers when making your payment. If paying for multiple invoices, send an email to maxlmx@movingwalls.com with your company name, seat id and total payment amount. Do not miss to list the invoice numbers and respective amounts in the email. Please send your payments only to the bank account listed below if you are paying offline.</p>
-                  </div>
+                {/* Individual Invoice Details */}
+                <div className="space-y-4">
+                  {invoiceSplits.map((split, index) => (
+                    <div key={split.id} className="bg-white rounded-lg p-6">
+                      <div className="flex justify-between items-center mb-4">
+                        <div>
+                          <h2 className="text-lg font-bold">Invoice #{index + 1}</h2>
+                          <div className="text-blue-600 font-medium">MA-MOV-MY-JUN-25-32259-{29 + index}</div>
+                          <div className="text-sm text-gray-600">{split.description}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-2xl font-bold text-green-600">MYR {split.amount.toLocaleString()}</div>
+                          <div className="text-sm text-gray-600">Due: {new Date(split.dueDate).toLocaleDateString()}</div>
+                          <div className="text-sm text-gray-600">Terms: {split.paymentTerms} days</div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-8 mb-6">
+                        {/* Prepared For */}
+                        <div>
+                          <h3 className="font-semibold mb-2">PREPARED FOR</h3>
+                          <div className="text-sm">
+                            <div className="font-medium">Moving Walls Sdn Bhd</div>
+                            <div className="text-gray-600">31, Jalan R6, Kingsbridge Manor</div>
+                            <div className="text-gray-600">Johor-eesburg</div>
+                            <div className="text-gray-600">Malaysia - 2091</div>
+                            <div className="text-gray-600 mt-1">Tel: +60108623103</div>
+                          </div>
+                          <div className="mt-4 text-sm">
+                            <div className="font-medium">Summary of payments for Landmark Demo</div>
+                            <div className="text-gray-600">Payment to be cleared within {split.paymentTerms} days of the invoice prepared date.</div>
+                            <div className="text-gray-600">Seat Id: 2000965</div>
+                            <div className="text-gray-600">Pay in MYR</div>
+                          </div>
+                        </div>
+
+                        {/* Prepared Date */}
+                        <div className="text-right">
+                          <h3 className="font-semibold mb-2">PREPARED DATE</h3>
+                          <div className="text-sm">Jun 13, 2025</div>
+                        </div>
+                      </div>
+
+                      {/* Cost Breakdown */}
+                      <div className="border rounded-lg p-4 mb-6">
+                        <div className="text-sm text-gray-600 mb-4">
+                          The Media Cost is the raw media cost payable to the publisher (media owners). This cost excludes any applicable charges / additional fees / taxes and is updated real-time to the advertiser seat.
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="font-medium">Media Cost (Split {index + 1})</span>
+                            <span className="font-medium">MYR {Math.round(split.amount * 0.76).toLocaleString()}</span>
+                          </div>
+                          <div className="text-sm text-gray-600">Summary of media cost charged to advertiser's seat (inclusive of non-invoiced custom fees)</div>
+                          
+                          <div className="flex justify-between">
+                            <span>Custom Fee (10%)</span>
+                            <span>MYR {Math.round(split.amount * 0.076).toLocaleString()}</span>
+                          </div>
+                          
+                          <div className="flex justify-between">
+                            <span>Sub-Total</span>
+                            <span>MYR {Math.round(split.amount * 0.836).toLocaleString()}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Final Totals */}
+                      <div className="space-y-2 border-t pt-4">
+                        <div className="flex justify-between font-medium">
+                          <span>Sub-Total</span>
+                          <span>MYR {Math.round(split.amount * 0.836).toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Tech fee (20%)</span>
+                          <span>MYR {Math.round(split.amount * 0.164).toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between font-bold text-lg border-t pt-2">
+                          <span>Total Amount</span>
+                          <span>MYR {split.amount.toLocaleString()}</span>
+                        </div>
+                      </div>
+
+                      {/* Payment Instructions */}
+                      <div className="mt-8 p-4 bg-gray-50 rounded-lg text-sm text-gray-600">
+                        <p>To ensure that we correctly match your payment, always refer to the invoice numbers when making your payment. If paying for multiple invoices, send an email to maxlmx@movingwalls.com with your company name, seat id and total payment amount. Do not miss to list the invoice numbers and respective amounts in the email.</p>
+                      </div>
+
+                      <div className="mt-4 flex justify-end">
+                        <Button variant="outline" className="flex items-center gap-2">
+                          <Download className="w-4 h-4" />
+                          Download Invoice #{index + 1}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
