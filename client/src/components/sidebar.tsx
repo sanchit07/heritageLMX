@@ -26,11 +26,11 @@ const navigationItems = [
       { label: "All Campaigns", path: "/campaigns" }
     ]
   },
-  { icon: MessageSquare, label: "Connect", path: "/connect" },
+
   { icon: Ruler, label: "Measure", path: "/measure" },
   { icon: FileText, label: "Content Suite", path: "/content" },
   { icon: Receipt, label: "Invoice", path: "/invoice" },
-  { icon: Settings, label: "Manage DSP", path: "/manage-dsp" },
+
   { 
     icon: Settings, 
     label: "Configure", 

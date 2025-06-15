@@ -466,12 +466,7 @@ export default function PlanCampaignPage() {
                         </Select>
                       </div>
 
-                      <div className="mt-4">
-                        <Button variant="outline" onClick={addTargetAudience} className="flex items-center gap-2">
-                          <Plus className="w-4 h-4" />
-                          Add Target Audience (?)
-                        </Button>
-                      </div>
+                      
                     </div>
 
                     <div className="flex justify-end">
