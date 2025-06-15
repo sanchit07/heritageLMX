@@ -8,7 +8,22 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Users, Target, Filter, Search, Plus, Edit, Trash2, Map, Clock } from "lucide-react";
+import { 
+  MapPin, 
+  Calendar, 
+  Users, 
+  Target, 
+  Filter, 
+  Search, 
+  Plus, 
+  Edit, 
+  Trash2, 
+  Map, 
+  Clock, 
+  ArrowLeft, 
+  ChevronLeft, 
+  ChevronRight 
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ScheduleDialog } from "@/components/schedule-dialog";
 import { FilterDialog } from "@/components/filter-dialog";
@@ -615,6 +630,28 @@ export default function PlanCampaignPage() {
                               <Filter className="w-4 h-4" />
                               Apply Filters
                             </Button>
+                            
+                            {/* View Toggle Buttons */}
+                            <div className="flex gap-1 border rounded-lg p-1">
+                              <Button 
+                                variant={viewMode === 'map' ? 'default' : 'ghost'} 
+                                size="sm"
+                                onClick={() => setViewMode('map')}
+                                className="text-xs px-3"
+                              >
+                                <Map className="w-3 h-3 mr-1" />
+                                Map
+                              </Button>
+                              <Button 
+                                variant={viewMode === 'availability' ? 'default' : 'ghost'} 
+                                size="sm"
+                                onClick={() => setViewMode('availability')}
+                                className="text-xs px-2"
+                              >
+                                <Calendar className="w-3 h-3 mr-1" />
+                                Availability
+                              </Button>
+                            </div>
                           </div>
                         </div>
                         <div className="flex gap-2">
@@ -667,44 +704,6 @@ export default function PlanCampaignPage() {
                   <div className="col-span-5">
                     <Card className="h-full">
                       <CardContent className="p-0 relative">
-                        {/* View Toggle Buttons */}
-                        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg border p-1 flex gap-1">
-                          <Button 
-                            variant={viewMode === 'map' ? 'default' : 'ghost'} 
-                            size="sm"
-                            onClick={() => setViewMode('map')}
-                            className="text-xs px-3"
-                          >
-                            <Map className="w-3 h-3 mr-1" />
-                            Map
-                          </Button>
-                          <Button 
-                            variant={viewMode === 'availability' ? 'default' : 'ghost'} 
-                            size="sm"
-                            onClick={() => setViewMode('availability')}
-                            className="text-xs px-2"
-                          >
-                            <Calendar className="w-3 h-3 mr-1" />
-                            Availability
-                          </Button>
-                        </div>
-
-                        {/* Availability Zoom Controls */}
-                        {viewMode === 'availability' && (
-                          <div className="absolute top-4 left-4 z-10 bg-white rounded-lg shadow-lg border p-1 flex gap-1">
-                            {(['hour', 'day', 'week', 'month'] as const).map((zoom) => (
-                              <Button 
-                                key={zoom}
-                                variant={availabilityZoom === zoom ? 'default' : 'ghost'} 
-                                size="sm"
-                                onClick={() => setAvailabilityZoom(zoom)}
-                                className="text-xs px-2 capitalize"
-                              >
-                                {zoom}
-                              </Button>
-                            ))}
-                          </div>
-                        )}
 
                         {viewMode === 'map' ? (
                           <div 
@@ -750,74 +749,166 @@ export default function PlanCampaignPage() {
                             </div>
                           </div>
                         ) : (
-                          <div className="h-96 overflow-auto">
-                            {/* Availability Calendar View */}
-                            <div className="p-4">
-                              <div className="mb-4">
-                                <div className="flex items-center justify-between mb-2">
-                                  <h3 className="font-medium">Campaign Duration: Jul 01 2025 - Jul 07 2025</h3>
-                                  <div className="text-sm text-gray-500">{filteredSites.length} sites selected</div>
-                                </div>
+                          <div className="fixed inset-0 bg-white z-50 overflow-hidden">
+                            {/* Availability View Header */}
+                            <div className="flex items-center justify-between p-4 border-b bg-white">
+                              <div className="flex items-center gap-4">
+                                <Button variant="ghost" size="sm" onClick={() => setViewMode('map')}>
+                                  <ArrowLeft className="w-4 h-4 mr-2" />
+                                  Back to Map
+                                </Button>
+                                <h2 className="text-lg font-semibold">Availability View</h2>
                               </div>
                               
-                              {/* Calendar Header */}
-                              <div className="grid grid-cols-9 gap-2 mb-2 text-xs font-medium text-gray-600">
-                                <div className="p-2">Site Name & Location</div>
-                                <div className="p-2 text-center">Tue<br/>Jul 01</div>
-                                <div className="p-2 text-center">Wed<br/>Jul 02</div>
-                                <div className="p-2 text-center">Thu<br/>Jul 03</div>
-                                <div className="p-2 text-center">Fri<br/>Jul 04</div>
-                                <div className="p-2 text-center">Sat<br/>Jul 05</div>
-                                <div className="p-2 text-center">Sun<br/>Jul 06</div>
-                                <div className="p-2 text-center">Mon<br/>Jul 07</div>
-                                <div className="p-2 text-center">Actions</div>
+                              <div className="flex items-center gap-4">
+                                {/* Zoom Controls */}
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm text-gray-600">Zoom:</span>
+                                  <div className="flex gap-1 border rounded p-1">
+                                    {(['hour', 'day', 'week', 'month'] as const).map((zoom) => (
+                                      <Button 
+                                        key={zoom}
+                                        variant={availabilityZoom === zoom ? 'default' : 'ghost'} 
+                                        size="sm"
+                                        onClick={() => setAvailabilityZoom(zoom)}
+                                        className="text-xs px-3 capitalize"
+                                      >
+                                        {zoom}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                </div>
+                                
+                                {/* Navigation */}
+                                <div className="flex items-center gap-2">
+                                  <Button variant="outline" size="sm">
+                                    <ChevronLeft className="w-4 h-4" />
+                                  </Button>
+                                  <span className="text-sm font-medium px-3">Jun 2025</span>
+                                  <Button variant="outline" size="sm">
+                                    <ChevronRight className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Timeline Container */}
+                            <div className="flex h-full">
+                              {/* Left Sidebar - Inventory List */}
+                              <div className="w-80 bg-gray-50 border-r overflow-y-auto">
+                                <div className="p-4">
+                                  <h3 className="font-medium mb-4">Selected Sites ({selectedSites.length})</h3>
+                                  <div className="space-y-2">
+                                    {filteredSites.map((site) => {
+                                      const isSelected = selectedSites.some(s => s.id === site.id);
+                                      return (
+                                        <div 
+                                          key={site.id} 
+                                          className={`p-3 rounded border cursor-pointer ${
+                                            isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50'
+                                          }`}
+                                          onClick={() => toggleSiteSelection(site)}
+                                        >
+                                          <div className="flex items-center gap-2">
+                                            <input 
+                                              type="checkbox" 
+                                              checked={isSelected}
+                                              onChange={() => {}}
+                                              className="rounded"
+                                            />
+                                            <div className="flex-1">
+                                              <div className="font-medium text-sm">{site.name}</div>
+                                              <div className="text-xs text-gray-500">{site.location}</div>
+                                              <div className="text-xs text-gray-400">{site.inventoryType || 'Billboard'}</div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
                               </div>
 
-                              {/* Site Rows */}
-                              {filteredSites.map((site) => {
-                                const isSelected = selectedSites.some(s => s.id === site.id);
-                                return (
-                                  <div key={site.id} className={`grid grid-cols-9 gap-2 mb-2 border rounded-lg ${isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200'}`}>
-                                    <div className="p-3">
-                                      <div className="flex items-center gap-2">
-                                        <input 
-                                          type="checkbox" 
-                                          checked={isSelected}
-                                          onChange={() => toggleSiteSelection(site)}
-                                          className="rounded"
-                                        />
-                                        <div>
-                                          <div className="font-medium text-sm">{site.name}</div>
-                                          <div className="text-xs text-gray-500">{site.location}</div>
-                                        </div>
+                              {/* Right Timeline Area */}
+                              <div className="flex-1 overflow-hidden">
+                                <div className="h-full flex flex-col">
+                                  {/* Timeline Header */}
+                                  <div className="bg-white border-b p-4">
+                                    <div className="grid grid-cols-7 gap-4 text-center">
+                                      <div className="text-sm font-medium">
+                                        <div>Tue</div>
+                                        <div className="text-gray-500">Jul 01</div>
                                       </div>
-                                    </div>
-                                    
-                                    {/* Daily Availability Slots */}
-                                    {Array.from({ length: 7 }, (_, dayIndex) => (
-                                      <div key={dayIndex} className="p-2">
-                                        <div className="bg-green-500 text-white text-xs rounded px-2 py-1 text-center">
-                                          0 / 1
-                                        </div>
+                                      <div className="text-sm font-medium">
+                                        <div>Wed</div>
+                                        <div className="text-gray-500">Jul 02</div>
                                       </div>
-                                    ))}
-                                    
-                                    <div className="p-2 flex items-center justify-center">
-                                      <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        className="text-xs"
-                                        onClick={() => {
-                                          setSelectedSiteForSchedule(selectedSites.find(s => s.id === site.id) || null);
-                                          setShowScheduleDialog(true);
-                                        }}
-                                      >
-                                        Schedule
-                                      </Button>
+                                      <div className="text-sm font-medium">
+                                        <div>Thu</div>
+                                        <div className="text-gray-500">Jul 03</div>
+                                      </div>
+                                      <div className="text-sm font-medium">
+                                        <div>Fri</div>
+                                        <div className="text-gray-500">Jul 04</div>
+                                      </div>
+                                      <div className="text-sm font-medium">
+                                        <div>Sat</div>
+                                        <div className="text-gray-500">Jul 05</div>
+                                      </div>
+                                      <div className="text-sm font-medium">
+                                        <div>Sun</div>
+                                        <div className="text-gray-500">Jul 06</div>
+                                      </div>
+                                      <div className="text-sm font-medium">
+                                        <div>Mon</div>
+                                        <div className="text-gray-500">Jul 07</div>
+                                      </div>
                                     </div>
                                   </div>
-                                );
-                              })}
+
+                                  {/* Timeline Content */}
+                                  <div className="flex-1 overflow-y-auto">
+                                    <div className="space-y-1">
+                                      {filteredSites.map((site, siteIndex) => {
+                                        const isSelected = selectedSites.some(s => s.id === site.id);
+                                        return (
+                                          <div 
+                                            key={site.id} 
+                                            className={`grid grid-cols-7 gap-4 p-4 border-b hover:bg-gray-50 ${
+                                              isSelected ? 'bg-blue-50' : ''
+                                            }`}
+                                          >
+                                            {Array.from({ length: 7 }, (_, dayIndex) => {
+                                              // Generate availability based on site index and day
+                                              const hasBooking = (siteIndex + dayIndex) % 3 === 0;
+                                              const isPending = (siteIndex + dayIndex) % 5 === 0;
+                                              
+                                              return (
+                                                <div key={dayIndex} className="relative h-12 bg-gray-100 rounded">
+                                                  {hasBooking && (
+                                                    <div 
+                                                      className={`absolute inset-0 rounded text-white text-xs flex items-center justify-center font-medium ${
+                                                        isPending ? 'bg-yellow-500' : 'bg-red-500'
+                                                      }`}
+                                                    >
+                                                      {isPending ? 'Hold' : 'Booked'}
+                                                    </div>
+                                                  )}
+                                                  {!hasBooking && (
+                                                    <div className="absolute inset-0 bg-green-500 rounded text-white text-xs flex items-center justify-center font-medium">
+                                                      Available
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              );
+                                            })}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         )}
