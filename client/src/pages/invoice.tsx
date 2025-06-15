@@ -274,7 +274,7 @@ export default function InvoicePage() {
                           <div>
                             <div className="font-medium">{campaign.name}</div>
                             <div className="text-sm text-gray-600">
-                              {campaign.startDate} - {campaign.endDate}
+                              {formatDate(campaign.startDate)} - {formatDate(campaign.endDate)}
                             </div>
                           </div>
                         </div>
