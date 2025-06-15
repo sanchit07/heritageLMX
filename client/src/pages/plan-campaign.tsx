@@ -615,7 +615,7 @@ export default function PlanCampaignPage() {
                     <Card>
                       <CardHeader>
                         <div className="flex items-center justify-between">
-                          <CardTitle>Choose from {filteredSites.length} sites</CardTitle>
+                          <div className="flex items-center gap-2"></div>
                           <div className="flex items-center gap-2">
                             <div className="relative">
                               <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -626,9 +626,8 @@ export default function PlanCampaignPage() {
                                 className="pl-10 w-64"
                               />
                             </div>
-                            <Button variant="outline" onClick={() => setShowFilters(!showFilters)}>
+                            <Button variant="outline" onClick={() => setShowFilters(!showFilters)} size="sm">
                               <Filter className="w-4 h-4" />
-                              Apply Filters
                             </Button>
                             
                             {/* View Toggle Buttons */}
