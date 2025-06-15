@@ -37,7 +37,7 @@ export default function NegotiationPage() {
   const [showCustomFees, setShowCustomFees] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<number[]>([]);
+  const [selectedSchedules, setSelectedSchedules] = useState<string[]>([]);
   const [selectAll, setSelectAll] = useState(false);
   const [showBulkEdit, setShowBulkEdit] = useState(false);
   const [bulkCurrentPrice, setBulkCurrentPrice] = useState("");
@@ -347,27 +347,26 @@ export default function NegotiationPage() {
   };
 
   const handleSelectItem = (inventoryIndex: number, scheduleIndex: number) => {
-    const itemKey = `${inventoryIndex}_${scheduleIndex}`;
-    const itemIndex = parseInt(itemKey.replace('_', ''));
-    setSelectedItems(prev => 
-      prev.includes(itemIndex) 
-        ? prev.filter(i => i !== itemIndex)
-        : [...prev, itemIndex]
+    const scheduleKey = `${inventoryIndex}_${scheduleIndex}`;
+    setSelectedSchedules(prev => 
+      prev.includes(scheduleKey) 
+        ? prev.filter(key => key !== scheduleKey)
+        : [...prev, scheduleKey]
     );
   };
 
   const handleSelectAll = (checked: boolean) => {
     setSelectAll(checked);
     if (checked) {
-      const allItems: number[] = [];
+      const allSchedules: string[] = [];
       inventoryData.forEach((item, invIndex) => {
         item.schedules.forEach((_, schedIndex) => {
-          allItems.push(parseInt(`${invIndex}${schedIndex}`));
+          allSchedules.push(`${invIndex}_${schedIndex}`);
         });
       });
-      setSelectedItems(allItems);
+      setSelectedSchedules(allSchedules);
     } else {
-      setSelectedItems([]);
+      setSelectedSchedules([]);
     }
   };
 
@@ -442,6 +441,46 @@ export default function NegotiationPage() {
         });
       });
     }, 0);
+  };
+
+  const applyBulkEdit = () => {
+    if (selectedSchedules.length === 0) return;
+    
+    const currentPrice = parseFloat(bulkCurrentPrice);
+    const discountValue = parseFloat(bulkDiscountValue);
+    let proposedPrice = parseFloat(bulkProposedPrice);
+    
+    // Calculate proposed price if not manually set
+    if (bulkCurrentPrice && bulkDiscountValue && !bulkProposedPrice) {
+      if (bulkDiscountType === "percent") {
+        proposedPrice = currentPrice - (currentPrice * discountValue / 100);
+      } else {
+        proposedPrice = currentPrice - discountValue;
+      }
+    }
+    
+    // Apply changes to selected schedules
+    selectedSchedules.forEach(scheduleKey => {
+      const [invIndex, schedIndex] = scheduleKey.split('_').map(Number);
+      
+      if (bulkCurrentPrice) {
+        handleScheduleFieldUpdate(invIndex, schedIndex, 'scheduleRateCard', bulkCurrentPrice);
+      }
+      if (proposedPrice) {
+        handleScheduleFieldUpdate(invIndex, schedIndex, 'discountedScheduleRateCard', proposedPrice.toFixed(2));
+      }
+    });
+    
+    // Clear bulk edit form
+    setBulkCurrentPrice("");
+    setBulkDiscountValue("");
+    setBulkProposedPrice("");
+    setShowBulkEdit(false);
+    
+    toast({
+      title: "Success",
+      description: `Bulk edit applied to ${selectedSchedules.length} schedules.`,
+    });
   };
 
   const removeCustomFee = (index: number) => {
@@ -596,13 +635,13 @@ export default function NegotiationPage() {
             </div>
             
             <div className="flex items-center space-x-2">
-              {selectedItems.length > 0 && (
+              {selectedSchedules.length > 0 && (
                 <Button
                   size="sm"
                   onClick={() => setShowBulkEdit(true)}
                   className="bg-purple-600 hover:bg-purple-700 text-white"
                 >
-                  Bulk Edit ({selectedItems.length})
+                  Bulk Edit ({selectedSchedules.length})
                 </Button>
               )}
               
@@ -677,24 +716,22 @@ export default function NegotiationPage() {
                     const isFirstSchedule = scheduleIndex === 0;
                     const isLastSchedule = scheduleIndex === item.schedules.length - 1;
                     const itemKey = `${inventoryIndex}_${scheduleIndex}`;
-                    const isSelected = selectedItems.includes(parseInt(itemKey.replace('_', '')));
+                    const isSelected = selectedSchedules.includes(itemKey);
                     
                     return (
                       <tr 
                         key={schedule.id} 
                         className={`${isSelected ? "bg-blue-50" : ""} ${isLastSchedule ? "border-b-2 border-gray-300" : ""}`}
                       >
-                        {/* Checkbox - Merged for multiple schedules */}
-                        {isFirstSchedule && (
-                          <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
-                            <div className="flex items-center justify-center h-full">
-                              <Checkbox
-                                checked={isSelected}
-                                onCheckedChange={() => handleSelectItem(inventoryIndex, scheduleIndex)}
-                              />
-                            </div>
-                          </td>
-                        )}
+                        {/* Checkbox - Per Schedule */}
+                        <td className="px-4 py-4">
+                          <div className="flex items-center justify-center">
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={() => handleSelectItem(inventoryIndex, scheduleIndex)}
+                            />
+                          </div>
+                        </td>
                         
                         {/* Inventory Name - Merged for multiple schedules */}
                         {isFirstSchedule && (
