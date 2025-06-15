@@ -74,6 +74,7 @@ The build process creates optimized bundles for both client and server code, wit
 ## Changelog
 - June 14, 2025. Initial setup
 - June 14, 2025. Added comprehensive Proof of Play system with webcam integration, image approval workflow, and Webcam Specifications section in inventory management
+- June 15, 2025. Implemented interactive Mapbox map in Plan Campaign page with real billboard location markers, color-coded selection states, and detailed popups using VITE_MAPBOX_TOKEN
 
 ## User Preferences
 

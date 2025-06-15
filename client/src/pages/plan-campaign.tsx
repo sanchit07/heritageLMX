@@ -136,69 +136,7 @@ export default function PlanCampaignPage() {
     }
   }, [currentStep, campaignData.startDate, campaignData.endDate]);
 
-  // Initialize Mapbox map
-  useEffect(() => {
-    if (!mapContainer.current || map.current) return;
 
-    mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
-
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/streets-v12',
-      center: [101.6869, 3.1390], // Kuala Lumpur coordinates
-      zoom: 10
-    });
-
-    // Add markers for filtered sites
-    const addMarkers = () => {
-      if (!map.current) return;
-
-      // Sample billboard locations in Malaysia
-      const billboardLocations = [
-        { name: "Adworks Board", coordinates: [101.6869, 3.1390], type: "Digital" },
-        { name: "SOLOW - Screen A TEST", coordinates: [101.7077, 3.1319], type: "Digital" },
-        { name: "Demo - Static - Bus - 1", coordinates: [100.3327, 5.4164], type: "Classic" },
-        { name: "Times Square LED", coordinates: [101.7123, 3.1427], type: "Digital" },
-        { name: "Pavilion Mall Display", coordinates: [101.7137, 3.1498], type: "Digital" }
-      ];
-
-      billboardLocations.forEach(location => {
-        const isSelected = selectedSites.some(site => site.name === location.name);
-        
-        const el = document.createElement('div');
-        el.className = 'marker';
-        el.style.backgroundColor = isSelected ? '#dc2626' : location.type === 'Digital' ? '#2563eb' : '#6b7280';
-        el.style.width = '12px';
-        el.style.height = '12px';
-        el.style.borderRadius = '50%';
-        el.style.border = '2px solid white';
-        el.style.cursor = 'pointer';
-        el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
-
-        new mapboxgl.Marker(el)
-          .setLngLat(location.coordinates as [number, number])
-          .setPopup(
-            new mapboxgl.Popup({ offset: 25 })
-              .setHTML(`
-                <div style="padding: 8px;">
-                  <h3 style="margin: 0 0 4px 0; font-weight: bold;">${location.name}</h3>
-                  <p style="margin: 0; color: #666; font-size: 12px;">${location.type} Billboard</p>
-                </div>
-              `)
-          )
-          .addTo(map.current!);
-      });
-    };
-
-    map.current.on('load', addMarkers);
-
-    return () => {
-      if (map.current) {
-        map.current.remove();
-        map.current = null;
-      }
-    };
-  }, [selectedSites]);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -345,6 +283,72 @@ export default function PlanCampaignPage() {
     site.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     site.location.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
+
+  // Initialize Mapbox map
+  useEffect(() => {
+    if (!mapContainer.current || map.current) return;
+
+    mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
+
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [101.6869, 3.1390], // Kuala Lumpur coordinates
+      zoom: 10
+    });
+
+    // Add markers for filtered sites
+    const addMarkers = () => {
+      if (!map.current) return;
+
+      // Use actual filtered sites data with coordinates
+      const sitesWithCoordinates = filteredSites.map((site, index) => ({
+        ...site,
+        // Sample coordinates around Malaysia for demonstration
+        coordinates: index === 0 ? [101.6869, 3.1390] : 
+                    index === 1 ? [101.7077, 3.1319] :
+                    index === 2 ? [100.3327, 5.4164] :
+                    [101.7123 + (Math.random() - 0.5) * 0.1, 3.1427 + (Math.random() - 0.5) * 0.1]
+      }));
+
+      sitesWithCoordinates.forEach(site => {
+        const isSelected = selectedSites.some(s => s.id === site.id);
+        
+        const el = document.createElement('div');
+        el.className = 'marker';
+        el.style.backgroundColor = isSelected ? '#dc2626' : site.inventoryType === 'Digital' ? '#2563eb' : '#6b7280';
+        el.style.width = '12px';
+        el.style.height = '12px';
+        el.style.borderRadius = '50%';
+        el.style.border = '2px solid white';
+        el.style.cursor = 'pointer';
+        el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
+
+        new mapboxgl.Marker(el)
+          .setLngLat(site.coordinates as [number, number])
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 })
+              .setHTML(`
+                <div style="padding: 8px;">
+                  <h3 style="margin: 0 0 4px 0; font-weight: bold;">${site.name}</h3>
+                  <p style="margin: 0; color: #666; font-size: 12px;">${site.inventoryType || 'Billboard'}</p>
+                  <p style="margin: 4px 0 0 0; color: #666; font-size: 11px;">${site.location}</p>
+                </div>
+              `)
+          )
+          .addTo(map.current!);
+      });
+    };
+
+    map.current.on('load', addMarkers);
+
+    return () => {
+      if (map.current) {
+        map.current.remove();
+        map.current = null;
+      }
+    };
+  }, [selectedSites, filteredSites]);
 
   const totalEstimation = selectedSites.reduce((acc, site) => ({
     impressions: acc.impressions + site.impressions,
