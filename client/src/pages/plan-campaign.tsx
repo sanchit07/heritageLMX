@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "@/components/sidebar";
@@ -14,6 +14,8 @@ import { ScheduleDialog } from "@/components/schedule-dialog";
 import { FilterDialog } from "@/components/filter-dialog";
 import { AgentModeDialog, ProposalPreferences } from "@/components/agent-mode-dialog";
 import type { Billboard } from "@shared/schema";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 interface CampaignData {
   name: string;
@@ -59,6 +61,8 @@ export default function PlanCampaignPage() {
   const [showPOISearch, setShowPOISearch] = useState(false);
   const [agentModeDialogOpen, setAgentModeDialogOpen] = useState(false);
   const [proposalPreferences, setProposalPreferences] = useState<ProposalPreferences | null>(null);
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
   
   const [campaignData, setCampaignData] = useState<CampaignData>({
     name: "Campaign_1306",
@@ -131,6 +135,70 @@ export default function PlanCampaignPage() {
       }));
     }
   }, [currentStep, campaignData.startDate, campaignData.endDate]);
+
+  // Initialize Mapbox map
+  useEffect(() => {
+    if (!mapContainer.current || map.current) return;
+
+    mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
+
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [101.6869, 3.1390], // Kuala Lumpur coordinates
+      zoom: 10
+    });
+
+    // Add markers for filtered sites
+    const addMarkers = () => {
+      if (!map.current) return;
+
+      // Sample billboard locations in Malaysia
+      const billboardLocations = [
+        { name: "Adworks Board", coordinates: [101.6869, 3.1390], type: "Digital" },
+        { name: "SOLOW - Screen A TEST", coordinates: [101.7077, 3.1319], type: "Digital" },
+        { name: "Demo - Static - Bus - 1", coordinates: [100.3327, 5.4164], type: "Classic" },
+        { name: "Times Square LED", coordinates: [101.7123, 3.1427], type: "Digital" },
+        { name: "Pavilion Mall Display", coordinates: [101.7137, 3.1498], type: "Digital" }
+      ];
+
+      billboardLocations.forEach(location => {
+        const isSelected = selectedSites.some(site => site.name === location.name);
+        
+        const el = document.createElement('div');
+        el.className = 'marker';
+        el.style.backgroundColor = isSelected ? '#dc2626' : location.type === 'Digital' ? '#2563eb' : '#6b7280';
+        el.style.width = '12px';
+        el.style.height = '12px';
+        el.style.borderRadius = '50%';
+        el.style.border = '2px solid white';
+        el.style.cursor = 'pointer';
+        el.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
+
+        new mapboxgl.Marker(el)
+          .setLngLat(location.coordinates as [number, number])
+          .setPopup(
+            new mapboxgl.Popup({ offset: 25 })
+              .setHTML(`
+                <div style="padding: 8px;">
+                  <h3 style="margin: 0 0 4px 0; font-weight: bold;">${location.name}</h3>
+                  <p style="margin: 0; color: #666; font-size: 12px;">${location.type} Billboard</p>
+                </div>
+              `)
+          )
+          .addTo(map.current!);
+      });
+    };
+
+    map.current.on('load', addMarkers);
+
+    return () => {
+      if (map.current) {
+        map.current.remove();
+        map.current = null;
+      }
+    };
+  }, [selectedSites]);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -593,12 +661,11 @@ export default function PlanCampaignPage() {
                   <div className="col-span-5">
                     <Card className="h-full">
                       <CardContent className="p-0 relative">
-                        <div className="h-96 bg-blue-100 rounded-lg flex items-center justify-center relative">
-                          <div className="text-center">
-                            <MapPin className="w-16 h-16 text-blue-400 mx-auto mb-4" />
-                            <p className="text-gray-600">Interactive Map View</p>
-                            <p className="text-sm text-gray-500">Sites will be displayed here</p>
-                          </div>
+                        <div 
+                          ref={mapContainer} 
+                          className="h-96 rounded-lg relative"
+                          style={{ minHeight: '384px' }}
+                        >
                           
                           {/* POI Search Overlay */}
                           {showPOISearch && (
