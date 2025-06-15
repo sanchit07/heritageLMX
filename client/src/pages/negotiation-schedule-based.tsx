@@ -1165,6 +1165,81 @@ export default function NegotiationPage() {
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Bulk Edit Dialog */}
+        <Dialog open={showBulkEdit} onOpenChange={setShowBulkEdit}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Bulk Edit Schedules</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="text-sm text-gray-600">
+                Editing {selectedSchedules.length} selected schedules
+              </div>
+              
+              <div className="space-y-3">
+                <div>
+                  <Label className="text-sm font-medium">Current Price</Label>
+                  <Input
+                    type="text"
+                    value={bulkCurrentPrice}
+                    onChange={(e) => setBulkCurrentPrice(e.target.value.replace(/[^0-9.]/g, ''))}
+                    placeholder="Enter current price"
+                    className="mt-1"
+                  />
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium">Discount</Label>
+                  <div className="flex gap-2 mt-1">
+                    <Input
+                      type="text"
+                      value={bulkDiscountValue}
+                      onChange={(e) => setBulkDiscountValue(e.target.value.replace(/[^0-9.]/g, ''))}
+                      placeholder="Enter discount"
+                      className="flex-1"
+                    />
+                    <Select value={bulkDiscountType} onValueChange={setBulkDiscountType}>
+                      <SelectTrigger className="w-20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="percent">%</SelectItem>
+                        <SelectItem value="amount">$</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium">Proposed Price</Label>
+                  <Input
+                    type="text"
+                    value={bulkProposedPrice}
+                    onChange={(e) => setBulkProposedPrice(e.target.value.replace(/[^0-9.]/g, ''))}
+                    placeholder="Auto-calculated or enter manually"
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowBulkEdit(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={applyBulkEdit}
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                >
+                  Apply to {selectedSchedules.length} Schedules
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
