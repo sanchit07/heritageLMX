@@ -924,411 +924,299 @@ export default function PlanCampaignPage() {
             <div className="p-6">
               <div className="max-w-7xl mx-auto">
                 {/* Estimation Header */}
-                <Card className="mb-6">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-semibold">Estimation</h3>
-                      <Button onClick={handleSubmit} disabled={createCampaignMutation.isPending}>
-                        {createCampaignMutation.isPending ? "Creating..." : "Generate Proposal"}
+                <div className="bg-white rounded-lg border mb-6 p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold">Estimation</h3>
+                    <div className="flex gap-3">
+                      <Button variant="outline" className="text-red-600 border-red-600 hover:bg-red-50">
+                        Edit Campaign
+                      </Button>
+                      <Button className="bg-blue-600 hover:bg-blue-700">
+                        Generate Proposal
                       </Button>
                     </div>
-                    <div className="grid grid-cols-6 gap-4 mt-4">
-                      <div>
-                        <div className="text-sm text-gray-500">Impressions (?)</div>
-                        <div className="font-semibold">{totalEstimation.impressions.toLocaleString()}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Unique Reach (?)</div>
-                        <div className="font-semibold">{totalEstimation.uniqueReach.toLocaleString()}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">eCPM (?)</div>
-                        <div className="font-semibold">MYR 2.52</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Avg Freq (?)</div>
-                        <div className="font-semibold">7.89</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Total Spots (?)</div>
-                        <div className="font-semibold">{totalEstimation.totalSpots.toLocaleString()}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Total Price (?)</div>
-                        <div className="font-semibold">MYR {Math.round(totalEstimation.totalPrice * 0.8).toLocaleString()}</div>
-                      </div>
-                    </div>
-                    
-                    <div className="mt-4 pt-4 border-t">
-                      <h4 className="font-medium mb-2">Overhead expense</h4>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <div className="text-sm text-gray-500">Production Cost (?)</div>
-                          <div className="font-semibold">MYR 0</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-gray-500">Installation Cost (?)</div>
-                          <div className="font-semibold">MYR 0</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-4 mt-2">
-                        <div className="text-sm text-gray-600">Requires agency/client approval</div>
-                        <div className="text-sm text-gray-600">Activate Agent Mode</div>
-                      </div>
-                      <div className="flex items-center gap-4 mt-2">
-                        <div className="flex items-center gap-2">
-                          <input type="checkbox" checked readOnly />
-                          <span className="text-sm">Production Cost</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <input type="checkbox" checked readOnly />
-                          <span className="text-sm">Installation Cost</span>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Schedule Progress Steps */}
-                <div className="bg-white rounded-lg border mb-6 p-6">
-                  <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-xl font-semibold">
-                      Schedule {selectedSites.filter(s => s.type === 'Digital').length} Digital Sites & {selectedSites.filter(s => s.type === 'Classic').length} Classic Site
-                    </h2>
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setAgentModeDialogOpen(true)}
-                      className="border-blue-600 text-blue-600 hover:bg-blue-50"
-                    >
-                      Agent Mode
-                    </Button>
                   </div>
                   
+                  <div className="grid grid-cols-6 gap-8 text-center">
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">Impressions (?)</div>
+                      <div className="text-lg font-bold">92,980,482</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">Unique Reach (?)</div>
+                      <div className="text-lg font-bold">1,152,660</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">eCPM (?)</div>
+                      <div className="text-lg font-bold">USD 5.46</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">Avg Freq (?)</div>
+                      <div className="text-lg font-bold">80.67</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">Total Spots (?)</div>
+                      <div className="text-lg font-bold">44,712</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">Total Price (?)</div>
+                      <div className="text-lg font-bold">USD 507,427</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Schedule 2 Digital Sites */}
+                <div className="bg-white rounded-lg border mb-6 p-6">
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-xl font-semibold">Schedule 2 Digital Sites</h2>
+                  </div>
+                  
+                  {/* Digital Site Progress */}
                   <div className="flex items-center gap-8 mb-8">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                        scheduleStep === 1 ? 'bg-blue-600 text-white' : scheduleStep > 1 ? 'bg-green-600 text-white' : 'bg-gray-300 text-gray-600'
-                      }`}>
-                        {scheduleStep > 1 ? '✓' : '1'}
+                      <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-medium">
+                        1
                       </div>
-                      <span className={scheduleStep === 1 ? 'text-blue-600 font-medium' : 'text-gray-600'}>Digital Site</span>
+                      <span className="text-blue-600 font-medium">Digital Site</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                        scheduleStep === 2 ? 'bg-blue-600 text-white' : scheduleStep > 2 ? 'bg-green-600 text-white' : 'bg-gray-300 text-gray-600'
-                      }`}>
-                        {scheduleStep > 2 ? '✓' : '2'}
+                      <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-medium">
+                        2
                       </div>
-                      <span className={scheduleStep === 2 ? 'text-blue-600 font-medium' : 'text-gray-600'}>Classic Site</span>
+                      <span className="text-gray-600">Done</span>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                        scheduleStep === 3 ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600'
-                      }`}>
-                        3
-                      </div>
-                      <span className={scheduleStep === 3 ? 'text-blue-600 font-medium' : 'text-gray-600'}>Done</span>
-                    </div>
-                    <div className="ml-auto flex gap-2">
-                      {scheduleStep > 1 && (
-                        <Button variant="outline" onClick={handleSchedulePrevious}>
-                          Previous
-                        </Button>
-                      )}
-                      <Button 
-                        className="bg-blue-600 hover:bg-blue-700"
-                        onClick={scheduleStep === 3 ? () => handleGenerateProposal() : handleScheduleNext}
-                      >
-                        {scheduleStep === 3 ? 'Generate Proposal' : 'Next'}
+                    <div className="ml-auto">
+                      <Button className="bg-blue-600 hover:bg-blue-700">
+                        Next
                       </Button>
                     </div>
                   </div>
 
-                  {/* Digital Sites Section */}
-                  {scheduleStep === 1 && (
-                    <div className="mb-8">
-                      <h3 className="text-lg font-semibold mb-4">Digital</h3>
-                    
-                    <div className="space-y-6">
-                      {selectedSites.filter(s => s.type === 'Digital').map((site, siteIndex) => (
-                        <div key={site.id} className="border rounded-lg">
-                          {/* Site Header */}
-                          <div className="p-4 border-b">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-4">
-                                <div className="w-16 h-12 bg-gray-200 rounded"></div>
-                                <div>
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">BILLBOARD</Badge>
-                                    <span className="font-medium">{site.name}</span>
-                                  </div>
-                                  <div className="text-sm text-gray-600">{site.location}</div>
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-6 gap-8 text-center text-sm">
-                                <div>
-                                  <div className="text-gray-500">Site Location</div>
-                                  <div className="font-medium">{site.location.split(',')[0]}</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">Mode Of Operation</div>
-                                  <div className="font-medium">Spot Based</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">Spots Per Loop(s)</div>
-                                  <div className="font-medium">10</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">Spots Per Hour(s)</div>
-                                  <div className="font-medium">10</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">Creative Duration(s)</div>
-                                  <div className="font-medium">10</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">Total Price(s)</div>
-                                  <div className="font-medium">MYR 0</div>
-                                </div>
-                              </div>
+                  {/* Digital Sites */}
+                  <div className="space-y-8">
+                    {/* First Digital Site */}
+                    <div className="border rounded-lg bg-white">
+                      {/* Site Header */}
+                      <div className="flex items-center justify-between p-6 border-b">
+                        <div className="flex items-center gap-4">
+                          <img src="/api/placeholder/60/40" alt="Billboard" className="w-15 h-10 rounded bg-gray-200" />
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <Badge className="bg-orange-100 text-orange-800 text-xs">DAYLIGHT</Badge>
+                              <span className="font-medium">#1001 Hudson/Fre...</span>
+                            </div>
+                            <div className="text-sm text-gray-500">New York</div>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-7 gap-6 text-center text-xs">
+                          <div>
+                            <div className="text-gray-500 mb-1">Site ID</div>
+                            <div className="font-medium">1</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Site Location</div>
+                            <div className="font-medium">New York</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Mode Of Operation</div>
+                            <div className="font-medium">Loop Based</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Spots Per Loop</div>
+                            <div className="font-medium">📱🔊 83</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Spots Per Hour</div>
+                            <div className="font-medium">📱🔊 83</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Creative Duration</div>
+                            <div className="font-medium">10</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Total Price</div>
+                            <div className="font-medium">USD 83,208 ⬇</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Site Performance */}
+                      <div className="p-6 bg-gray-50 border-b">
+                        <div className="text-sm font-medium mb-3">Site Performance</div>
+                        <div className="grid grid-cols-4 gap-8 text-sm">
+                          <div>
+                            <div className="text-gray-500 mb-1">Impressions (?)</div>
+                            <div className="font-semibold">18,386,322</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Unique Reach (?)</div>
+                            <div className="font-semibold">950,843</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Avg Frequency (?)</div>
+                            <div className="font-semibold">19.34</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">eCPM (?)</div>
+                            <div className="font-semibold">5.07</div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-end mt-4">
+                          <Button variant="outline" className="text-blue-600 border-blue-600">
+                            Add Schedule
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Schedules */}
+                      <div className="p-6">
+                        <div className="space-y-4">
+                          {/* Schedule 1 */}
+                          <div className="flex items-center justify-between py-3 border-b">
+                            <div className="flex-1">
+                              <div className="font-medium mb-1">Schedule 1</div>
+                              <div className="text-sm text-gray-600 mb-2">Jul 01, 2025 to Jul 30, 2025</div>
+                              <div className="text-sm text-gray-600">Play Days: M, T, W, T, F, S, S</div>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button variant="ghost" size="sm" className="text-blue-600">Edit</Button>
+                              <Button variant="ghost" size="sm" className="text-red-600">Remove</Button>
                             </div>
                           </div>
-
-                          {/* Site Performance */}
-                          <div className="p-4 bg-gray-50">
-                            <div className="text-sm font-medium mb-2">Site Performance</div>
-                            <div className="grid grid-cols-4 gap-8 text-sm">
-                              <div>
-                                <div className="text-gray-500">Impressions (?)</div>
-                                <div className="font-medium">{site.impressions.toLocaleString()}</div>
-                              </div>
-                              <div>
-                                <div className="text-gray-500">Unique Reach (?)</div>
-                                <div className="font-medium">{site.uniqueReach.toLocaleString()}</div>
-                              </div>
-                              <div>
-                                <div className="text-gray-500">Avg Frequency (?)</div>
-                                <div className="font-medium">2.91</div>
-                              </div>
-                              <div>
-                                <div className="text-gray-500">eCPM (?)</div>
-                                <div className="font-medium">Not disclosed</div>
-                              </div>
+                          
+                          {/* Timeline Bar */}
+                          <div className="h-8 bg-gray-100 rounded-lg relative overflow-hidden">
+                            <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-blue-200 to-blue-400 rounded-lg flex items-center justify-center text-xs text-white font-medium">
+                              SOV 100%
+                            </div>
+                            <div className="absolute top-0 left-0 h-2 w-full bg-gray-200 flex">
+                              {Array.from({length: 24}, (_, i) => (
+                                <div key={i} className="flex-1 border-r border-gray-300 last:border-r-0"></div>
+                              ))}
                             </div>
                           </div>
+                          
+                          <div className="text-xs text-gray-500 flex justify-between">
+                            <span>00:00 01:00 02:00 03:00 04:00 05:00 06:00 07:00 08:00 09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:00 18:00 19:00 20:00 21:00 22:00 23:00</span>
+                          </div>
 
-                          {/* Schedules */}
-                          <div className="p-4">
-                            {site.schedules.length > 0 ? (
-                              <div className="space-y-4">
-                                {site.schedules.map((schedule, scheduleIndex) => (
-                                  <div key={schedule.id} className="bg-gray-50 p-4 rounded">
-                                    <div className="flex items-center justify-between mb-2">
-                                      <div className="font-medium">Schedule {scheduleIndex + 1}</div>
-                                      <div className="flex items-center gap-2">
-                                        <Button 
-                                          variant="outline" 
-                                          size="sm"
-                                          onClick={() => handleScheduleEdit(site.id, schedule.id)}
-                                        >
-                                          Edit
-                                        </Button>
-                                        <Button 
-                                          variant="outline" 
-                                          size="sm" 
-                                          className="text-red-600"
-                                          onClick={() => handleScheduleRemove(site.id, schedule.id)}
-                                        >
-                                          Remove
-                                        </Button>
-                                      </div>
-                                    </div>
-                                    <div className="text-sm text-gray-600">
-                                      {schedule.startDate} to {schedule.endDate}
-                                    </div>
-                                    <div className="text-sm text-gray-600">
-                                      Play days: {schedule.playDays.join(', ')}
-                                    </div>
-                                    {/* Schedule visualization */}
-                                    <div className="mt-3 grid grid-cols-24 gap-px">
-                                      {Array.from({ length: 24 }, (_, i) => (
-                                        <div
-                                          key={i}
-                                          className={`h-4 ${
-                                            schedule.timeSlots.includes(`${i.toString().padStart(2, '0')}:00`)
-                                              ? 'bg-blue-500'
-                                              : 'bg-gray-200'
-                                          }`}
-                                          title={`${i}:00`}
-                                        />
-                                      ))}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <div className="text-center py-4">
-                                <div className="text-gray-500 mb-2">No schedules configured</div>
-                              </div>
-                            )}
-                            
-                            <div className="text-right mt-4">
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => addScheduleToSite(site.id)}
-                                className="text-blue-600"
-                              >
-                                Add Schedule
-                              </Button>
+                          {/* Schedule 2 */}
+                          <div className="flex items-center justify-between py-3 border-b">
+                            <div className="flex-1">
+                              <div className="font-medium mb-1">Schedule 2</div>
+                              <div className="text-sm text-gray-600 mb-2">Jul 01, 2025 to Jul 07, 2025</div>
+                              <div className="text-sm text-gray-600">Play Days: M, T, W, T, F, S, S</div>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button variant="ghost" size="sm" className="text-blue-600">Edit</Button>
+                              <Button variant="ghost" size="sm" className="text-red-600">Remove</Button>
                             </div>
                           </div>
                         </div>
-                      ))}
+                      </div>
                     </div>
-                    </div>
-                  )}
 
-                  {/* Classic Sites Section */}
-                  {scheduleStep === 2 && selectedSites.filter(s => s.type === 'Classic').length > 0 && (
-                    <div className="mb-8">
-                      <h3 className="text-lg font-semibold mb-4">Classic</h3>
-                      
-                      <div className="space-y-6">
-                        {selectedSites.filter(s => s.type === 'Classic').map((site, siteIndex) => (
-                          <div key={site.id} className="border rounded-lg">
-                            {/* Site Header */}
-                            <div className="p-4 border-b">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                  <div className="w-16 h-12 bg-gray-200 rounded"></div>
-                                  <div>
-                                    <div className="flex items-center gap-2 mb-1">
-                                      <Badge variant="secondary" className="bg-gray-100 text-gray-800">CLASSIC</Badge>
-                                      <span className="font-medium">{site.name}</span>
-                                    </div>
-                                    <div className="text-sm text-gray-600">{site.location}</div>
-                                  </div>
-                                </div>
-                                <div className="grid grid-cols-3 gap-8 text-center text-sm">
-                                  <div>
-                                    <div className="text-gray-500">Site Location</div>
-                                    <div className="font-medium">{site.location.split(',')[0]}</div>
-                                  </div>
-                                  <div>
-                                    <div className="text-gray-500">Total Price</div>
-                                    <div className="font-medium">MYR {Math.round(site.price * 0.6).toLocaleString()}</div>
-                                  </div>
-                                  <div>
-                                    <div className="text-gray-500">Duration</div>
-                                    <div className="font-medium">30 days</div>
-                                  </div>
-                                </div>
-                              </div>
+                    {/* Second Digital Site */}
+                    <div className="border rounded-lg bg-white">
+                      {/* Site Header */}
+                      <div className="flex items-center justify-between p-6 border-b">
+                        <div className="flex items-center gap-4">
+                          <img src="/api/placeholder/60/40" alt="Billboard" className="w-15 h-10 rounded bg-gray-200" />
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <Badge className="bg-orange-100 text-orange-800 text-xs">DAYLIGHT</Badge>
+                              <span className="font-medium">#1052-A Times Square - 4</span>
                             </div>
+                            <div className="text-sm text-gray-500">New York</div>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-7 gap-6 text-center text-xs">
+                          <div>
+                            <div className="text-gray-500 mb-1">Site ID</div>
+                            <div className="font-medium">1</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Site Location</div>
+                            <div className="font-medium">New York</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Mode Of Operation</div>
+                            <div className="font-medium">Loop Based</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Spots Per Loop</div>
+                            <div className="font-medium">📱🔊 24</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Spots Per Hour</div>
+                            <div className="font-medium">📱🔊 24</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Creative Duration</div>
+                            <div className="font-medium">10</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Total Price</div>
+                            <div className="font-medium">USD 414,219 ⬇</div>
+                          </div>
+                        </div>
+                      </div>
 
-                            {/* Site Performance */}
-                            <div className="p-4 bg-gray-50">
-                              <div className="text-sm font-medium mb-2">Site Performance</div>
-                              <div className="grid grid-cols-4 gap-8 text-sm">
-                                <div>
-                                  <div className="text-gray-500">Impressions</div>
-                                  <div className="font-medium">{Math.round(site.impressions * 0.7).toLocaleString()}</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">Unique Reach</div>
-                                  <div className="font-medium">{Math.round(site.uniqueReach * 0.8).toLocaleString()}</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">eCPM</div>
-                                  <div className="font-medium">Not disclosed</div>
-                                </div>
-                                <div>
-                                  <div className="text-gray-500">Avg Freq</div>
-                                  <div className="font-medium">8.70</div>
-                                </div>
-                              </div>
+                      {/* Site Performance */}
+                      <div className="p-6 bg-gray-50 border-b">
+                        <div className="text-sm font-medium mb-3">Site Performance</div>
+                        <div className="grid grid-cols-4 gap-8 text-sm">
+                          <div>
+                            <div className="text-gray-500 mb-1">Impressions (?)</div>
+                            <div className="font-semibold">74,594,160</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Unique Reach (?)</div>
+                            <div className="font-semibold">1,152,389</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">Avg Frequency (?)</div>
+                            <div className="font-semibold">64.73</div>
+                          </div>
+                          <div>
+                            <div className="text-gray-500 mb-1">eCPM (?)</div>
+                            <div className="font-semibold">5.55</div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-end mt-4">
+                          <Button variant="outline" className="text-blue-600 border-blue-600">
+                            Add Schedule
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Schedules */}
+                      <div className="p-6">
+                        <div className="space-y-4">
+                          {/* Schedule 1 */}
+                          <div className="flex items-center justify-between py-3">
+                            <div className="flex-1">
+                              <div className="font-medium mb-1">Schedule 1</div>
+                              <div className="text-sm text-gray-600 mb-2">Jul 01, 2025 to Jul 30, 2025</div>
+                              <div className="text-sm text-gray-600">Play Days: M, T, W, T, F, S, S</div>
                             </div>
-
-                            {/* Schedules */}
-                            <div className="p-4">
-                              {site.schedules.length > 0 ? (
-                                <div className="space-y-4">
-                                  {site.schedules.map((schedule, scheduleIndex) => (
-                                    <div key={schedule.id} className="bg-gray-50 p-4 rounded">
-                                      <div className="flex items-center justify-between mb-2">
-                                        <div className="font-medium">Schedule {scheduleIndex + 1}</div>
-                                        <div className="flex items-center gap-2">
-                                          <Button 
-                                            variant="outline" 
-                                            size="sm"
-                                            onClick={() => handleScheduleEdit(site.id, schedule.id)}
-                                          >
-                                            Edit
-                                          </Button>
-                                          <Button 
-                                            variant="outline" 
-                                            size="sm" 
-                                            className="text-red-600"
-                                            onClick={() => handleScheduleRemove(site.id, schedule.id)}
-                                          >
-                                            Remove
-                                          </Button>
-                                        </div>
-                                      </div>
-                                      <div className="text-sm text-gray-600">
-                                        {schedule.startDate} to {schedule.endDate}
-                                      </div>
-                                      <div className="text-sm text-gray-600">
-                                        Play days: {schedule.playDays.join(', ')}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <div className="text-center py-4">
-                                  <div className="text-gray-500 mb-2">No schedules configured</div>
-                                </div>
-                              )}
-                              
-                              <div className="text-right mt-4">
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => addScheduleToSite(site.id)}
-                                  className="text-blue-600"
-                                >
-                                  Add Schedule
-                                </Button>
-                              </div>
+                            <div className="flex gap-2">
+                              <Button variant="ghost" size="sm" className="text-blue-600">Edit</Button>
+                              <Button variant="ghost" size="sm" className="text-red-600">Remove</Button>
                             </div>
                           </div>
-                        ))}
+                        </div>
                       </div>
                     </div>
-                  )}
-
-                  {/* Done Step */}
-                  {scheduleStep === 3 && (
-                    <div className="text-center py-12">
-                      <div className="text-lg font-semibold text-green-600 mb-4">Campaign Scheduling Complete!</div>
-                      <div className="text-gray-600 mb-6">
-                        All selected sites have been scheduled. Ready to generate proposal.
-                      </div>
-                      <Button 
-                        onClick={() => handleGenerateProposal()} 
-                        disabled={createCampaignMutation.isPending}
-                        className="bg-green-600 hover:bg-green-700"
-                      >
-                        {createCampaignMutation.isPending ? "Generating..." : "Generate Final Proposal"}
-                      </Button>
-                    </div>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
           )}
-        </div>
 
         {/* Schedule Dialog */}
         <ScheduleDialog
