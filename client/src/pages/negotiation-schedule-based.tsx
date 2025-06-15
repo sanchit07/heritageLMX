@@ -836,30 +836,6 @@ export default function NegotiationPage() {
                         {/* Actions - Per Schedule */}
                         <td className="px-4 py-4">
                           <div className="flex items-center space-x-1">
-                            {/* Add Schedule - Show only on first schedule */}
-                            {scheduleIndex === 0 && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => addScheduleToInventory(inventoryIndex)}
-                                className="text-green-600 hover:text-green-700 p-1"
-                                title="Add Schedule"
-                              >
-                                <Plus className="w-4 h-4" />
-                              </Button>
-                            )}
-                            
-                            {/* Duplicate Schedule */}
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => duplicateSchedule(inventoryIndex, scheduleIndex)}
-                              className="text-blue-600 hover:text-blue-700 p-1"
-                              title="Duplicate Schedule"
-                            >
-                              <Copy className="w-4 h-4" />
-                            </Button>
-                            
                             {/* Remove Schedule - Only show if more than 1 schedule */}
                             {item.schedules.length > 1 && (
                               <Button
