@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Users, Target, Filter, Search, Plus, Edit, Trash2 } from "lucide-react";
+import { MapPin, Calendar, Users, Target, Filter, Search, Plus, Edit, Trash2, Map, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ScheduleDialog } from "@/components/schedule-dialog";
 import { FilterDialog } from "@/components/filter-dialog";
@@ -61,6 +61,8 @@ export default function PlanCampaignPage() {
   const [showPOISearch, setShowPOISearch] = useState(false);
   const [agentModeDialogOpen, setAgentModeDialogOpen] = useState(false);
   const [proposalPreferences, setProposalPreferences] = useState<ProposalPreferences | null>(null);
+  const [viewMode, setViewMode] = useState<'map' | 'availability'>('map');
+  const [availabilityZoom, setAvailabilityZoom] = useState<'hour' | 'day' | 'week' | 'month'>('day');
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   
@@ -661,53 +663,164 @@ export default function PlanCampaignPage() {
                     </Card>
                   </div>
 
-                  {/* Map */}
+                  {/* Map/Availability View */}
                   <div className="col-span-5">
                     <Card className="h-full">
                       <CardContent className="p-0 relative">
-                        <div 
-                          ref={mapContainer} 
-                          className="h-96 rounded-lg relative"
-                          style={{ minHeight: '384px' }}
-                        >
-                          
-                          {/* POI Search Overlay */}
-                          {showPOISearch && (
-                            <div className="absolute top-4 right-4 bg-white p-4 rounded-lg shadow-lg border max-w-xs">
-                              <div className="flex items-center justify-between mb-3">
-                                <h4 className="font-medium">Search POIs</h4>
-                                <Button 
-                                  variant="ghost" 
-                                  size="sm"
-                                  onClick={() => setShowPOISearch(false)}
-                                >
-                                  ×
-                                </Button>
-                              </div>
-                              <div className="space-y-2">
-                                <Input placeholder="Search for cafes, malls..." className="text-sm" />
-                                <div className="flex flex-wrap gap-1">
-                                  <Badge variant="outline" className="text-xs">malls</Badge>
-                                  <Badge variant="outline" className="text-xs">cafe</Badge>
-                                </div>
-                                <Button size="sm" className="w-full">Find POIs</Button>
-                              </div>
-                            </div>
-                          )}
-                          
-                          {/* Map Controls */}
-                          <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => setShowPOISearch(!showPOISearch)}
-                            >
-                              <Search className="w-4 h-4" />
-                            </Button>
-                            <Button variant="outline" size="sm">+</Button>
-                            <Button variant="outline" size="sm">-</Button>
-                          </div>
+                        {/* View Toggle Buttons */}
+                        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg border p-1 flex gap-1">
+                          <Button 
+                            variant={viewMode === 'map' ? 'default' : 'ghost'} 
+                            size="sm"
+                            onClick={() => setViewMode('map')}
+                            className="text-xs px-3"
+                          >
+                            <Map className="w-3 h-3 mr-1" />
+                            Map
+                          </Button>
+                          <Button 
+                            variant={viewMode === 'availability' ? 'default' : 'ghost'} 
+                            size="sm"
+                            onClick={() => setViewMode('availability')}
+                            className="text-xs px-2"
+                          >
+                            <Calendar className="w-3 h-3 mr-1" />
+                            Availability
+                          </Button>
                         </div>
+
+                        {/* Availability Zoom Controls */}
+                        {viewMode === 'availability' && (
+                          <div className="absolute top-4 left-4 z-10 bg-white rounded-lg shadow-lg border p-1 flex gap-1">
+                            {(['hour', 'day', 'week', 'month'] as const).map((zoom) => (
+                              <Button 
+                                key={zoom}
+                                variant={availabilityZoom === zoom ? 'default' : 'ghost'} 
+                                size="sm"
+                                onClick={() => setAvailabilityZoom(zoom)}
+                                className="text-xs px-2 capitalize"
+                              >
+                                {zoom}
+                              </Button>
+                            ))}
+                          </div>
+                        )}
+
+                        {viewMode === 'map' ? (
+                          <div 
+                            ref={mapContainer} 
+                            className="h-96 rounded-lg relative"
+                            style={{ minHeight: '384px' }}
+                          >
+                            {/* POI Search Overlay */}
+                            {showPOISearch && (
+                              <div className="absolute top-16 right-4 bg-white p-4 rounded-lg shadow-lg border max-w-xs">
+                                <div className="flex items-center justify-between mb-3">
+                                  <h4 className="font-medium">Search POIs</h4>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm"
+                                    onClick={() => setShowPOISearch(false)}
+                                  >
+                                    ×
+                                  </Button>
+                                </div>
+                                <div className="space-y-2">
+                                  <Input placeholder="Search for cafes, malls..." className="text-sm" />
+                                  <div className="flex flex-wrap gap-1">
+                                    <Badge variant="outline" className="text-xs">malls</Badge>
+                                    <Badge variant="outline" className="text-xs">cafe</Badge>
+                                  </div>
+                                  <Button size="sm" className="w-full">Find POIs</Button>
+                                </div>
+                              </div>
+                            )}
+                            
+                            {/* Map Controls */}
+                            <div className="absolute bottom-4 right-4 flex flex-col gap-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => setShowPOISearch(!showPOISearch)}
+                              >
+                                <Search className="w-4 h-4" />
+                              </Button>
+                              <Button variant="outline" size="sm">+</Button>
+                              <Button variant="outline" size="sm">-</Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="h-96 overflow-auto">
+                            {/* Availability Calendar View */}
+                            <div className="p-4">
+                              <div className="mb-4">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h3 className="font-medium">Campaign Duration: Jul 01 2025 - Jul 07 2025</h3>
+                                  <div className="text-sm text-gray-500">{filteredSites.length} sites selected</div>
+                                </div>
+                              </div>
+                              
+                              {/* Calendar Header */}
+                              <div className="grid grid-cols-9 gap-2 mb-2 text-xs font-medium text-gray-600">
+                                <div className="p-2">Site Name & Location</div>
+                                <div className="p-2 text-center">Tue<br/>Jul 01</div>
+                                <div className="p-2 text-center">Wed<br/>Jul 02</div>
+                                <div className="p-2 text-center">Thu<br/>Jul 03</div>
+                                <div className="p-2 text-center">Fri<br/>Jul 04</div>
+                                <div className="p-2 text-center">Sat<br/>Jul 05</div>
+                                <div className="p-2 text-center">Sun<br/>Jul 06</div>
+                                <div className="p-2 text-center">Mon<br/>Jul 07</div>
+                                <div className="p-2 text-center">Actions</div>
+                              </div>
+
+                              {/* Site Rows */}
+                              {filteredSites.map((site) => {
+                                const isSelected = selectedSites.some(s => s.id === site.id);
+                                return (
+                                  <div key={site.id} className={`grid grid-cols-9 gap-2 mb-2 border rounded-lg ${isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200'}`}>
+                                    <div className="p-3">
+                                      <div className="flex items-center gap-2">
+                                        <input 
+                                          type="checkbox" 
+                                          checked={isSelected}
+                                          onChange={() => toggleSiteSelection(site)}
+                                          className="rounded"
+                                        />
+                                        <div>
+                                          <div className="font-medium text-sm">{site.name}</div>
+                                          <div className="text-xs text-gray-500">{site.location}</div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Daily Availability Slots */}
+                                    {Array.from({ length: 7 }, (_, dayIndex) => (
+                                      <div key={dayIndex} className="p-2">
+                                        <div className="bg-green-500 text-white text-xs rounded px-2 py-1 text-center">
+                                          0 / 1
+                                        </div>
+                                      </div>
+                                    ))}
+                                    
+                                    <div className="p-2 flex items-center justify-center">
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        className="text-xs"
+                                        onClick={() => {
+                                          setSelectedSiteForSchedule(selectedSites.find(s => s.id === site.id) || null);
+                                          setShowScheduleDialog(true);
+                                        }}
+                                      >
+                                        Schedule
+                                      </Button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </div>
