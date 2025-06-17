@@ -99,8 +99,8 @@ export default function NegotiationPage() {
           dates: "Jul 25 - Jul 31, 2022",
           timeSlots: ["10 AM - 2 PM", "4 PM - 6 PM", "8 PM - 10 PM"],
           bonusType: "SAB",
-          sov: "NA",
-          adPlays: "500-1000",
+          sov: "15",
+          adPlays: "3780",
           scheduleRateCard: "850.00",
           discountedScheduleRateCard: "500.00"
         },
@@ -155,8 +155,8 @@ export default function NegotiationPage() {
           id: "3_2",
           dates: "Aug 15 - Aug 21, 2022",
           bonusType: "SAB",
-          sov: "NA",
-          adPlays: "400-800",
+          sov: "10",
+          adPlays: "2520",
           scheduleRateCard: "720.00",
           discountedScheduleRateCard: "600.00"
         },
@@ -182,8 +182,8 @@ export default function NegotiationPage() {
           id: "4_1",
           dates: "Aug 01 - Aug 31, 2022",
           bonusType: "SAB",
-          sov: "NA",
-          adPlays: "600-1200",
+          sov: "20",
+          adPlays: "5040",
           scheduleRateCard: "890.00",
           discountedScheduleRateCard: "500.00"
         }
@@ -268,10 +268,6 @@ export default function NegotiationPage() {
 
   // Calculate Ad Plays based on SOV percentage
   const calculateAdPlaysFromSOV = (sovPercentage: string, bonusType: string) => {
-    if (bonusType === "SAB") {
-      return "500-1000"; // SAB has fixed range
-    }
-    
     const sov = parseInt(sovPercentage);
     // Base calculation: assume 24 hours = 100% SOV, each hour = ~150 ad plays
     const hoursPerDay = (sov / 100) * 24;
@@ -335,13 +331,10 @@ export default function NegotiationPage() {
       const schedule = newData[inventoryIndex].schedules[scheduleIndex];
       schedule.bonusType = bonusType;
       
-      if (bonusType === "SAB") {
-        schedule.sov = "NA";
-        schedule.adPlays = "500-1000";
-      } else {
-        schedule.sov = "15"; // Default to 15%
-        schedule.adPlays = calculateAdPlaysFromSOV("15", bonusType);
-      }
+      // Set default SOV and calculate Ad Plays for all bonus types
+      schedule.sov = "15"; // Default to 15%
+      schedule.adPlays = calculateAdPlaysFromSOV("15", bonusType);
+      
       return newData;
     });
   };
@@ -917,25 +910,21 @@ export default function NegotiationPage() {
                         {/* SOV - Per Schedule */}
                         {visibleColumns.sov && (
                           <td className="px-4 py-4">
-                            {schedule.bonusType === "SAB" ? (
-                              <span className="text-sm text-gray-500">NA</span>
-                            ) : (
-                              <Select
-                                value={schedule.sov}
-                                onValueChange={(value) => handleSOVChange(inventoryIndex, scheduleIndex, value)}
-                              >
-                                <SelectTrigger className="w-20 text-xs">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {sovOptions.map((option) => (
-                                    <SelectItem key={option.value} value={option.value}>
-                                      {option.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            )}
+                            <Select
+                              value={schedule.sov}
+                              onValueChange={(value) => handleSOVChange(inventoryIndex, scheduleIndex, value)}
+                            >
+                              <SelectTrigger className="w-20 text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {sovOptions.map((option) => (
+                                  <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                           </td>
                         )}
                         
