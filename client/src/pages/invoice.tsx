@@ -186,14 +186,47 @@ export default function InvoicePage() {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Invoices</h1>
               <p className="text-sm text-gray-600">Manage and track all invoices</p>
             </div>
           </div>
-          
-          {/* Search and Action Bar */}
+        </div>
+
+        {/* Separator */}
+        <div className="border-b border-gray-200"></div>
+
+        {/* Summary Stats */}
+        <div className="bg-white px-6 py-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="bg-white p-4 rounded-lg border border-gray-200">
+              <div className="text-2xl font-bold text-gray-900">{filteredInvoices.length}</div>
+              <div className="text-sm text-gray-500">Total Invoices</div>
+            </div>
+            <div className="bg-white p-4 rounded-lg border border-gray-200">
+              <div className="text-2xl font-bold text-green-600">
+                {filteredInvoices.filter(i => i.status === 'paid').length}
+              </div>
+              <div className="text-sm text-gray-500">Paid</div>
+            </div>
+            <div className="bg-white p-4 rounded-lg border border-gray-200">
+              <div className="text-2xl font-bold text-orange-600">
+                {filteredInvoices.filter(i => i.status === 'sent').length}
+              </div>
+              <div className="text-sm text-gray-500">Sent</div>
+            </div>
+            <div className="bg-white p-4 rounded-lg border border-gray-200">
+              <div className="text-2xl font-bold text-red-600">
+                {filteredInvoices.filter(i => i.status === 'overdue').length}
+              </div>
+              <div className="text-sm text-gray-500">Overdue</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search and Action Bar */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex items-center gap-4">
             {/* Search Bar */}
             <div className="relative flex-1">
@@ -222,6 +255,61 @@ export default function InvoicePage() {
               <Plus className="w-4 h-4 mr-2" />
               Create Invoice
             </Button>
+          </div>
+        </div>
+
+        {/* Active Filters Display */}
+        <div className="bg-white px-6 py-2 border-b border-gray-200">
+          <div className="flex flex-wrap gap-2">
+            {statusFilter.length > 0 && statusFilter.map(status => (
+              <Badge key={status} variant="secondary" className="flex items-center gap-1">
+                Status: {status}
+                <button
+                  onClick={() => setStatusFilter(statusFilter.filter(s => s !== status))}
+                  className="ml-1 hover:bg-gray-300 rounded-full p-0.5"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </Badge>
+            ))}
+            {brandFilter.length > 0 && brandFilter.map(brand => (
+              <Badge key={brand} variant="secondary" className="flex items-center gap-1">
+                Brand: {brand}
+                <button
+                  onClick={() => setBrandFilter(brandFilter.filter(b => b !== brand))}
+                  className="ml-1 hover:bg-gray-300 rounded-full p-0.5"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </Badge>
+            ))}
+            {campaignTypeFilter.length > 0 && campaignTypeFilter.map(type => (
+              <Badge key={type} variant="secondary" className="flex items-center gap-1">
+                Type: {type}
+                <button
+                  onClick={() => setCampaignTypeFilter(campaignTypeFilter.filter(t => t !== type))}
+                  className="ml-1 hover:bg-gray-300 rounded-full p-0.5"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </Badge>
+            ))}
+            {dateFilter !== "all" && (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                Date: {dateFilter === "custom" && customDateRange.from && customDateRange.to ? 
+                  `${format(customDateRange.from, "MMM dd, yyyy")} - ${format(customDateRange.to, "MMM dd, yyyy")}` : 
+                  dateFilter}
+                <button
+                  onClick={() => {
+                    setDateFilter("all");
+                    setCustomDateRange({ from: undefined, to: undefined });
+                  }}
+                  className="ml-1 hover:bg-gray-300 rounded-full p-0.5"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </Badge>
+            )}
           </div>
         </div>
 
@@ -300,32 +388,6 @@ export default function InvoicePage() {
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Summary Stats */}
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white p-4 rounded-lg border border-gray-200">
-              <div className="text-2xl font-bold text-gray-900">{filteredInvoices.length}</div>
-              <div className="text-sm text-gray-500">Total Invoices</div>
-            </div>
-            <div className="bg-white p-4 rounded-lg border border-gray-200">
-              <div className="text-2xl font-bold text-green-600">
-                {filteredInvoices.filter(i => i.status === 'paid').length}
-              </div>
-              <div className="text-sm text-gray-500">Paid</div>
-            </div>
-            <div className="bg-white p-4 rounded-lg border border-gray-200">
-              <div className="text-2xl font-bold text-orange-600">
-                {filteredInvoices.filter(i => i.status === 'sent').length}
-              </div>
-              <div className="text-sm text-gray-500">Sent</div>
-            </div>
-            <div className="bg-white p-4 rounded-lg border border-gray-200">
-              <div className="text-2xl font-bold text-red-600">
-                {filteredInvoices.filter(i => i.status === 'overdue').length}
-              </div>
-              <div className="text-sm text-gray-500">Overdue</div>
-            </div>
           </div>
         </div>
       </div>
