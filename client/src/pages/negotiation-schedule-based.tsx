@@ -52,7 +52,7 @@ export default function NegotiationPage() {
   // Column visibility settings
   const [visibleColumns, setVisibleColumns] = useState({
     monthlyRateCard: true,
-    discountedMonthlyRateCard: true,
+    discountedMonthlyRateCard: false,
     sov: true,
     adPlays: true,
     scheduleRateCard: true,
