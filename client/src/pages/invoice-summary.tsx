@@ -566,10 +566,12 @@ export default function InvoiceSummaryPage() {
                 <Split className="w-4 h-4" />
                 Split Invoice
               </Button>
-              <Button className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-2">
-                <FileText className="w-4 h-4" />
-                Finalize Invoice
-              </Button>
+              <Link href="/invoice/final">
+                <Button className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-2">
+                  <FileText className="w-4 h-4" />
+                  Finalize Invoice
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

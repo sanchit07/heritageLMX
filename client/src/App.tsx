@@ -20,6 +20,7 @@ import SellingTermsPage from "@/pages/selling-terms";
 import InvoicePage from "@/pages/invoice";
 import CreateInvoicePage from "@/pages/create-invoice";
 import InvoiceSummaryPage from "@/pages/invoice-summary";
+import FinalInvoicePage from "@/pages/final-invoice";
 import PlaceholderPage from "@/pages/placeholder";
 import NotFound from "@/pages/not-found";
 
@@ -48,6 +49,7 @@ function Router() {
       <Route path="/invoice" component={InvoicePage} />
       <Route path="/invoice/create" component={CreateInvoicePage} />
       <Route path="/invoice/summary" component={InvoiceSummaryPage} />
+      <Route path="/invoice/final" component={FinalInvoicePage} />
       <Route path="/manage-dsp" component={() => <PlaceholderPage title="Manage DSP" />} />
       <Route path="/configure/selling-term" component={SellingTermsPage} />
       <Route path="/configure/:section" component={() => <PlaceholderPage title="Configuration" />} />

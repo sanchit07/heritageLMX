@@ -1,0 +1,483 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { ArrowLeft, Download, Eye, EyeOff, FileText } from "lucide-react";
+import { Sidebar } from "@/components/sidebar";
+import { format } from "date-fns";
+import { Link } from "wouter";
+
+interface InvoiceData {
+  invoiceId: string;
+  issueDate: string;
+  dueDate: string;
+  status: 'draft' | 'finalised' | 'sent' | 'paid' | 'overdue' | 'cancelled' | 'archived';
+  campaigns: {
+    id: string;
+    name: string;
+    brand: string;
+    period: string;
+    mediaCost: number;
+    impressions: number;
+    cpm: number;
+  }[];
+  customFees: {
+    name: string;
+    amount: number;
+    appliesTo: string;
+  }[];
+  totals: {
+    mediaCost: number;
+    subtotal: number;
+    grandTotal: number;
+  };
+  clientInfo: {
+    name: string;
+    address: string;
+    email: string;
+    phone: string;
+  };
+  mediaOwner: {
+    name: string;
+    logo: string;
+    address: string;
+    email: string;
+    phone: string;
+  };
+}
+
+// Mock invoice data
+const mockInvoiceData: InvoiceData = {
+  invoiceId: "INV-202406-001",
+  issueDate: "2025-06-17",
+  dueDate: "2025-07-17",
+  status: "draft",
+  campaigns: [
+    {
+      id: "CAM-002",
+      name: "Tech Product Launch",
+      brand: "Samsung",
+      period: "May 15, 2025 - Jul 15, 2025",
+      mediaCost: 280000,
+      impressions: 22764227,
+      cpm: 12.3
+    },
+    {
+      id: "CAM-004", 
+      name: "Spring Automotive Show",
+      brand: "Toyota",
+      period: "Mar 01, 2025 - May 31, 2025",
+      mediaCost: 320000,
+      impressions: 21768707,
+      cpm: 14.7
+    },
+    {
+      id: "CAM-006",
+      name: "Gaming Console Launch", 
+      brand: "Sony",
+      period: "Apr 01, 2025 - Jun 30, 2025",
+      mediaCost: 195000,
+      impressions: 14130435,
+      cpm: 13.8
+    }
+  ],
+  customFees: [
+    {
+      name: "Platform Fee (10%)",
+      amount: 79500,
+      appliesTo: "Media Cost"
+    },
+    {
+      name: "GST (6%)",
+      amount: 50370,
+      appliesTo: "Subtotal"
+    }
+  ],
+  totals: {
+    mediaCost: 795000,
+    subtotal: 874500,
+    grandTotal: 924870
+  },
+  clientInfo: {
+    name: "Samsung Electronics",
+    address: "Samsung Hub, 3 Church Street, #01-01, Singapore 049483",
+    email: "billing@samsung.com.sg",
+    phone: "+65 6622 3456"
+  },
+  mediaOwner: {
+    name: "MediaWorks Asia",
+    logo: "/api/placeholder/120/40",
+    address: "Tower 1, Marina Bay Financial Centre, 8 Marina Boulevard, #12-01, Singapore 018981",
+    email: "invoices@mediaworks.asia",
+    phone: "+65 6789 1234"
+  }
+};
+
+export default function FinalInvoicePage() {
+  const [invoiceData, setInvoiceData] = useState<InvoiceData>(mockInvoiceData);
+  const [showPreview, setShowPreview] = useState(false);
+  
+  // Field visibility toggles
+  const [fieldVisibility, setFieldVisibility] = useState({
+    logo: true,
+    impressions: true,
+    cpm: true,
+    campaignPeriod: true,
+    clientAddress: true,
+    clientContact: true,
+    mediaOwnerContact: true,
+    itemCodes: true,
+    detailedBreakdown: true
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'draft': return 'bg-gray-100 text-gray-800';
+      case 'finalised': return 'bg-blue-100 text-blue-800';
+      case 'sent': return 'bg-yellow-100 text-yellow-800';
+      case 'paid': return 'bg-green-100 text-green-800';
+      case 'overdue': return 'bg-red-100 text-red-800';
+      case 'cancelled': return 'bg-red-100 text-red-800';
+      case 'archived': return 'bg-gray-100 text-gray-600';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return format(date, "MMM dd, yyyy");
+  };
+
+  const updateInvoiceStatus = (status: InvoiceData['status']) => {
+    setInvoiceData(prev => ({ ...prev, status }));
+  };
+
+  const toggleFieldVisibility = (field: keyof typeof fieldVisibility) => {
+    setFieldVisibility(prev => ({ ...prev, [field]: !prev[field] }));
+  };
+
+  const downloadPDF = () => {
+    // Simulate PDF download
+    const element = document.createElement('a');
+    const content = `Invoice ${invoiceData.invoiceId} - ${invoiceData.clientInfo.name}`;
+    const file = new Blob([content], { type: 'text/plain' });
+    element.href = URL.createObjectURL(file);
+    element.download = `${invoiceData.invoiceId}_${invoiceData.clientInfo.name.replace(/\s+/g, '_')}.pdf`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
+
+  const InvoicePreview = () => (
+    <div className="bg-white shadow-lg rounded-lg p-8 max-w-4xl mx-auto" style={{ fontFamily: 'Arial, sans-serif' }}>
+      {/* Header */}
+      <div className="flex justify-between items-start mb-8">
+        <div>
+          {fieldVisibility.logo && (
+            <div className="mb-4">
+              <div className="w-32 h-12 bg-red-600 rounded flex items-center justify-center text-white font-bold text-lg">
+                MW
+              </div>
+            </div>
+          )}
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{invoiceData.mediaOwner.name}</h1>
+            <p className="text-sm text-gray-600 mt-1">{invoiceData.mediaOwner.address}</p>
+            {fieldVisibility.mediaOwnerContact && (
+              <div className="text-sm text-gray-600 mt-1">
+                <p>Email: {invoiceData.mediaOwner.email}</p>
+                <p>Phone: {invoiceData.mediaOwner.phone}</p>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        <div className="text-right">
+          <h2 className="text-3xl font-bold text-red-600 mb-2">INVOICE</h2>
+          <div className="text-sm space-y-1">
+            <p><span className="font-medium">Invoice #:</span> {invoiceData.invoiceId}</p>
+            <p><span className="font-medium">Issue Date:</span> {formatDate(invoiceData.issueDate)}</p>
+            <p><span className="font-medium">Due Date:</span> {formatDate(invoiceData.dueDate)}</p>
+            <div className="mt-2">
+              <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoiceData.status)}`}>
+                {invoiceData.status.charAt(0).toUpperCase() + invoiceData.status.slice(1)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bill To */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">Bill To:</h3>
+        <div className="bg-gray-50 p-4 rounded">
+          <p className="font-medium text-gray-900">{invoiceData.clientInfo.name}</p>
+          {fieldVisibility.clientAddress && (
+            <p className="text-sm text-gray-600 mt-1">{invoiceData.clientInfo.address}</p>
+          )}
+          {fieldVisibility.clientContact && (
+            <div className="text-sm text-gray-600 mt-2">
+              <p>Email: {invoiceData.clientInfo.email}</p>
+              <p>Phone: {invoiceData.clientInfo.phone}</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Campaign Details Table */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Campaign Details</h3>
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Campaign</th>
+                {fieldVisibility.campaignPeriod && (
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Period</th>
+                )}
+                {fieldVisibility.impressions && (
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Impressions</th>
+                )}
+                {fieldVisibility.cpm && (
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">CPM</th>
+                )}
+                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {invoiceData.campaigns.map((campaign, index) => (
+                <tr key={campaign.id}>
+                  <td className="px-4 py-3">
+                    <div>
+                      <p className="font-medium text-gray-900">{campaign.name}</p>
+                      <p className="text-sm text-gray-500">{campaign.id} • {campaign.brand}</p>
+                    </div>
+                  </td>
+                  {fieldVisibility.campaignPeriod && (
+                    <td className="px-4 py-3 text-sm text-gray-900">{campaign.period}</td>
+                  )}
+                  {fieldVisibility.impressions && (
+                    <td className="px-4 py-3 text-sm text-gray-900">{campaign.impressions.toLocaleString()}</td>
+                  )}
+                  {fieldVisibility.cpm && (
+                    <td className="px-4 py-3 text-sm text-gray-900">MYR {campaign.cpm.toFixed(2)}</td>
+                  )}
+                  <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
+                    MYR {campaign.mediaCost.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Summary */}
+      <div className="flex justify-end">
+        <div className="w-80">
+          <div className="bg-gray-50 p-6 rounded-lg">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Invoice Summary</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">Media Cost ({invoiceData.campaigns.length} campaigns)</span>
+                <span className="text-sm font-medium">MYR {invoiceData.totals.mediaCost.toLocaleString()}</span>
+              </div>
+              
+              {fieldVisibility.detailedBreakdown && invoiceData.customFees.map(fee => (
+                <div key={fee.name} className="flex justify-between">
+                  <span className="text-sm text-gray-600">{fee.name}</span>
+                  <span className="text-sm font-medium">MYR {fee.amount.toLocaleString()}</span>
+                </div>
+              ))}
+              
+              <Separator />
+              
+              <div className="flex justify-between">
+                <span className="text-lg font-bold text-gray-900">Total Amount</span>
+                <span className="text-lg font-bold text-red-600">MYR {invoiceData.totals.grandTotal.toLocaleString()}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="mt-8 pt-6 border-t border-gray-200 text-center text-sm text-gray-500">
+        <p>Thank you for your business!</p>
+        <p className="mt-1">This invoice was generated on {formatDate(new Date().toISOString())}</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="bg-white px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <h1 className="text-2xl font-bold text-gray-900">Final Invoice</h1>
+            <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(invoiceData.status)}`}>
+              {invoiceData.status.charAt(0).toUpperCase() + invoiceData.status.slice(1)}
+            </span>
+          </div>
+          <Link href="/invoice/summary">
+            <Button variant="outline" className="flex items-center gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Back to Summary
+            </Button>
+          </Link>
+        </div>
+
+        {/* Separator */}
+        <div className="border-b border-gray-200"></div>
+
+        {/* Controls */}
+        <div className="bg-white px-6 py-4 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-6">
+              {/* Status Dropdown */}
+              <div className="flex items-center gap-3">
+                <Label className="text-sm font-medium">Invoice Status:</Label>
+                <Select value={invoiceData.status} onValueChange={updateInvoiceStatus}>
+                  <SelectTrigger className="w-40">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="finalised">Finalised</SelectItem>
+                    <SelectItem value="sent">Sent</SelectItem>
+                    <SelectItem value="paid">Paid</SelectItem>
+                    <SelectItem value="overdue">Overdue</SelectItem>
+                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                    <SelectItem value="archived">Archived</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Preview Toggle */}
+              <Button
+                variant="outline"
+                onClick={() => setShowPreview(!showPreview)}
+                className="flex items-center gap-2"
+              >
+                {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPreview ? 'Hide Preview' : 'Show Preview'}
+              </Button>
+            </div>
+
+            {/* Download PDF */}
+            <Button 
+              onClick={downloadPDF}
+              className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              Download PDF
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-auto">
+          <div className="p-6">
+            {/* Field Visibility Controls */}
+            <div className="bg-white rounded-lg border border-gray-200 mb-6">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">Invoice Display Options</h2>
+                <p className="text-sm text-gray-600 mt-1">Toggle which fields to show or hide in the invoice</p>
+              </div>
+              
+              <div className="p-6">
+                <div className="grid grid-cols-3 gap-6">
+                  {Object.entries(fieldVisibility).map(([field, visible]) => (
+                    <div key={field} className="flex items-center justify-between">
+                      <Label className="text-sm font-medium capitalize">
+                        {field.replace(/([A-Z])/g, ' $1').trim()}
+                      </Label>
+                      <Switch
+                        checked={visible}
+                        onCheckedChange={() => toggleFieldVisibility(field as keyof typeof fieldVisibility)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Invoice Preview */}
+            {showPreview && (
+              <div className="bg-gray-100 p-6 rounded-lg">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-semibold text-gray-900">Invoice Preview</h2>
+                  <div className="text-sm text-gray-600">
+                    Preview shows how the PDF will look
+                  </div>
+                </div>
+                <InvoicePreview />
+              </div>
+            )}
+
+            {/* Invoice Summary */}
+            {!showPreview && (
+              <div className="bg-white rounded-lg border border-gray-200">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h2 className="text-lg font-semibold text-gray-900">Invoice Details</h2>
+                </div>
+                
+                <div className="p-6 space-y-6">
+                  {/* Basic Info */}
+                  <div className="grid grid-cols-2 gap-6">
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Invoice ID</Label>
+                      <p className="text-lg font-semibold text-red-600 mt-1">{invoiceData.invoiceId}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Client</Label>
+                      <p className="text-lg font-semibold text-gray-900 mt-1">{invoiceData.clientInfo.name}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Issue Date</Label>
+                      <p className="text-sm text-gray-900 mt-1">{formatDate(invoiceData.issueDate)}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Due Date</Label>
+                      <p className="text-sm text-gray-900 mt-1">{formatDate(invoiceData.dueDate)}</p>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Campaigns Summary */}
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">Campaigns Included</Label>
+                    <div className="mt-3 space-y-2">
+                      {invoiceData.campaigns.map(campaign => (
+                        <div key={campaign.id} className="flex justify-between items-center p-3 bg-gray-50 rounded">
+                          <div>
+                            <p className="font-medium text-gray-900">{campaign.name}</p>
+                            <p className="text-sm text-gray-600">{campaign.brand} • {campaign.period}</p>
+                          </div>
+                          <p className="font-semibold text-gray-900">MYR {campaign.mediaCost.toLocaleString()}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Total */}
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl font-bold text-gray-900">Total Amount</span>
+                    <span className="text-2xl font-bold text-red-600">MYR {invoiceData.totals.grandTotal.toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
