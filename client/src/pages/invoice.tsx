@@ -3,8 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, Plus, Calendar, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Search, Filter, Plus, Calendar, X, CalendarIcon } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
+import { format } from "date-fns";
 
 interface Invoice {
   id: string;
@@ -100,10 +105,14 @@ const mockInvoices: Invoice[] = [
 
 export default function InvoicePage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [brandFilter, setBrandFilter] = useState("all");
-  const [campaignTypeFilter, setCampaignTypeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<string[]>([]);
+  const [brandFilter, setBrandFilter] = useState<string[]>([]);
+  const [campaignTypeFilter, setCampaignTypeFilter] = useState<string[]>([]);
   const [dateFilter, setDateFilter] = useState("all");
+  const [customDateRange, setCustomDateRange] = useState<{
+    from: Date | undefined;
+    to: Date | undefined;
+  }>({ from: undefined, to: undefined });
   const [showFilterPanel, setShowFilterPanel] = useState(false);
 
   // Get unique values for filter options
@@ -118,11 +127,39 @@ export default function InvoicePage() {
       invoice.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
       invoice.createdBy.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesStatus = statusFilter === "all" || invoice.status === statusFilter;
-    const matchesBrand = brandFilter === "all" || invoice.brand === brandFilter;
-    const matchesCampaignType = campaignTypeFilter === "all" || invoice.campaignType === campaignTypeFilter;
+    const matchesStatus = statusFilter.length === 0 || statusFilter.includes(invoice.status);
+    const matchesBrand = brandFilter.length === 0 || brandFilter.includes(invoice.brand);
+    const matchesCampaignType = campaignTypeFilter.length === 0 || campaignTypeFilter.includes(invoice.campaignType);
+    
+    // Date filter logic
+    let matchesDate = true;
+    if (dateFilter === "custom" && customDateRange.from && customDateRange.to) {
+      const invoiceDate = new Date(invoice.createdDate);
+      matchesDate = invoiceDate >= customDateRange.from && invoiceDate <= customDateRange.to;
+    } else if (dateFilter !== "all") {
+      const today = new Date();
+      const invoiceDate = new Date(invoice.createdDate);
+      
+      switch (dateFilter) {
+        case "today":
+          matchesDate = invoiceDate.toDateString() === today.toDateString();
+          break;
+        case "week":
+          const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+          matchesDate = invoiceDate >= weekAgo;
+          break;
+        case "month":
+          const monthAgo = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+          matchesDate = invoiceDate >= monthAgo;
+          break;
+        case "quarter":
+          const quarterAgo = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
+          matchesDate = invoiceDate >= quarterAgo;
+          break;
+      }
+    }
 
-    return matchesSearch && matchesStatus && matchesBrand && matchesCampaignType;
+    return matchesSearch && matchesStatus && matchesBrand && matchesCampaignType && matchesDate;
   });
 
   const getStatusBadgeVariant = (status: Invoice['status']) => {
@@ -314,79 +351,159 @@ export default function InvoicePage() {
               <div className="flex-1 p-4 space-y-6">
                 {/* Status Filter */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
                     Status
                   </label>
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Status</SelectItem>
-                      <SelectItem value="draft">Draft</SelectItem>
-                      <SelectItem value="sent">Sent</SelectItem>
-                      <SelectItem value="paid">Paid</SelectItem>
-                      <SelectItem value="overdue">Overdue</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-2">
+                    {["draft", "sent", "paid", "overdue", "cancelled"].map((status) => (
+                      <div key={status} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`status-${status}`}
+                          checked={statusFilter.includes(status)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setStatusFilter([...statusFilter, status]);
+                            } else {
+                              setStatusFilter(statusFilter.filter(s => s !== status));
+                            }
+                          }}
+                        />
+                        <Label htmlFor={`status-${status}`} className="text-sm capitalize">
+                          {status}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Brand Filter */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
                     Brand
                   </label>
-                  <Select value={brandFilter} onValueChange={setBrandFilter}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select brand" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Brands</SelectItem>
-                      {uniqueBrands.map(brand => (
-                        <SelectItem key={brand} value={brand}>{brand}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-2 max-h-32 overflow-y-auto">
+                    {uniqueBrands.map((brand) => (
+                      <div key={brand} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`brand-${brand}`}
+                          checked={brandFilter.includes(brand)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setBrandFilter([...brandFilter, brand]);
+                            } else {
+                              setBrandFilter(brandFilter.filter(b => b !== brand));
+                            }
+                          }}
+                        />
+                        <Label htmlFor={`brand-${brand}`} className="text-sm">
+                          {brand}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Campaign Type Filter */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
                     Campaign Type
                   </label>
-                  <Select value={campaignTypeFilter} onValueChange={setCampaignTypeFilter}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select campaign type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Types</SelectItem>
-                      {uniqueCampaignTypes.map(type => (
-                        <SelectItem key={type} value={type}>
-                          {type.charAt(0).toUpperCase() + type.slice(1)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-2">
+                    {uniqueCampaignTypes.map((type) => (
+                      <div key={type} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`type-${type}`}
+                          checked={campaignTypeFilter.includes(type)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setCampaignTypeFilter([...campaignTypeFilter, type]);
+                            } else {
+                              setCampaignTypeFilter(campaignTypeFilter.filter(t => t !== type));
+                            }
+                          }}
+                        />
+                        <Label htmlFor={`type-${type}`} className="text-sm capitalize">
+                          {type}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Date Filter */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Date Range
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Created On
                   </label>
-                  <Select value={dateFilter} onValueChange={setDateFilter}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select date range" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Dates</SelectItem>
-                      <SelectItem value="today">Today</SelectItem>
-                      <SelectItem value="week">This Week</SelectItem>
-                      <SelectItem value="month">This Month</SelectItem>
-                      <SelectItem value="quarter">This Quarter</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-3">
+                    <Select value={dateFilter} onValueChange={setDateFilter}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select date range" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Dates</SelectItem>
+                        <SelectItem value="today">Today</SelectItem>
+                        <SelectItem value="week">This Week</SelectItem>
+                        <SelectItem value="month">This Month</SelectItem>
+                        <SelectItem value="quarter">This Quarter</SelectItem>
+                        <SelectItem value="custom">Custom Range</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    
+                    {dateFilter === "custom" && (
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className="w-full justify-start text-left font-normal"
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {customDateRange.from ? (
+                                  format(customDateRange.from, "MMM dd, yyyy")
+                                ) : (
+                                  <span>From date</span>
+                                )}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                              <CalendarComponent
+                                mode="single"
+                                selected={customDateRange.from}
+                                onSelect={(date) => setCustomDateRange({...customDateRange, from: date})}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className="w-full justify-start text-left font-normal"
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {customDateRange.to ? (
+                                  format(customDateRange.to, "MMM dd, yyyy")
+                                ) : (
+                                  <span>To date</span>
+                                )}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                              <CalendarComponent
+                                mode="single"
+                                selected={customDateRange.to}
+                                onSelect={(date) => setCustomDateRange({...customDateRange, to: date})}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -395,10 +512,11 @@ export default function InvoicePage() {
                 <Button 
                   variant="outline" 
                   onClick={() => {
-                    setStatusFilter("all");
-                    setBrandFilter("all");
-                    setCampaignTypeFilter("all");
+                    setStatusFilter([]);
+                    setBrandFilter([]);
+                    setCampaignTypeFilter([]);
                     setDateFilter("all");
+                    setCustomDateRange({ from: undefined, to: undefined });
                   }}
                   className="flex-1"
                 >
