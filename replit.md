@@ -75,6 +75,16 @@ The build process creates optimized bundles for both client and server code, wit
 - June 14, 2025. Initial setup
 - June 14, 2025. Added comprehensive Proof of Play system with webcam integration, image approval workflow, and Webcam Specifications section in inventory management
 - June 15, 2025. Implemented interactive Mapbox map in Plan Campaign page with real billboard location markers, color-coded selection states, and detailed popups using VITE_MAPBOX_TOKEN
+- June 17, 2025. Built complete invoice management system including:
+  - Multi-step invoice creation with campaign selection and filtering
+  - Multi-select dropdown filters for enhanced UX
+  - Invoice summary with editable custom fees/taxes (percentage or absolute values)
+  - Split invoice functionality with monthly/custom date range options
+  - Final invoice screen with status management (Draft, Finalised, Sent, Paid, Overdue, Cancelled, Archived)
+  - PDF download simulation with styled invoice preview
+  - Field visibility toggles for customizable invoice display
+  - Professional invoice layout with MediaWorks branding
+  - Complete workflow: Invoice → Create → Summary → Split → Finalize → PDF
 
 ## User Preferences
 

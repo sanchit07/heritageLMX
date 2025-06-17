@@ -11,6 +11,7 @@ import { ArrowLeft, Plus, Trash2, FileText, Split, CalendarIcon, X } from "lucid
 import { Sidebar } from "@/components/sidebar";
 import { format, addMonths, startOfMonth, endOfMonth } from "date-fns";
 import { Link, useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 interface Campaign {
   id: string;
@@ -108,6 +109,7 @@ const mockCampaigns: Campaign[] = [
 
 export default function InvoiceSummaryPage() {
   const [location, setLocation] = useLocation();
+  const { toast } = useToast();
   
   // Get selected campaigns from URL params or mock selection
   const selectedCampaignIds = ["CAM-002", "CAM-004", "CAM-006"]; // Mock selected campaigns
@@ -787,6 +789,15 @@ export default function InvoiceSummaryPage() {
                 <Button 
                   className="flex-1 bg-red-600 hover:bg-red-700 text-white"
                   disabled={invoiceSplits.length === 0 || remainingAmount !== 0}
+                  onClick={() => {
+                    // Save splits and close panel
+                    setShowSplitInvoice(false);
+                    toast({
+                      title: "Invoice Splits Saved",
+                      description: `Successfully created ${invoiceSplits.length} invoice splits`,
+                    });
+                    console.log('Invoice splits saved:', invoiceSplits);
+                  }}
                 >
                   Save Splits
                 </Button>
