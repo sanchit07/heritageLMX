@@ -862,11 +862,11 @@ export default function NegotiationPage() {
                         {/* Schedules - Per Schedule */}
                         <td className="px-4 py-4 text-sm text-gray-900">
                           <div>
-                            <div className="font-medium">{schedule.dates}</div>
+                            <div className="font-medium mb-2">{schedule.dates}</div>
                             {schedule.timeSlots && schedule.timeSlots.length > 0 && (
-                              <div className="mt-1 text-xs text-gray-600">
+                              <div className="space-y-1">
                                 {schedule.timeSlots.map((timeSlot, index) => (
-                                  <div key={index} className="bg-blue-50 text-blue-700 px-2 py-1 rounded mb-1 inline-block mr-1">
+                                  <div key={index} className="bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs inline-block mr-1">
                                     {timeSlot}
                                   </div>
                                 ))}
