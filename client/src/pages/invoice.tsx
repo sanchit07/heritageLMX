@@ -14,7 +14,7 @@ import { Link } from "wouter";
 
 interface Invoice {
   id: string;
-  status: "draft" | "sent" | "paid" | "overdue" | "cancelled";
+  status: "draft" | "finalised" | "sent" | "paid" | "overdue" | "cancelled" | "archived";
   buyer: string;
   brand: string;
   createdBy: string;
@@ -22,6 +22,9 @@ interface Invoice {
   campaigns: number;
   totalAmount: number;
   campaignType: "traditional" | "programmatic" | "hybrid";
+  parentId?: string;
+  isChild?: boolean;
+  childInvoices?: string[];
 }
 
 // Utility function to format dates as MMM DD, YYYY
@@ -34,8 +37,88 @@ const formatDate = (dateString: string) => {
   });
 };
 
-// Mock data for invoices
+// Mock data for invoices including parent-child relationships
 const mockInvoices: Invoice[] = [
+  // Parent invoice with splits
+  {
+    id: "INV-202406-001",
+    status: "draft",
+    buyer: "Samsung Electronics",
+    brand: "Samsung",
+    createdBy: "MediaWorks Admin",
+    createdDate: "2025-06-17",
+    campaigns: 3,
+    totalAmount: 924870,
+    campaignType: "programmatic",
+    childInvoices: ["INV-202406-001-A", "INV-202406-001-B", "INV-202406-001-C", "INV-202406-001-D", "INV-202406-001-E"]
+  },
+  // Child invoices
+  {
+    id: "INV-202406-001-A",
+    status: "draft",
+    buyer: "Samsung Electronics",
+    brand: "Samsung",
+    createdBy: "MediaWorks Admin",
+    createdDate: "2025-06-17",
+    campaigns: 3,
+    totalAmount: 184974,
+    campaignType: "programmatic",
+    parentId: "INV-202406-001",
+    isChild: true
+  },
+  {
+    id: "INV-202406-001-B",
+    status: "draft",
+    buyer: "Samsung Electronics",
+    brand: "Samsung",
+    createdBy: "MediaWorks Admin",
+    createdDate: "2025-06-17",
+    campaigns: 3,
+    totalAmount: 184974,
+    campaignType: "programmatic",
+    parentId: "INV-202406-001",
+    isChild: true
+  },
+  {
+    id: "INV-202406-001-C",
+    status: "finalised",
+    buyer: "Samsung Electronics",
+    brand: "Samsung",
+    createdBy: "MediaWorks Admin",
+    createdDate: "2025-06-17",
+    campaigns: 3,
+    totalAmount: 184974,
+    campaignType: "programmatic",
+    parentId: "INV-202406-001",
+    isChild: true
+  },
+  {
+    id: "INV-202406-001-D",
+    status: "sent",
+    buyer: "Samsung Electronics",
+    brand: "Samsung",
+    createdBy: "MediaWorks Admin",
+    createdDate: "2025-06-17",
+    campaigns: 3,
+    totalAmount: 184974,
+    campaignType: "programmatic",
+    parentId: "INV-202406-001",
+    isChild: true
+  },
+  {
+    id: "INV-202406-001-E",
+    status: "paid",
+    buyer: "Samsung Electronics",
+    brand: "Samsung",
+    createdBy: "MediaWorks Admin",
+    createdDate: "2025-06-17",
+    campaigns: 3,
+    totalAmount: 184974,
+    campaignType: "programmatic",
+    parentId: "INV-202406-001",
+    isChild: true
+  },
+  // Regular invoices
   {
     id: "INV-2024-001",
     status: "paid",
@@ -169,12 +252,16 @@ export default function InvoicePage() {
         return "default";
       case "sent":
         return "secondary";
+      case "finalised":
+        return "secondary";
       case "draft":
         return "outline";
       case "overdue":
         return "destructive";
       case "cancelled":
         return "destructive";
+      case "archived":
+        return "outline";
       default:
         return "outline";
     }
@@ -348,14 +435,39 @@ export default function InvoicePage() {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {filteredInvoices.map((invoice) => (
-                    <tr key={invoice.id} className="hover:bg-gray-50">
+                    <tr key={invoice.id} className={`hover:bg-gray-50 ${invoice.isChild ? 'bg-blue-50/30' : ''}`}>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">{invoice.id}</div>
+                        <div className={`flex items-center gap-2 ${invoice.isChild ? 'ml-6' : ''}`}>
+                          {invoice.isChild && (
+                            <div className="w-4 h-4 border-l-2 border-b-2 border-gray-300 flex-shrink-0"></div>
+                          )}
+                          <div>
+                            <div className="text-sm font-medium text-gray-900">{invoice.id}</div>
+                            {invoice.isChild && invoice.parentId && (
+                              <div className="text-xs text-blue-600">Child of {invoice.parentId}</div>
+                            )}
+                            {invoice.childInvoices && invoice.childInvoices.length > 0 && (
+                              <div className="text-xs text-gray-500">{invoice.childInvoices.length} child invoices</div>
+                            )}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <Badge variant={getStatusBadgeVariant(invoice.status)}>
-                          {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
-                        </Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={getStatusBadgeVariant(invoice.status)}>
+                            {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
+                          </Badge>
+                          {invoice.isChild && (
+                            <Badge variant="outline" className="text-xs bg-blue-100 text-blue-800 border-blue-200">
+                              Child
+                            </Badge>
+                          )}
+                          {invoice.childInvoices && invoice.childInvoices.length > 0 && (
+                            <Badge variant="outline" className="text-xs bg-green-100 text-green-800 border-green-200">
+                              Parent
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">{invoice.buyer}</div>
