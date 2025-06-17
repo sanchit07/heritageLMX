@@ -136,6 +136,7 @@ export default function InvoiceSummaryPage() {
   const [showSplitInvoice, setShowSplitInvoice] = useState(false);
   const [splitType, setSplitType] = useState<'monthly' | 'custom'>('monthly');
   const [invoiceSplits, setInvoiceSplits] = useState<InvoiceSplit[]>([]);
+  const [savedSplits, setSavedSplits] = useState<InvoiceSplit[]>([]);
   const [baseInvoiceId] = useState("INV-202406-001");
 
   const formatDate = (dateString: string) => {
@@ -558,16 +559,80 @@ export default function InvoiceSummaryPage() {
               </div>
             </div>
 
+            {/* Saved Splits Display */}
+            {savedSplits.length > 0 && (
+              <div className="bg-white rounded-lg border border-gray-200">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h2 className="text-lg font-semibold text-gray-900">Invoice Splits</h2>
+                  <p className="text-sm text-gray-600 mt-1">This invoice has been split into {savedSplits.length} child invoices</p>
+                </div>
+                
+                <div className="p-6">
+                  <div className="space-y-3">
+                    {savedSplits.map((split, index) => (
+                      <div key={split.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3">
+                            <div className="text-sm font-medium text-red-600">{split.invoiceId}</div>
+                            <div className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">Child Invoice</div>
+                          </div>
+                          <div className="text-sm text-gray-600 mt-1">
+                            {format(split.startDate, "MMM dd, yyyy")} - {format(split.endDate, "MMM dd, yyyy")}
+                          </div>
+                          {split.notes && (
+                            <div className="text-xs text-gray-500 mt-1">{split.notes}</div>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm font-medium text-gray-900">MYR {split.amount.toLocaleString()}</div>
+                          <div className="text-xs text-gray-500 mt-1">Draft</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-blue-800 font-medium">Parent Invoice Total:</span>
+                      <span className="text-blue-900 font-bold">MYR {grandTotal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm mt-1">
+                      <span className="text-blue-700">Child Invoices Total:</span>
+                      <span className="text-blue-800 font-medium">MYR {savedSplits.reduce((total, split) => total + split.amount, 0).toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Action Buttons */}
             <div className="flex justify-end gap-4">
-              <Button 
-                variant="outline" 
-                className="flex items-center gap-2"
-                onClick={initializeSplitInvoice}
-              >
-                <Split className="w-4 h-4" />
-                Split Invoice
-              </Button>
+              {savedSplits.length === 0 ? (
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-2"
+                  onClick={initializeSplitInvoice}
+                >
+                  <Split className="w-4 h-4" />
+                  Split Invoice
+                </Button>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-2"
+                  onClick={() => {
+                    setSavedSplits([]);
+                    setInvoiceSplits([]);
+                    toast({
+                      title: "Invoice Splits Removed",
+                      description: "Invoice splits have been cleared",
+                    });
+                  }}
+                >
+                  <X className="w-4 h-4" />
+                  Remove Splits
+                </Button>
+              )}
               <Link href="/invoice/final">
                 <Button className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-2">
                   <FileText className="w-4 h-4" />
@@ -791,6 +856,7 @@ export default function InvoiceSummaryPage() {
                   disabled={invoiceSplits.length === 0 || remainingAmount !== 0}
                   onClick={() => {
                     // Save splits and close panel
+                    setSavedSplits([...invoiceSplits]);
                     setShowSplitInvoice(false);
                     toast({
                       title: "Invoice Splits Saved",

@@ -119,6 +119,45 @@ export default function FinalInvoicePage() {
   const [invoiceData, setInvoiceData] = useState<InvoiceData>(mockInvoiceData);
   const [showPreview, setShowPreview] = useState(false);
   
+  // Mock split data - in real app this would come from route params or state
+  const [childInvoices, setChildInvoices] = useState([
+    {
+      id: "INV-202406-001-A",
+      period: "Mar 01, 2025 - Mar 31, 2025",
+      amount: 185394,
+      status: "draft" as InvoiceData['status'],
+      notes: "Monthly invoice for March 2025"
+    },
+    {
+      id: "INV-202406-001-B", 
+      period: "Apr 01, 2025 - Apr 30, 2025",
+      amount: 185394,
+      status: "draft" as InvoiceData['status'],
+      notes: "Monthly invoice for April 2025"
+    },
+    {
+      id: "INV-202406-001-C",
+      period: "May 01, 2025 - May 31, 2025", 
+      amount: 185394,
+      status: "draft" as InvoiceData['status'],
+      notes: "Monthly invoice for May 2025"
+    },
+    {
+      id: "INV-202406-001-D",
+      period: "Jun 01, 2025 - Jun 30, 2025",
+      amount: 185394,
+      status: "finalised" as InvoiceData['status'],
+      notes: "Monthly invoice for June 2025"
+    },
+    {
+      id: "INV-202406-001-E",
+      period: "Jul 01, 2025 - Jul 15, 2025",
+      amount: 185394,
+      status: "sent" as InvoiceData['status'],
+      notes: "Monthly invoice for July 2025"
+    }
+  ]);
+  
   // Field visibility toggles
   const [fieldVisibility, setFieldVisibility] = useState({
     logo: true,
@@ -152,6 +191,13 @@ export default function FinalInvoicePage() {
 
   const updateInvoiceStatus = (status: InvoiceData['status']) => {
     setInvoiceData(prev => ({ ...prev, status }));
+  };
+
+  const updateChildInvoiceStatus = (childId: string, status: InvoiceData['status']) => {
+    setChildInvoices(prev => prev.map(child => 
+      child.id === childId ? { ...child, status } : child
+    ));
+    console.log(`Updated ${childId} status to ${status}`);
   };
 
   const toggleFieldVisibility = (field: keyof typeof fieldVisibility) => {
@@ -416,6 +462,92 @@ export default function FinalInvoicePage() {
                   </div>
                 </div>
                 <InvoicePreview />
+              </div>
+            )}
+
+            {/* Child Invoices Management */}
+            {childInvoices.length > 0 && !showPreview && (
+              <div className="bg-white rounded-lg border border-gray-200 mb-6">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h2 className="text-lg font-semibold text-gray-900">Child Invoices</h2>
+                  <p className="text-sm text-gray-600 mt-1">This invoice has been split into {childInvoices.length} child invoices</p>
+                </div>
+                
+                <div className="p-6">
+                  <div className="space-y-4">
+                    {childInvoices.map((child) => (
+                      <div key={child.id} className="border rounded-lg p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <div className="text-sm font-medium text-red-600">{child.id}</div>
+                              <div className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">Child Invoice</div>
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(child.status)}`}>
+                                {child.status.charAt(0).toUpperCase() + child.status.slice(1)}
+                              </span>
+                            </div>
+                            <div className="text-sm text-gray-600 mb-1">{child.period}</div>
+                            <div className="text-xs text-gray-500">{child.notes}</div>
+                          </div>
+                          
+                          <div className="flex items-center gap-3">
+                            <div className="text-right">
+                              <div className="text-sm font-medium text-gray-900">MYR {child.amount.toLocaleString()}</div>
+                            </div>
+                            
+                            <div className="flex items-center gap-2">
+                              <Select value={child.status} onValueChange={(status: InvoiceData['status']) => updateChildInvoiceStatus(child.id, status)}>
+                                <SelectTrigger className="w-32">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="draft">Draft</SelectItem>
+                                  <SelectItem value="finalised">Finalised</SelectItem>
+                                  <SelectItem value="sent">Sent</SelectItem>
+                                  <SelectItem value="paid">Paid</SelectItem>
+                                  <SelectItem value="overdue">Overdue</SelectItem>
+                                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                                  <SelectItem value="archived">Archived</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  // Simulate PDF download for child invoice
+                                  const element = document.createElement('a');
+                                  const content = `Child Invoice ${child.id} - ${invoiceData.clientInfo.name}`;
+                                  const file = new Blob([content], { type: 'text/plain' });
+                                  element.href = URL.createObjectURL(file);
+                                  element.download = `${child.id}_${invoiceData.clientInfo.name.replace(/\s+/g, '_')}.pdf`;
+                                  document.body.appendChild(element);
+                                  element.click();
+                                  document.body.removeChild(element);
+                                }}
+                                className="flex items-center gap-1"
+                              >
+                                <Download className="w-3 h-3" />
+                                PDF
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-blue-800 font-medium">Parent Invoice Total:</span>
+                      <span className="text-blue-900 font-bold">MYR {invoiceData.totals.grandTotal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm mt-1">
+                      <span className="text-blue-700">Child Invoices Total:</span>
+                      <span className="text-blue-800 font-medium">MYR {childInvoices.reduce((total, child) => total + child.amount, 0).toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 
