@@ -25,6 +25,7 @@ interface Schedule {
 interface InventoryItem {
   id: number;
   name: string;
+  type: string;
   schedules: Schedule[];
   monthlyRateCard: string;
   discountedMonthlyRateCard: string;
@@ -89,6 +90,7 @@ export default function NegotiationPage() {
     {
       id: 1,
       name: "Digital Billboard Alpha",
+      type: "digital",
       monthlyRateCard: "12,000",
       discountedMonthlyRateCard: "9,600",
       schedules: [
@@ -117,6 +119,7 @@ export default function NegotiationPage() {
     {
       id: 2,
       name: "Digital Billboard Gamma",
+      type: "digital",
       monthlyRateCard: "14,000",
       discountedMonthlyRateCard: "11,200",
       schedules: [
@@ -135,6 +138,7 @@ export default function NegotiationPage() {
     {
       id: 3,
       name: "Static Billboard Beta",
+      type: "classic",
       monthlyRateCard: "8,500",
       discountedMonthlyRateCard: "6,800",
       schedules: [
@@ -170,6 +174,7 @@ export default function NegotiationPage() {
     {
       id: 4,
       name: "Digital Billboard Delta",
+      type: "digital",
       monthlyRateCard: "18,000",
       discountedMonthlyRateCard: "14,400",
       schedules: [
@@ -248,6 +253,18 @@ export default function NegotiationPage() {
     { value: "45", label: "45%" },
     { value: "50", label: "50%" }
   ];
+
+  // Helper function to get inventory type tag styling
+  const getInventoryTypeStyle = (type: string) => {
+    switch (type) {
+      case 'digital':
+        return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'classic':
+        return 'bg-amber-100 text-amber-800 border-amber-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
 
   // Calculate Ad Plays based on SOV percentage
   const calculateAdPlaysFromSOV = (sovPercentage: string, bonusType: string) => {
