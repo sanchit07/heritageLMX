@@ -849,7 +849,7 @@ export default function NegotiationPage() {
                         {visibleColumns.discount && isFirstSchedule && (
                           <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
                             <div className="flex items-center justify-center h-full">
-                              <div className="flex items-center space-x-1">
+                              <div className="flex flex-col items-center space-y-2">
                                 <Input
                                   type="text"
                                   value={discountValues[inventoryIndex] || ""}
@@ -861,12 +861,12 @@ export default function NegotiationPage() {
                                   value={discountTypes[inventoryIndex] || "percent"}
                                   onValueChange={(value) => handleInventoryDiscountTypeChange(inventoryIndex, value)}
                                 >
-                                  <SelectTrigger className="w-12 h-8">
+                                  <SelectTrigger className="w-16 h-8 text-xs">
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
                                     <SelectItem value="percent">%</SelectItem>
-                                    <SelectItem value="amount">$</SelectItem>
+                                    <SelectItem value="amount">USD</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
