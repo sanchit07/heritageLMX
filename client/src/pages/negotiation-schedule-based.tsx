@@ -276,6 +276,18 @@ export default function NegotiationPage() {
     return newRate.toFixed(2);
   };
 
+  // Helper function to calculate discounted price
+  const calculateDiscountedPrice = (basePrice: string, discount: string, discountType: string) => {
+    const base = parseFloat(basePrice.replace(/,/g, ''));
+    const discountValue = parseFloat(discount);
+    
+    if (discountType === "percent") {
+      return (base * (1 - discountValue / 100)).toFixed(2);
+    } else {
+      return (base - discountValue).toFixed(2);
+    }
+  };
+
   // Handle SOV change for a specific schedule
   const handleSOVChange = (inventoryIndex: number, scheduleIndex: number, sovValue: string) => {
     setInventoryData(prev => {
@@ -313,7 +325,6 @@ export default function NegotiationPage() {
         schedule.sov = "15"; // Default to 15%
         schedule.adPlays = calculateAdPlaysFromSOV("15", bonusType);
       }
-      schedule.adPlays = getAdPlaysForBonus(bonusType);
       return newData;
     });
   };
@@ -850,7 +861,18 @@ export default function NegotiationPage() {
                         
                         {/* Schedules - Per Schedule */}
                         <td className="px-4 py-4 text-sm text-gray-900">
-                          {schedule.dates}
+                          <div>
+                            <div className="font-medium">{schedule.dates}</div>
+                            {schedule.timeSlots && schedule.timeSlots.length > 0 && (
+                              <div className="mt-1 text-xs text-gray-600">
+                                {schedule.timeSlots.map((timeSlot, index) => (
+                                  <div key={index} className="bg-blue-50 text-blue-700 px-2 py-1 rounded mb-1 inline-block mr-1">
+                                    {timeSlot}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         </td>
                         
                         {/* Bonus - Per Schedule */}
@@ -872,22 +894,35 @@ export default function NegotiationPage() {
                         
                         {/* SOV - Per Schedule */}
                         {visibleColumns.sov && (
-                          <td className="px-4 py-4 text-sm text-gray-900">
-                            {schedule.sov}
+                          <td className="px-4 py-4">
+                            {schedule.bonusType === "SAB" ? (
+                              <span className="text-sm text-gray-500">NA</span>
+                            ) : (
+                              <Select
+                                value={schedule.sov}
+                                onValueChange={(value) => handleSOVChange(inventoryIndex, scheduleIndex, value)}
+                              >
+                                <SelectTrigger className="w-20 text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {sovOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                      {option.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
                           </td>
                         )}
                         
-                        {/* Ad Plays - Per Schedule */}
+                        {/* Ad Plays - Per Schedule (Read-only, calculated from SOV) */}
                         {visibleColumns.adPlays && (
                           <td className="px-4 py-4">
-                            <Input
-                              type="text"
-                              value={schedule.adPlays}
-                              onChange={(e) => handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'adPlays', e.target.value)}
-                              className="w-32 text-sm"
-                              placeholder="e.g. 500 or 100-1000"
-                              readOnly={schedule.bonusType === "SAB"}
-                            />
+                            <div className="w-32 text-sm px-3 py-1 bg-gray-50 border rounded text-gray-700">
+                              {schedule.adPlays}
+                            </div>
                           </td>
                         )}
                         
@@ -901,10 +936,11 @@ export default function NegotiationPage() {
                                 const value = e.target.value.replace(/[^0-9.]/g, '');
                                 handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'scheduleRateCard', value);
                                 // Auto-calculate proposed price if discount is present
-                                const discount = discountValues[inventoryIndex as keyof typeof discountValues];
-                                const discountType = discountTypes[inventoryIndex as keyof typeof discountTypes];
+                                const discount = discountValues[inventoryIndex];
+                                const discountType = discountTypes[inventoryIndex];
                                 if (discount) {
-                                  calculateProposedPrice(inventoryIndex, scheduleIndex, value, discount, discountType);
+                                  const discountedPrice = calculateDiscountedPrice(value, discount, discountType);
+                                  handleScheduleFieldUpdate(inventoryIndex, scheduleIndex, 'discountedScheduleRateCard', discountedPrice);
                                 }
                               }}
                               className="w-32 text-sm"

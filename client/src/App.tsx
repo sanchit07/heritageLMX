@@ -34,6 +34,7 @@ function Router() {
       <Route path="/campaigns/delivery-summary/:id" component={DeliverySummaryPage} />
       <Route path="/campaigns/proof-of-play/:id" component={ProofOfPlayPage} />
       <Route path="/negotiation" component={NegotiationPage} />
+      <Route path="/negotiation/schedule-based" component={NegotiationPage} />
       <Route path="/map-view" component={MapView} />
       <Route path="/availability-view" component={AvailabilityView} />
       <Route path="/registry" component={RegistryPage} />
