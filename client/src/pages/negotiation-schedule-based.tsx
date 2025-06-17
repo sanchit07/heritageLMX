@@ -824,7 +824,12 @@ export default function NegotiationPage() {
                         {isFirstSchedule && (
                           <td className="px-4 py-4 bg-gray-50 border-r-2 border-gray-300 vertical-align-middle" rowSpan={item.schedules.length}>
                             <div className="flex items-center h-full">
-                              <div className="text-sm font-medium text-gray-900">{item.name}</div>
+                              <div>
+                                <div className="text-sm font-medium text-gray-900 mb-2">{item.name}</div>
+                                <div className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-md border ${getInventoryTypeStyle(item.type)}`}>
+                                  {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
+                                </div>
+                              </div>
                             </div>
                           </td>
                         )}
