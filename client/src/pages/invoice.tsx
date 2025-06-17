@@ -6,8 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Search, Filter, Plus, Calendar, X, CalendarIcon } from "lucide-react";
+import { Search, Filter, Plus, Calendar, X, CalendarIcon, MoreHorizontal, Trash2, Archive, History, Edit, Folder, FolderOpen, ChevronDown, ChevronRight } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { format } from "date-fns";
 import { Link } from "wouter";
@@ -198,13 +199,14 @@ export default function InvoicePage() {
     to: Date | undefined;
   }>({ from: undefined, to: undefined });
   const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [collapsedParents, setCollapsedParents] = useState<Set<string>>(new Set());
 
   // Get unique values for filter options
   const uniqueBrands = Array.from(new Set(mockInvoices.map(invoice => invoice.brand)));
   const uniqueCampaignTypes = Array.from(new Set(mockInvoices.map(invoice => invoice.campaignType)));
 
-  // Filter invoices based on search and filters
-  const filteredInvoices = mockInvoices.filter(invoice => {
+  // Filter invoices based on search and filters, then apply collapse logic
+  const baseFilteredInvoices = mockInvoices.filter(invoice => {
     const matchesSearch = 
       invoice.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       invoice.buyer.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -246,6 +248,14 @@ export default function InvoicePage() {
     return matchesSearch && matchesStatus && matchesBrand && matchesCampaignType && matchesDate;
   });
 
+  // Apply collapse logic - hide child invoices when parent is collapsed
+  const filteredInvoices = baseFilteredInvoices.filter(invoice => {
+    if (invoice.isChild && invoice.parentId && collapsedParents.has(invoice.parentId)) {
+      return false;
+    }
+    return true;
+  });
+
   const getStatusBadgeVariant = (status: Invoice['status']) => {
     switch (status) {
       case "paid":
@@ -265,6 +275,40 @@ export default function InvoicePage() {
       default:
         return "outline";
     }
+  };
+
+  // Toggle collapse/expand for parent invoices
+  const toggleParentCollapse = (parentId: string) => {
+    setCollapsedParents(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(parentId)) {
+        newSet.delete(parentId);
+      } else {
+        newSet.add(parentId);
+      }
+      return newSet;
+    });
+  };
+
+  // Action handlers
+  const handleDeleteInvoice = (invoiceId: string) => {
+    console.log(`Delete invoice: ${invoiceId}`);
+    // In real app, call API to delete invoice
+  };
+
+  const handleArchiveInvoice = (invoiceId: string) => {
+    console.log(`Archive invoice: ${invoiceId}`);
+    // In real app, call API to update status to archived
+  };
+
+  const handleViewHistory = (invoiceId: string) => {
+    console.log(`View history for invoice: ${invoiceId}`);
+    // In real app, navigate to history page or show modal
+  };
+
+  const handleEditInvoice = (invoiceId: string) => {
+    console.log(`Edit invoice: ${invoiceId}`);
+    // In real app, navigate to edit page
   };
 
   return (
@@ -431,6 +475,9 @@ export default function InvoicePage() {
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Total Amount
                     </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -441,13 +488,28 @@ export default function InvoicePage() {
                           {invoice.isChild && (
                             <div className="w-4 h-4 border-l-2 border-b-2 border-gray-300 flex-shrink-0"></div>
                           )}
+                          {invoice.childInvoices && invoice.childInvoices.length > 0 && (
+                            <button
+                              onClick={() => toggleParentCollapse(invoice.id)}
+                              className="w-5 h-5 flex items-center justify-center hover:bg-gray-100 rounded transition-colors"
+                            >
+                              {collapsedParents.has(invoice.id) ? (
+                                <FolderOpen className="w-4 h-4 text-gray-600" />
+                              ) : (
+                                <Folder className="w-4 h-4 text-gray-600" />
+                              )}
+                            </button>
+                          )}
                           <div>
                             <div className="text-sm font-medium text-gray-900">{invoice.id}</div>
                             {invoice.isChild && invoice.parentId && (
                               <div className="text-xs text-blue-600">Child of {invoice.parentId}</div>
                             )}
                             {invoice.childInvoices && invoice.childInvoices.length > 0 && (
-                              <div className="text-xs text-gray-500">{invoice.childInvoices.length} child invoices</div>
+                              <div className="text-xs text-gray-500">
+                                {invoice.childInvoices.length} child invoices
+                                {collapsedParents.has(invoice.id) ? ' (collapsed)' : ' (expanded)'}
+                              </div>
                             )}
                           </div>
                         </div>
