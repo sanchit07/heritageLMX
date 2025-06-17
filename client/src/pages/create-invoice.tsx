@@ -369,12 +369,7 @@ export default function CreateInvoicePage() {
         {/* Separator */}
         <div className="border-b border-gray-200"></div>
 
-        {/* Selection Summary */}
-        <div className="bg-white px-6 py-4 border-b border-gray-200">
-          <div className="text-sm text-gray-600">
-            {selectedCampaigns.length} of {filteredCampaigns.length} campaigns selected
-          </div>
-        </div>
+        
 
         {/* Search and Controls */}
         <div className="bg-white px-6 py-4 border-b border-gray-200">
@@ -407,12 +402,14 @@ export default function CreateInvoicePage() {
               <Settings className="w-4 h-4" />
               Modify Table
             </Button>
-            <Button 
-              className="bg-red-600 hover:bg-red-700 text-white"
-              disabled={selectedCampaigns.length === 0}
-            >
-              Create Invoice ({selectedCampaigns.length})
-            </Button>
+            <Link href="/invoice/summary">
+              <Button 
+                className="bg-red-600 hover:bg-red-700 text-white"
+                disabled={selectedCampaigns.length === 0}
+              >
+                Create Invoice ({selectedCampaigns.length})
+              </Button>
+            </Link>
           </div>
         </div>
 
