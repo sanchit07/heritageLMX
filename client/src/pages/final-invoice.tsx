@@ -4,10 +4,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Download, Eye, EyeOff, FileText } from "lucide-react";
+import { ArrowLeft, Download, Eye, EyeOff, FileText, ChevronDown, ChevronRight, Clock, User, Edit3 } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { format } from "date-fns";
 import { Link } from "wouter";
+
+interface ChangeHistoryEntry {
+  id: string;
+  timestamp: string;
+  user: string;
+  action: string;
+  field: string;
+  oldValue: string;
+  newValue: string;
+  description: string;
+}
 
 interface InvoiceData {
   invoiceId: string;
@@ -46,6 +57,7 @@ interface InvoiceData {
     email: string;
     phone: string;
   };
+  changeHistory: ChangeHistoryEntry[];
 }
 
 // Mock invoice data
@@ -112,12 +124,85 @@ const mockInvoiceData: InvoiceData = {
     address: "Tower 1, Marina Bay Financial Centre, 8 Marina Boulevard, #12-01, Singapore 018981",
     email: "invoices@mediaworks.asia",
     phone: "+65 6789 1234"
-  }
+  },
+  changeHistory: [
+    {
+      id: "ch-001",
+      timestamp: "2025-06-17T14:30:00.000Z",
+      user: "MediaWorks Admin",
+      action: "created",
+      field: "invoice",
+      oldValue: "",
+      newValue: "INV-202406-001",
+      description: "Invoice created with 3 campaigns totaling MYR 924,870"
+    },
+    {
+      id: "ch-002",
+      timestamp: "2025-06-17T14:32:15.000Z",
+      user: "John Smith",
+      action: "updated",
+      field: "platform_fee",
+      oldValue: "8%",
+      newValue: "10%",
+      description: "Updated Platform Fee from 8% to 10%"
+    },
+    {
+      id: "ch-003",
+      timestamp: "2025-06-17T14:35:42.000Z",
+      user: "Sarah Chen",
+      action: "updated",
+      field: "gst_rate",
+      oldValue: "7%",
+      newValue: "6%",
+      description: "Updated GST rate from 7% to 6%"
+    },
+    {
+      id: "ch-004",
+      timestamp: "2025-06-17T15:10:30.000Z",
+      user: "MediaWorks Admin",
+      action: "updated",
+      field: "status",
+      oldValue: "draft",
+      newValue: "finalised",
+      description: "Invoice status changed from Draft to Finalised"
+    },
+    {
+      id: "ch-005",
+      timestamp: "2025-06-17T15:12:18.000Z",
+      user: "MediaWorks Admin",
+      action: "updated",
+      field: "status",
+      oldValue: "finalised",
+      newValue: "draft",
+      description: "Invoice status reverted from Finalised to Draft for corrections"
+    },
+    {
+      id: "ch-006",
+      timestamp: "2025-06-17T15:45:22.000Z",
+      user: "John Smith",
+      action: "added",
+      field: "custom_fee",
+      oldValue: "",
+      newValue: "Content Management Fee: MYR 15,000",
+      description: "Added Content Management Fee of MYR 15,000"
+    },
+    {
+      id: "ch-007",
+      timestamp: "2025-06-17T16:20:05.000Z",
+      user: "Sarah Chen",
+      action: "updated",
+      field: "due_date",
+      oldValue: "Jul 10, 2025",
+      newValue: "Jul 17, 2025",
+      description: "Extended due date from Jul 10, 2025 to Jul 17, 2025"
+    }
+  ]
 };
 
 export default function FinalInvoicePage() {
   const [invoiceData, setInvoiceData] = useState<InvoiceData>(mockInvoiceData);
   const [showPreview, setShowPreview] = useState(false);
+  const [showChangeHistory, setShowChangeHistory] = useState(false);
   
   // Mock split data - in real app this would come from route params or state
   const [childInvoices, setChildInvoices] = useState([
@@ -605,6 +690,103 @@ export default function FinalInvoicePage() {
                     <span className="text-2xl font-bold text-red-600">MYR {invoiceData.totals.grandTotal.toLocaleString()}</span>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* Change History Section */}
+            {!showPreview && (
+              <div className="bg-white rounded-lg border border-gray-200">
+                <div 
+                  className="px-6 py-4 border-b border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors"
+                  onClick={() => setShowChangeHistory(!showChangeHistory)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Edit3 className="w-5 h-5 text-gray-600" />
+                      <h2 className="text-lg font-semibold text-gray-900">Change History</h2>
+                      <span className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                        {invoiceData.changeHistory.length} changes
+                      </span>
+                    </div>
+                    {showChangeHistory ? (
+                      <ChevronDown className="w-5 h-5 text-gray-600" />
+                    ) : (
+                      <ChevronRight className="w-5 h-5 text-gray-600" />
+                    )}
+                  </div>
+                </div>
+                
+                {showChangeHistory && (
+                  <div className="p-6">
+                    <div className="space-y-4">
+                      {invoiceData.changeHistory
+                        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+                        .map((change, index) => (
+                        <div key={change.id} className="flex gap-4 pb-4 border-b border-gray-100 last:border-b-0">
+                          <div className="flex-shrink-0">
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                              change.action === 'created' ? 'bg-green-100' :
+                              change.action === 'updated' ? 'bg-blue-100' :
+                              change.action === 'added' ? 'bg-purple-100' :
+                              'bg-gray-100'
+                            }`}>
+                              {change.action === 'created' ? (
+                                <FileText className={`w-4 h-4 ${
+                                  change.action === 'created' ? 'text-green-600' : 'text-gray-600'
+                                }`} />
+                              ) : change.action === 'updated' ? (
+                                <Edit3 className="w-4 h-4 text-blue-600" />
+                              ) : change.action === 'added' ? (
+                                <FileText className="w-4 h-4 text-purple-600" />
+                              ) : (
+                                <Edit3 className="w-4 h-4 text-gray-600" />
+                              )}
+                            </div>
+                          </div>
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <p className="text-sm font-medium text-gray-900">
+                                  {change.description}
+                                </p>
+                                {change.oldValue && change.newValue && change.oldValue !== change.newValue && (
+                                  <div className="mt-2 flex items-center gap-2 text-xs">
+                                    <span className="bg-red-50 text-red-700 px-2 py-1 rounded border">
+                                      {change.oldValue}
+                                    </span>
+                                    <span className="text-gray-400">→</span>
+                                    <span className="bg-green-50 text-green-700 px-2 py-1 rounded border">
+                                      {change.newValue}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            
+                            <div className="mt-2 flex items-center gap-4 text-xs text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <User className="w-3 h-3" />
+                                <span>{change.user}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                <span>{format(new Date(change.timestamp), "MMM dd, yyyy 'at' h:mm a")}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    {invoiceData.changeHistory.length === 0 && (
+                      <div className="text-center py-8 text-gray-500">
+                        <Edit3 className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                        <p className="text-sm">No changes recorded yet</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
