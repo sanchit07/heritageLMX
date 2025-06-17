@@ -274,19 +274,90 @@ export default function FinalInvoicePage() {
     return format(date, "MMM dd, yyyy");
   };
 
+  // Helper function to add change history entry
+  const addChangeHistoryEntry = (action: string, field: string, oldValue: string, newValue: string, description: string) => {
+    const newEntry: ChangeHistoryEntry = {
+      id: `ch-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      user: "Current User", // In real app, this would come from auth context
+      action,
+      field,
+      oldValue,
+      newValue,
+      description
+    };
+
+    setInvoiceData(prev => ({
+      ...prev,
+      changeHistory: [newEntry, ...prev.changeHistory]
+    }));
+  };
+
   const updateInvoiceStatus = (status: InvoiceData['status']) => {
-    setInvoiceData(prev => ({ ...prev, status }));
+    const oldStatus = invoiceData.status;
+    if (oldStatus !== status) {
+      setInvoiceData(prev => ({ ...prev, status }));
+      addChangeHistoryEntry(
+        'updated',
+        'status',
+        oldStatus.charAt(0).toUpperCase() + oldStatus.slice(1),
+        status.charAt(0).toUpperCase() + status.slice(1),
+        `Invoice status changed from ${oldStatus.charAt(0).toUpperCase() + oldStatus.slice(1)} to ${status.charAt(0).toUpperCase() + status.slice(1)}`
+      );
+    }
   };
 
   const updateChildInvoiceStatus = (childId: string, status: InvoiceData['status']) => {
-    setChildInvoices(prev => prev.map(child => 
-      child.id === childId ? { ...child, status } : child
-    ));
-    console.log(`Updated ${childId} status to ${status}`);
+    const child = childInvoices.find(c => c.id === childId);
+    if (child && child.status !== status) {
+      const oldStatus = child.status;
+      setChildInvoices(prev => prev.map(child => 
+        child.id === childId ? { ...child, status } : child
+      ));
+      addChangeHistoryEntry(
+        'updated',
+        'child_invoice_status',
+        `${childId}: ${oldStatus.charAt(0).toUpperCase() + oldStatus.slice(1)}`,
+        `${childId}: ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+        `Child invoice ${childId} status changed from ${oldStatus.charAt(0).toUpperCase() + oldStatus.slice(1)} to ${status.charAt(0).toUpperCase() + status.slice(1)}`
+      );
+    }
   };
 
   const toggleFieldVisibility = (field: keyof typeof fieldVisibility) => {
     setFieldVisibility(prev => ({ ...prev, [field]: !prev[field] }));
+    addChangeHistoryEntry(
+      'updated',
+      'field_visibility',
+      fieldVisibility[field] ? 'Visible' : 'Hidden',
+      !fieldVisibility[field] ? 'Visible' : 'Hidden',
+      `${field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())} field visibility ${!fieldVisibility[field] ? 'enabled' : 'disabled'}`
+    );
+  };
+
+  // Function to simulate custom fee changes for demonstration
+  const updateCustomFee = (index: number, newAmount: number) => {
+    const fee = invoiceData.customFees[index];
+    if (fee && fee.amount !== newAmount) {
+      const oldAmount = fee.amount;
+      setInvoiceData(prev => ({
+        ...prev,
+        customFees: prev.customFees.map((f, i) => i === index ? { ...f, amount: newAmount } : f),
+        totals: {
+          ...prev.totals,
+          // Recalculate totals based on the fee change
+          subtotal: prev.totals.mediaCost + (newAmount - oldAmount),
+          grandTotal: prev.totals.mediaCost + (newAmount - oldAmount) + prev.customFees.filter((_, i) => i !== index).reduce((sum, f) => sum + f.amount, 0)
+        }
+      }));
+      addChangeHistoryEntry(
+        'updated',
+        'custom_fee',
+        `MYR ${oldAmount.toLocaleString()}`,
+        `MYR ${newAmount.toLocaleString()}`,
+        `Updated ${fee.name} from MYR ${oldAmount.toLocaleString()} to MYR ${newAmount.toLocaleString()}`
+      );
+    }
   };
 
   const downloadPDF = () => {
@@ -677,6 +748,35 @@ export default function FinalInvoicePage() {
                             <p className="text-sm text-gray-600">{campaign.brand} • {campaign.period}</p>
                           </div>
                           <p className="font-semibold text-gray-900">MYR {campaign.mediaCost.toLocaleString()}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* Demo: Editable Custom Fees */}
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Edit3 className="w-4 h-4 text-yellow-600" />
+                      <h3 className="text-sm font-semibold text-yellow-800">Demo: Edit Custom Fees</h3>
+                      <span className="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded">
+                        Changes tracked in history
+                      </span>
+                    </div>
+                    <div className="space-y-3">
+                      {invoiceData.customFees.map((fee, index) => (
+                        <div key={index} className="flex items-center justify-between bg-white p-3 rounded border">
+                          <span className="text-sm text-gray-700">{fee.name}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-gray-500">MYR</span>
+                            <input
+                              type="number"
+                              value={fee.amount}
+                              onChange={(e) => updateCustomFee(index, parseInt(e.target.value) || 0)}
+                              className="w-24 px-2 py-1 text-sm border rounded text-right"
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
