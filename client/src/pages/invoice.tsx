@@ -10,6 +10,7 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Search, Filter, Plus, Calendar, X, CalendarIcon } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { format } from "date-fns";
+import { Link } from "wouter";
 
 interface Invoice {
   id: string;
@@ -251,10 +252,12 @@ export default function InvoicePage() {
             </Button>
 
             {/* Create Invoice Button */}
-            <Button className="bg-red-600 hover:bg-red-700 text-white">
-              <Plus className="w-4 h-4 mr-2" />
-              Create Invoice
-            </Button>
+            <Link href="/invoice/create">
+              <Button className="bg-red-600 hover:bg-red-700 text-white">
+                <Plus className="w-4 h-4 mr-2" />
+                Create Invoice
+              </Button>
+            </Link>
           </div>
         </div>
 

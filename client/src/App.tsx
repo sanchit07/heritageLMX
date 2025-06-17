@@ -18,6 +18,7 @@ import MapView from "@/pages/map-view";
 import AvailabilityView from "@/pages/availability-view";
 import SellingTermsPage from "@/pages/selling-terms";
 import InvoicePage from "@/pages/invoice";
+import CreateInvoicePage from "@/pages/create-invoice";
 import PlaceholderPage from "@/pages/placeholder";
 import NotFound from "@/pages/not-found";
 
@@ -44,6 +45,7 @@ function Router() {
       <Route path="/measure" component={() => <PlaceholderPage title="Measure" />} />
       <Route path="/content" component={() => <PlaceholderPage title="Content Suite" />} />
       <Route path="/invoice" component={InvoicePage} />
+      <Route path="/invoice/create" component={CreateInvoicePage} />
       <Route path="/manage-dsp" component={() => <PlaceholderPage title="Manage DSP" />} />
       <Route path="/configure/selling-term" component={SellingTermsPage} />
       <Route path="/configure/:section" component={() => <PlaceholderPage title="Configuration" />} />
