@@ -4,9 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Plus, Trash2, FileText, Split } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { ArrowLeft, Plus, Trash2, FileText, Split, CalendarIcon, X } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
-import { format } from "date-fns";
+import { format, addMonths, startOfMonth, endOfMonth } from "date-fns";
 import { Link, useLocation } from "wouter";
 
 interface Campaign {
@@ -34,6 +37,15 @@ interface CustomFee {
   type: 'percentage' | 'absolute';
   value: number;
   appliesTo: 'media' | 'subtotal' | 'total';
+}
+
+interface InvoiceSplit {
+  id: string;
+  invoiceId: string;
+  startDate: Date;
+  endDate: Date;
+  amount: number;
+  notes: string;
 }
 
 // Mock campaign data - same as create-invoice
@@ -118,6 +130,12 @@ export default function InvoiceSummaryPage() {
     }
   ]);
 
+  // Split invoice state
+  const [showSplitInvoice, setShowSplitInvoice] = useState(false);
+  const [splitType, setSplitType] = useState<'monthly' | 'custom'>('monthly');
+  const [invoiceSplits, setInvoiceSplits] = useState<InvoiceSplit[]>([]);
+  const [baseInvoiceId] = useState("INV-202406-001");
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return format(date, "MMM dd, yyyy");
@@ -142,6 +160,77 @@ export default function InvoiceSummaryPage() {
 
   const removeCustomFee = (id: string) => {
     setCustomFees(fees => fees.filter(fee => fee.id !== id));
+  };
+
+  // Split invoice functions
+  const generateMonthlySplits = () => {
+    const campaignStart = new Date(Math.min(...selectedCampaigns.map(c => new Date(c.startDate).getTime())));
+    const campaignEnd = new Date(Math.max(...selectedCampaigns.map(c => new Date(c.endDate).getTime())));
+    
+    const splits: InvoiceSplit[] = [];
+    let currentDate = startOfMonth(campaignStart);
+    let splitIndex = 0;
+    
+    while (currentDate <= campaignEnd) {
+      const monthEnd = endOfMonth(currentDate);
+      const endDate = monthEnd > campaignEnd ? campaignEnd : monthEnd;
+      
+      const split: InvoiceSplit = {
+        id: Date.now().toString() + splitIndex,
+        invoiceId: `${baseInvoiceId}-${String.fromCharCode(65 + splitIndex)}`,
+        startDate: currentDate,
+        endDate: endDate,
+        amount: 0,
+        notes: `Monthly invoice for ${format(currentDate, "MMMM yyyy")}`
+      };
+      
+      splits.push(split);
+      currentDate = addMonths(currentDate, 1);
+      currentDate = startOfMonth(currentDate);
+      splitIndex++;
+    }
+    
+    // Distribute amount evenly
+    const amountPerSplit = Math.round(grandTotal / splits.length);
+    splits.forEach((split, index) => {
+      split.amount = index === splits.length - 1 
+        ? grandTotal - (amountPerSplit * (splits.length - 1)) // Last split gets remainder
+        : amountPerSplit;
+    });
+    
+    setInvoiceSplits(splits);
+  };
+
+  const addCustomSplit = () => {
+    const splitIndex = invoiceSplits.length;
+    const newSplit: InvoiceSplit = {
+      id: Date.now().toString(),
+      invoiceId: `${baseInvoiceId}-${String.fromCharCode(65 + splitIndex)}`,
+      startDate: new Date(),
+      endDate: new Date(),
+      amount: 0,
+      notes: ''
+    };
+    setInvoiceSplits([...invoiceSplits, newSplit]);
+  };
+
+  const updateSplit = (id: string, field: keyof InvoiceSplit, value: any) => {
+    setInvoiceSplits(splits => splits.map(split => 
+      split.id === id ? { ...split, [field]: value } : split
+    ));
+  };
+
+  const removeSplit = (id: string) => {
+    setInvoiceSplits(splits => splits.filter(split => split.id !== id));
+  };
+
+  const initializeSplitInvoice = () => {
+    if (splitType === 'monthly') {
+      generateMonthlySplits();
+    } else {
+      setInvoiceSplits([]);
+    }
+    setShowSplitInvoice(true);
   };
 
   // Calculate totals
@@ -179,6 +268,10 @@ export default function InvoiceSummaryPage() {
     }, 0);
 
   const grandTotal = beforeTotalFees + totalFees;
+
+  // Calculate split totals
+  const totalSplitAmount = invoiceSplits.reduce((total, split) => total + split.amount, 0);
+  const remainingAmount = grandTotal - totalSplitAmount;
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -465,7 +558,11 @@ export default function InvoiceSummaryPage() {
 
             {/* Action Buttons */}
             <div className="flex justify-end gap-4">
-              <Button variant="outline" className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                className="flex items-center gap-2"
+                onClick={initializeSplitInvoice}
+              >
                 <Split className="w-4 h-4" />
                 Split Invoice
               </Button>
@@ -477,6 +574,225 @@ export default function InvoiceSummaryPage() {
           </div>
         </div>
       </div>
+
+      {/* Split Invoice Panel */}
+      {showSplitInvoice && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50">
+          <div className="absolute right-0 top-0 h-full w-96 bg-white shadow-xl">
+            <div className="flex flex-col h-full">
+              <div className="flex items-center justify-between p-4 border-b">
+                <h2 className="text-lg font-semibold">Split Invoice</h2>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setShowSplitInvoice(false)}
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+              
+              <div className="flex-1 p-4 space-y-6 overflow-y-auto">
+                {/* Split Type Selection */}
+                <div>
+                  <Label className="text-sm font-medium">Split Type</Label>
+                  <Select value={splitType} onValueChange={(value: 'monthly' | 'custom') => setSplitType(value)}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="monthly">Monthly</SelectItem>
+                      <SelectItem value="custom">Custom Range</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Generate Monthly Splits Button */}
+                {splitType === 'monthly' && invoiceSplits.length === 0 && (
+                  <Button 
+                    onClick={generateMonthlySplits}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    Generate Monthly Splits
+                  </Button>
+                )}
+
+                {/* Add Custom Split Button */}
+                {splitType === 'custom' && (
+                  <Button 
+                    onClick={addCustomSplit}
+                    className="w-full flex items-center gap-2"
+                    variant="outline"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Split
+                  </Button>
+                )}
+
+                {/* Invoice Splits List */}
+                {invoiceSplits.length > 0 && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-medium">Invoice Splits</h3>
+                      {splitType === 'custom' && (
+                        <Button onClick={addCustomSplit} size="sm" variant="outline">
+                          <Plus className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+
+                    {invoiceSplits.map((split, index) => (
+                      <div key={split.id} className="border rounded-lg p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="text-sm font-medium text-red-600">{split.invoiceId}</div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeSplit(split.id)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+
+                        {/* Date Range */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs">Start Date</Label>
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button variant="outline" className="w-full justify-start text-left font-normal text-xs">
+                                  <CalendarIcon className="mr-2 h-3 w-3" />
+                                  {format(split.startDate, "MMM dd, yyyy")}
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-auto p-0">
+                                <CalendarComponent
+                                  mode="single"
+                                  selected={split.startDate}
+                                  onSelect={(date) => date && updateSplit(split.id, 'startDate', date)}
+                                  initialFocus
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          </div>
+                          
+                          <div>
+                            <Label className="text-xs">End Date</Label>
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button variant="outline" className="w-full justify-start text-left font-normal text-xs">
+                                  <CalendarIcon className="mr-2 h-3 w-3" />
+                                  {format(split.endDate, "MMM dd, yyyy")}
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-auto p-0">
+                                <CalendarComponent
+                                  mode="single"
+                                  selected={split.endDate}
+                                  onSelect={(date) => date && updateSplit(split.id, 'endDate', date)}
+                                  initialFocus
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          </div>
+                        </div>
+
+                        {/* Amount */}
+                        <div>
+                          <Label className="text-xs">Split Amount (MYR)</Label>
+                          <Input
+                            type="number"
+                            value={split.amount}
+                            onChange={(e) => updateSplit(split.id, 'amount', parseFloat(e.target.value) || 0)}
+                            placeholder="0"
+                            className="mt-1"
+                          />
+                        </div>
+
+                        {/* Notes */}
+                        <div>
+                          <Label className="text-xs">Notes</Label>
+                          <Textarea
+                            value={split.notes}
+                            onChange={(e) => updateSplit(split.id, 'notes', e.target.value)}
+                            placeholder="Add notes for this split..."
+                            className="mt-1 min-h-[60px]"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Split Summary */}
+                {invoiceSplits.length > 0 && (
+                  <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                    <h3 className="text-sm font-medium">Split Summary</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>Original Total:</span>
+                        <span className="font-medium">MYR {grandTotal.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Split Total:</span>
+                        <span className="font-medium">MYR {totalSplitAmount.toLocaleString()}</span>
+                      </div>
+                      <Separator />
+                      <div className="flex justify-between">
+                        <span>Remaining:</span>
+                        <span className={`font-medium ${remainingAmount === 0 ? 'text-green-600' : remainingAmount > 0 ? 'text-red-600' : 'text-orange-600'}`}>
+                          MYR {remainingAmount.toLocaleString()}
+                        </span>
+                      </div>
+                      {remainingAmount !== 0 && (
+                        <div className="text-xs text-gray-600">
+                          {remainingAmount > 0 ? 'Amount still needs to be distributed' : 'Split amount exceeds total'}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Preview */}
+                {invoiceSplits.length > 0 && (
+                  <div className="border rounded-lg p-4">
+                    <h3 className="text-sm font-medium mb-3">Invoice Preview</h3>
+                    <div className="space-y-2">
+                      {invoiceSplits.map((split) => (
+                        <div key={split.id} className="flex justify-between items-center text-sm">
+                          <div>
+                            <div className="font-medium text-red-600">{split.invoiceId}</div>
+                            <div className="text-xs text-gray-500">
+                              {format(split.startDate, "MMM dd")} - {format(split.endDate, "MMM dd, yyyy")}
+                            </div>
+                          </div>
+                          <div className="font-medium">MYR {split.amount.toLocaleString()}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t p-4 flex justify-between gap-3">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowSplitInvoice(false)}
+                  className="flex-1"
+                >
+                  Back
+                </Button>
+                <Button 
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                  disabled={invoiceSplits.length === 0 || remainingAmount !== 0}
+                >
+                  Save Splits
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
