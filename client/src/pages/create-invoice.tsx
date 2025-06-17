@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Search, Filter, Settings, ArrowLeft, CalendarIcon, X } from "lucide-react";
+import { Search, Filter, Settings, ArrowLeft, CalendarIcon, X, ChevronDown, Check } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { format } from "date-fns";
 import { Link } from "wouter";
@@ -16,6 +16,7 @@ interface Campaign {
   id: string;
   name: string;
   type: "traditional" | "programmatic";
+  dealType?: "Programmatic Guaranteed" | "Preferred Deal" | "Private Auction" | "Evergreen PMP" | "Open Auction";
   brand: string;
   startDate: string;
   endDate: string;
@@ -43,7 +44,6 @@ const mockCampaigns: Campaign[] = [
     reach: 2500000,
     cpm: 15.5,
     cps: 0.85,
-    dsp: "Google DV360",
     buyer: "MediaCorp",
     agency: "WPP Group"
   },
@@ -51,6 +51,7 @@ const mockCampaigns: Campaign[] = [
     id: "CAM-002", 
     name: "Tech Product Launch",
     type: "programmatic",
+    dealType: "Programmatic Guaranteed",
     brand: "Samsung",
     startDate: "2025-05-15",
     endDate: "2025-07-15",
@@ -75,7 +76,6 @@ const mockCampaigns: Campaign[] = [
     reach: 6800000,
     cpm: 18.2,
     cps: 1.12,
-    dsp: "Amazon DSP",
     buyer: "Omnicom",
     agency: "Havas"
   },
@@ -83,6 +83,7 @@ const mockCampaigns: Campaign[] = [
     id: "CAM-004",
     name: "Spring Automotive Show",
     type: "programmatic",
+    dealType: "Private Auction",
     brand: "Toyota",
     startDate: "2025-03-01",
     endDate: "2025-05-31",
@@ -107,9 +108,59 @@ const mockCampaigns: Campaign[] = [
     reach: 8500000,
     cpm: 22.1,
     cps: 1.45,
-    dsp: "Microsoft Advertising",
     buyer: "Zenith Media",
     agency: "Ogilvy"
+  },
+  {
+    id: "CAM-006",
+    name: "Gaming Console Launch",
+    type: "programmatic",
+    dealType: "Preferred Deal",
+    brand: "Sony",
+    startDate: "2025-04-01",
+    endDate: "2025-06-30",
+    totalCost: 195000,
+    status: "active",
+    reach: 3200000,
+    cpm: 13.8,
+    cps: 0.89,
+    dsp: "Google DV360",
+    buyer: "Mindshare",
+    agency: "GroupM"
+  },
+  {
+    id: "CAM-007",
+    name: "Energy Drink Promotion",
+    type: "programmatic", 
+    dealType: "Open Auction",
+    brand: "Red Bull",
+    startDate: "2025-07-01",
+    endDate: "2025-09-15",
+    totalCost: 85000,
+    status: "draft",
+    reach: 1800000,
+    cpm: 9.2,
+    cps: 0.67,
+    dsp: "Amazon DSP",
+    buyer: "Havas Media",
+    agency: "Havas"
+  },
+  {
+    id: "CAM-008",
+    name: "Luxury Watch Campaign",
+    type: "programmatic",
+    dealType: "Evergreen PMP",
+    brand: "Rolex",
+    startDate: "2025-01-01",
+    endDate: "2025-12-31",
+    totalCost: 980000,
+    status: "active",
+    reach: 5500000,
+    cpm: 28.5,
+    cps: 1.89,
+    dsp: "Microsoft Advertising",
+    buyer: "Wavemaker",
+    agency: "GroupM"
   }
 ];
 
@@ -121,6 +172,7 @@ export default function CreateInvoicePage() {
 
   // Filter states
   const [typeFilter, setTypeFilter] = useState<string[]>([]);
+  const [dealTypeFilter, setDealTypeFilter] = useState<string[]>([]);
   const [dspFilter, setDspFilter] = useState<string[]>([]);
   const [buyerFilter, setBuyerFilter] = useState<string[]>([]);
   const [brandFilter, setBrandFilter] = useState<string[]>([]);
@@ -143,6 +195,7 @@ export default function CreateInvoicePage() {
 
   // Get unique values for filters
   const uniqueTypes = Array.from(new Set(mockCampaigns.map(c => c.type)));
+  const uniqueDealTypes = Array.from(new Set(mockCampaigns.map(c => c.dealType).filter(Boolean))) as string[];
   const uniqueDsps = Array.from(new Set(mockCampaigns.map(c => c.dsp).filter(Boolean))) as string[];
   const uniqueBuyers = Array.from(new Set(mockCampaigns.map(c => c.buyer).filter(Boolean))) as string[];
   const uniqueBrands = Array.from(new Set(mockCampaigns.map(c => c.brand)));
@@ -156,6 +209,7 @@ export default function CreateInvoicePage() {
       campaign.id.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = typeFilter.length === 0 || typeFilter.includes(campaign.type);
+    const matchesDealType = dealTypeFilter.length === 0 || (campaign.dealType && dealTypeFilter.includes(campaign.dealType));
     const matchesDsp = dspFilter.length === 0 || (campaign.dsp && dspFilter.includes(campaign.dsp));
     const matchesBuyer = buyerFilter.length === 0 || (campaign.buyer && buyerFilter.includes(campaign.buyer));
     const matchesBrand = brandFilter.length === 0 || brandFilter.includes(campaign.brand);
@@ -170,7 +224,7 @@ export default function CreateInvoicePage() {
                    (campaignEnd >= customDateRange.from && campaignEnd <= customDateRange.to);
     }
 
-    return matchesSearch && matchesType && matchesDsp && matchesBuyer && matchesBrand && matchesAgency && matchesDate;
+    return matchesSearch && matchesType && matchesDealType && matchesDsp && matchesBuyer && matchesBrand && matchesAgency && matchesDate;
   });
 
   const handleCampaignSelect = (campaignId: string) => {
@@ -211,12 +265,84 @@ export default function CreateInvoicePage() {
 
   const clearAllFilters = () => {
     setTypeFilter([]);
+    setDealTypeFilter([]);
     setDspFilter([]);
     setBuyerFilter([]);
     setBrandFilter([]);
     setAgencyFilter([]);
     setDateFilter("all");
     setCustomDateRange({ from: undefined, to: undefined });
+  };
+
+  // Multi-select dropdown component
+  const MultiSelectDropdown = ({ 
+    label, 
+    options, 
+    selectedValues, 
+    onSelectionChange,
+    placeholder = "Select options..."
+  }: {
+    label: string;
+    options: string[];
+    selectedValues: string[];
+    onSelectionChange: (values: string[]) => void;
+    placeholder?: string;
+  }) => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    const toggleOption = (option: string) => {
+      if (selectedValues.includes(option)) {
+        onSelectionChange(selectedValues.filter(v => v !== option));
+      } else {
+        onSelectionChange([...selectedValues, option]);
+      }
+    };
+
+    const displayText = selectedValues.length === 0 
+      ? placeholder 
+      : selectedValues.length === 1 
+        ? selectedValues[0]
+        : `${selectedValues.length} selected`;
+
+    return (
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className="w-full justify-between text-left font-normal"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              <span className={selectedValues.length === 0 ? "text-gray-500" : ""}>
+                {displayText}
+              </span>
+              <ChevronDown className="h-4 w-4 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-full p-0" align="start">
+            <div className="max-h-60 overflow-y-auto">
+              {options.map((option) => (
+                <div
+                  key={option}
+                  className="flex items-center space-x-2 px-3 py-2 hover:bg-gray-50 cursor-pointer"
+                  onClick={() => toggleOption(option)}
+                >
+                  <div className="flex items-center space-x-2 flex-1">
+                    {selectedValues.includes(option) && (
+                      <Check className="h-4 w-4 text-blue-600" />
+                    )}
+                    <span className={`text-sm ${selectedValues.includes(option) ? 'font-medium' : ''}`}>
+                      {option}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
   };
 
   return (
@@ -480,131 +606,62 @@ export default function CreateInvoicePage() {
                 </Button>
               </div>
               
-              <div className="flex-1 p-4 space-y-6 overflow-y-auto">
-                {/* Type Filter */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">Type</label>
-                  <div className="space-y-2">
-                    {uniqueTypes.map((type) => (
-                      <div key={type} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`type-${type}`}
-                          checked={typeFilter.includes(type)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setTypeFilter([...typeFilter, type]);
-                            } else {
-                              setTypeFilter(typeFilter.filter(t => t !== type));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`type-${type}`} className="text-sm capitalize">
-                          {type}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="flex-1 p-4 space-y-4 overflow-y-auto">
+                {/* Campaign Type Filter */}
+                <MultiSelectDropdown
+                  label="Campaign Type"
+                  options={uniqueTypes.map(type => type.charAt(0).toUpperCase() + type.slice(1))}
+                  selectedValues={typeFilter.map(type => type.charAt(0).toUpperCase() + type.slice(1))}
+                  onSelectionChange={(values) => setTypeFilter(values.map(v => v.toLowerCase()))}
+                  placeholder="Select campaign types..."
+                />
+
+                {/* Deal Type Filter (for Programmatic) */}
+                {uniqueDealTypes.length > 0 && (
+                  <MultiSelectDropdown
+                    label="Deal Type"
+                    options={uniqueDealTypes}
+                    selectedValues={dealTypeFilter}
+                    onSelectionChange={setDealTypeFilter}
+                    placeholder="Select deal types..."
+                  />
+                )}
 
                 {/* DSP Filter */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">DSP</label>
-                  <div className="space-y-2 max-h-32 overflow-y-auto">
-                    {uniqueDsps.map((dsp) => (
-                      <div key={dsp} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`dsp-${dsp}`}
-                          checked={dspFilter.includes(dsp)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setDspFilter([...dspFilter, dsp]);
-                            } else {
-                              setDspFilter(dspFilter.filter(d => d !== dsp));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`dsp-${dsp}`} className="text-sm">
-                          {dsp}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <MultiSelectDropdown
+                  label="DSP"
+                  options={uniqueDsps}
+                  selectedValues={dspFilter}
+                  onSelectionChange={setDspFilter}
+                  placeholder="Select DSPs..."
+                />
 
                 {/* Buyer Filter */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">Buyer</label>
-                  <div className="space-y-2 max-h-32 overflow-y-auto">
-                    {uniqueBuyers.map((buyer) => (
-                      <div key={buyer} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`buyer-${buyer}`}
-                          checked={buyerFilter.includes(buyer)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setBuyerFilter([...buyerFilter, buyer]);
-                            } else {
-                              setBuyerFilter(buyerFilter.filter(b => b !== buyer));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`buyer-${buyer}`} className="text-sm">
-                          {buyer}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <MultiSelectDropdown
+                  label="Buyer"
+                  options={uniqueBuyers}
+                  selectedValues={buyerFilter}
+                  onSelectionChange={setBuyerFilter}
+                  placeholder="Select buyers..."
+                />
 
                 {/* Brand Filter */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">Brand</label>
-                  <div className="space-y-2 max-h-32 overflow-y-auto">
-                    {uniqueBrands.map((brand) => (
-                      <div key={brand} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`brand-${brand}`}
-                          checked={brandFilter.includes(brand)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setBrandFilter([...brandFilter, brand]);
-                            } else {
-                              setBrandFilter(brandFilter.filter(b => b !== brand));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`brand-${brand}`} className="text-sm">
-                          {brand}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <MultiSelectDropdown
+                  label="Brand"
+                  options={uniqueBrands}
+                  selectedValues={brandFilter}
+                  onSelectionChange={setBrandFilter}
+                  placeholder="Select brands..."
+                />
 
                 {/* Agency Filter */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">Agency</label>
-                  <div className="space-y-2 max-h-32 overflow-y-auto">
-                    {uniqueAgencies.map((agency) => (
-                      <div key={agency} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`agency-${agency}`}
-                          checked={agencyFilter.includes(agency)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setAgencyFilter([...agencyFilter, agency]);
-                            } else {
-                              setAgencyFilter(agencyFilter.filter(a => a !== agency));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`agency-${agency}`} className="text-sm">
-                          {agency}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <MultiSelectDropdown
+                  label="Agency"
+                  options={uniqueAgencies}
+                  selectedValues={agencyFilter}
+                  onSelectionChange={setAgencyFilter}
+                  placeholder="Select agencies..."
+                />
 
                 {/* Date Filter */}
                 <div>
