@@ -14,9 +14,10 @@ import { ViewButton } from "@/components/view-button";
 interface Schedule {
   id: string;
   dates: string;
+  timeSlots?: string[]; // Array of time slots like ["10 AM - 2 PM", "4 PM - 6 PM", "8 PM - 10 PM"]
   bonusType: string;
   sov: string;
-  adPlays: string;
+  adPlays: string; // This will be calculated based on SOV
   scheduleRateCard: string;
   discountedScheduleRateCard: string;
 }
@@ -94,6 +95,7 @@ export default function NegotiationPage() {
         {
           id: "1_1",
           dates: "Jul 25 - Jul 31, 2022",
+          timeSlots: ["10 AM - 2 PM", "4 PM - 6 PM", "8 PM - 10 PM"],
           bonusType: "SAB",
           sov: "NA",
           adPlays: "500-1000",
@@ -103,8 +105,9 @@ export default function NegotiationPage() {
         {
           id: "1_2",
           dates: "Aug 01 - Aug 07, 2022",
+          timeSlots: ["9 AM - 5 PM"],
           bonusType: "GB",
-          sov: "15%",
+          sov: "15",
           adPlays: "3600",
           scheduleRateCard: "950.00",
           discountedScheduleRateCard: "760.00"
@@ -120,8 +123,9 @@ export default function NegotiationPage() {
         {
           id: "2_1",
           dates: "Aug 01 - Aug 31, 2022",
+          timeSlots: ["6 AM - 10 AM", "6 PM - 10 PM"],
           bonusType: "GB",
-          sov: "15%",
+          sov: "15",
           adPlays: "3600",
           scheduleRateCard: "920.00",
           discountedScheduleRateCard: "500.00"
@@ -231,20 +235,68 @@ export default function NegotiationPage() {
     }
   ];
 
-  // Helper function to get SOV based on bonus type
-  const getSOVForBonus = (bonusType: string) => {
+  // Available SOV percentages for dropdown
+  const sovOptions = [
+    { value: "5", label: "5%" },
+    { value: "10", label: "10%" },
+    { value: "15", label: "15%" },
+    { value: "20", label: "20%" },
+    { value: "25", label: "25%" },
+    { value: "30", label: "30%" },
+    { value: "35", label: "35%" },
+    { value: "40", label: "40%" },
+    { value: "45", label: "45%" },
+    { value: "50", label: "50%" }
+  ];
+
+  // Calculate Ad Plays based on SOV percentage
+  const calculateAdPlaysFromSOV = (sovPercentage: string, bonusType: string) => {
     if (bonusType === "SAB") {
-      return "NA";
+      return "500-1000"; // SAB has fixed range
     }
-    return bonusType === "GB" ? "15%" : "10%";
+    
+    const sov = parseInt(sovPercentage);
+    // Base calculation: assume 24 hours = 100% SOV, each hour = ~150 ad plays
+    const hoursPerDay = (sov / 100) * 24;
+    const adPlaysPerHour = 150;
+    const totalAdPlays = Math.round(hoursPerDay * adPlaysPerHour * 7); // Weekly calculation
+    
+    return totalAdPlays.toString();
   };
 
-  // Helper function to get Ad Plays based on bonus type
-  const getAdPlaysForBonus = (bonusType: string) => {
-    if (bonusType === "SAB") {
-      return "500-1000";
-    }
-    return bonusType === "GB" ? "3600" : "2400";
+  // Update schedule rate card based on SOV changes
+  const updateRateCardForSOV = (sovPercentage: string, baseRate: string) => {
+    const sov = parseInt(sovPercentage);
+    const base = parseFloat(baseRate.replace(/,/g, ''));
+    
+    // Rate adjustment factor based on SOV (higher SOV = higher rate)
+    const adjustmentFactor = 1 + (sov - 10) * 0.02; // 2% increase per percentage point above 10%
+    const newRate = Math.round(base * adjustmentFactor);
+    
+    return newRate.toFixed(2);
+  };
+
+  // Handle SOV change for a specific schedule
+  const handleSOVChange = (inventoryIndex: number, scheduleIndex: number, sovValue: string) => {
+    setInventoryData(prev => {
+      const newData = [...prev];
+      const schedule = newData[inventoryIndex].schedules[scheduleIndex];
+      
+      if (schedule.bonusType !== "SAB") {
+        schedule.sov = sovValue;
+        // Recalculate Ad Plays based on new SOV
+        schedule.adPlays = calculateAdPlaysFromSOV(sovValue, schedule.bonusType);
+        // Update rate cards based on SOV
+        schedule.scheduleRateCard = updateRateCardForSOV(sovValue, schedule.scheduleRateCard);
+        const discount = discountValues[inventoryIndex];
+        const discountType = discountTypes[inventoryIndex];
+        if (discount) {
+          const discountedPrice = calculateDiscountedPrice(schedule.scheduleRateCard, discount, discountType);
+          schedule.discountedScheduleRateCard = discountedPrice;
+        }
+      }
+      return newData;
+    });
   };
 
   // Handle bonus type change for a specific schedule
@@ -253,7 +305,14 @@ export default function NegotiationPage() {
       const newData = [...prev];
       const schedule = newData[inventoryIndex].schedules[scheduleIndex];
       schedule.bonusType = bonusType;
-      schedule.sov = getSOVForBonus(bonusType);
+      
+      if (bonusType === "SAB") {
+        schedule.sov = "NA";
+        schedule.adPlays = "500-1000";
+      } else {
+        schedule.sov = "15"; // Default to 15%
+        schedule.adPlays = calculateAdPlaysFromSOV("15", bonusType);
+      }
       schedule.adPlays = getAdPlaysForBonus(bonusType);
       return newData;
     });
