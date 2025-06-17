@@ -226,17 +226,17 @@ export default function CreateInvoicePage() {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center gap-4 mb-4">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Create Invoice</h1>
+              <p className="text-sm text-gray-600">Select campaigns to include in the invoice</p>
+            </div>
             <Link href="/invoice">
               <Button variant="ghost" size="sm">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Invoices
               </Button>
             </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Create Invoice</h1>
-              <p className="text-sm text-gray-600">Select campaigns to include in the invoice</p>
-            </div>
           </div>
         </div>
 
@@ -245,36 +245,8 @@ export default function CreateInvoicePage() {
 
         {/* Selection Summary */}
         <div className="bg-white px-6 py-4 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <div className="text-sm text-gray-600">
-              {selectedCampaigns.length} of {filteredCampaigns.length} campaigns selected
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center gap-2"
-              >
-                <Filter className="w-4 h-4" />
-                Filters
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowModifyTable(!showModifyTable)}
-                className="flex items-center gap-2"
-              >
-                <Settings className="w-4 h-4" />
-                Modify Table
-              </Button>
-              <Button 
-                className="bg-red-600 hover:bg-red-700 text-white"
-                disabled={selectedCampaigns.length === 0}
-              >
-                Create Invoice ({selectedCampaigns.length})
-              </Button>
-            </div>
+          <div className="text-sm text-gray-600">
+            {selectedCampaigns.length} of {filteredCampaigns.length} campaigns selected
           </div>
         </div>
 
@@ -291,6 +263,30 @@ export default function CreateInvoicePage() {
                 className="pl-10"
               />
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFilters(!showFilters)}
+              className="flex items-center gap-2"
+            >
+              <Filter className="w-4 h-4" />
+              Filters
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowModifyTable(!showModifyTable)}
+              className="flex items-center gap-2"
+            >
+              <Settings className="w-4 h-4" />
+              Modify Table
+            </Button>
+            <Button 
+              className="bg-red-600 hover:bg-red-700 text-white"
+              disabled={selectedCampaigns.length === 0}
+            >
+              Create Invoice ({selectedCampaigns.length})
+            </Button>
           </div>
         </div>
 
