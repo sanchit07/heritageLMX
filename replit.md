@@ -85,6 +85,13 @@ The build process creates optimized bundles for both client and server code, wit
   - Field visibility toggles for customizable invoice display
   - Professional invoice layout with MediaWorks branding
   - Complete workflow: Invoice → Create → Summary → Split → Finalize → PDF
+  - Comprehensive change history tracking with collapsible timeline interface
+  - Real-time change logging for status updates, custom fees, and field visibility modifications
+  - Interactive demo section for testing change tracking functionality
+  - Fold/unfold functionality for parent-child invoice relationships in main listing
+  - Actions dropdown menu with Edit, View History, Archive, and Delete options
+  - Visual parent-child relationship indicators with connecting lines and badges
+  - Enhanced invoice table with expandable/collapsible child invoice groups
 
 ## User Preferences
 

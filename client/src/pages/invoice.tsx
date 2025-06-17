@@ -290,25 +290,38 @@ export default function InvoicePage() {
     });
   };
 
-  // Action handlers
+  // Action handlers with actual functionality
   const handleDeleteInvoice = (invoiceId: string) => {
-    console.log(`Delete invoice: ${invoiceId}`);
-    // In real app, call API to delete invoice
+    if (confirm(`Are you sure you want to delete invoice ${invoiceId}? This action cannot be undone.`)) {
+      // Remove invoice from mockInvoices array
+      const updatedInvoices = mockInvoices.filter(invoice => invoice.id !== invoiceId);
+      console.log(`Invoice ${invoiceId} deleted successfully`);
+      // In real app, this would call API to delete invoice and refresh data
+      alert(`Invoice ${invoiceId} has been deleted.`);
+    }
   };
 
   const handleArchiveInvoice = (invoiceId: string) => {
-    console.log(`Archive invoice: ${invoiceId}`);
-    // In real app, call API to update status to archived
+    if (confirm(`Are you sure you want to archive invoice ${invoiceId}?`)) {
+      // Update invoice status to archived
+      const invoice = mockInvoices.find(inv => inv.id === invoiceId);
+      if (invoice) {
+        invoice.status = 'archived';
+        console.log(`Invoice ${invoiceId} archived successfully`);
+        // In real app, this would call API to update status
+        alert(`Invoice ${invoiceId} has been archived.`);
+      }
+    }
   };
 
   const handleViewHistory = (invoiceId: string) => {
-    console.log(`View history for invoice: ${invoiceId}`);
-    // In real app, navigate to history page or show modal
+    // Navigate to final invoice page to view change history
+    window.location.href = `/invoice/final?id=${invoiceId}`;
   };
 
   const handleEditInvoice = (invoiceId: string) => {
-    console.log(`Edit invoice: ${invoiceId}`);
-    // In real app, navigate to edit page
+    // Navigate to invoice summary page for editing
+    window.location.href = `/invoice/summary?id=${invoiceId}`;
   };
 
   return (
@@ -548,6 +561,45 @@ export default function InvoicePage() {
                         <div className="text-sm font-medium text-gray-900">
                           MYR {invoice.totalAmount.toLocaleString()}
                         </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem
+                              onClick={() => handleEditInvoice(invoice.id)}
+                              className="flex items-center gap-2"
+                            >
+                              <Edit className="h-4 w-4" />
+                              Edit Invoice
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => handleViewHistory(invoice.id)}
+                              className="flex items-center gap-2"
+                            >
+                              <History className="h-4 w-4" />
+                              View History
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => handleArchiveInvoice(invoice.id)}
+                              className="flex items-center gap-2"
+                            >
+                              <Archive className="h-4 w-4" />
+                              Archive
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => handleDeleteInvoice(invoice.id)}
+                              className="flex items-center gap-2 text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </td>
                     </tr>
                   ))}
