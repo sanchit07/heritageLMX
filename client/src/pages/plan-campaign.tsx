@@ -63,6 +63,8 @@ interface SiteSchedule {
   timeSlots: string[];
   spotsPerLoop: number;
   totalSpots: number;
+  isRoadblock?: boolean;
+  roadblockGroupId?: string;
 }
 
 export default function PlanCampaignPage() {
@@ -78,6 +80,8 @@ export default function PlanCampaignPage() {
   const [proposalPreferences, setProposalPreferences] = useState<ProposalPreferences | null>(null);
   const [viewMode, setViewMode] = useState<'map' | 'availability'>('map');
   const [availabilityZoom, setAvailabilityZoom] = useState<'hour' | 'day' | 'week' | 'month'>('day');
+  const [roadblockModeEnabled, setRoadblockModeEnabled] = useState(false);
+  const [roadblockGroupCounter, setRoadblockGroupCounter] = useState(1);
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   
@@ -242,7 +246,12 @@ export default function PlanCampaignPage() {
         playDays: scheduleData.selectedDays,
         timeSlots: scheduleData.timeSlots.map((slot: any) => slot.start),
         spotsPerLoop: 10,
-        totalSpots: scheduleData.timeSlots.length * scheduleData.selectedDays.length * 30
+        totalSpots: scheduleData.timeSlots.length * scheduleData.selectedDays.length * 30,
+        // Add roadblock properties if roadblock mode is enabled
+        ...(roadblockModeEnabled && {
+          isRoadblock: true,
+          roadblockGroupId: `RB-GROUP-${roadblockGroupCounter}`
+        })
       };
 
       setSelectedSites(prev => prev.map(site => 
@@ -250,6 +259,14 @@ export default function PlanCampaignPage() {
           ? { ...site, schedules: [...site.schedules, newSchedule] }
           : site
       ));
+      
+      // Increment roadblock group counter for next group if this is the first roadblock schedule
+      if (roadblockModeEnabled) {
+        const totalRoadblockSchedules = selectedSites.flatMap(s => s.schedules).filter(sch => sch.isRoadblock).length;
+        if (totalRoadblockSchedules === 0) {
+          setRoadblockGroupCounter(prev => prev + 1);
+        }
+      }
       
       setSelectedSiteForSchedule(null);
     }
@@ -1047,6 +1064,17 @@ export default function PlanCampaignPage() {
                   {/* Digital Sites Section */}
                   {scheduleStep === 1 && (
                     <div className="mb-8">
+                      {/* Roadblock Toggle */}
+                      <div className="flex items-center gap-2 mb-4">
+                        <input
+                          type="checkbox"
+                          checked={roadblockModeEnabled}
+                          onChange={(e) => setRoadblockModeEnabled(e.target.checked)}
+                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                        <label className="text-sm text-gray-700 font-medium">Enable Roadblock Scheduling</label>
+                      </div>
+                      
                       <h3 className="text-lg font-semibold mb-4">Digital</h3>
                     
                     <div className="space-y-6">
@@ -1149,6 +1177,11 @@ export default function PlanCampaignPage() {
                                     <div className="text-sm text-gray-600">
                                       Play days: {schedule.playDays.join(', ')}
                                     </div>
+                                    {schedule.isRoadblock && (
+                                      <div className="text-xs text-blue-600 font-medium mt-1">
+                                        🚧 Roadblock - Group {schedule.roadblockGroupId}
+                                      </div>
+                                    )}
                                     {/* Schedule visualization */}
                                     <div className="mt-3 grid grid-cols-24 gap-px">
                                       {Array.from({ length: 24 }, (_, i) => (
@@ -1282,6 +1315,11 @@ export default function PlanCampaignPage() {
                                       <div className="text-sm text-gray-600">
                                         Play days: {schedule.playDays.join(', ')}
                                       </div>
+                                      {schedule.isRoadblock && (
+                                        <div className="text-xs text-blue-600 font-medium mt-1">
+                                          🚧 Roadblock - Group {schedule.roadblockGroupId}
+                                        </div>
+                                      )}
                                     </div>
                                   ))}
                                 </div>
