@@ -122,6 +122,17 @@ The build process creates optimized bundles for both client and server code, wit
   - Displayed confidence percentages (85-99%) and source attribution for verified logs
   - Integrated CMS sync button with blue styling in control bar (schedules view only)
   - Added date formatting and comprehensive status information for each schedule entry
+- June 19, 2025. Implemented Roadblock Scheduling System in Plan Campaign:
+  - Added roadblock mode toggle in Step 1 of campaign scheduling with visual UI controls
+  - Extended SiteSchedule interface with isRoadblock and roadblockGroupId properties
+  - Implemented roadblock group management with automatic ID generation and site grouping
+  - Added overlap detection logic to identify conflicting time slots between roadblock groups
+  - Enhanced Schedule Dialog with roadblock configuration section including group selection
+  - Created roadblock groups summary display in proposal estimation with visual indicators
+  - Added warning tooltips for schedule overlaps with existing roadblock groups
+  - Implemented visual roadblock indicators (🚧 emoji) in schedule cards throughout the UI
+  - Enhanced ScheduleData interface to support roadblock metadata and group associations
+  - Added getRoadblockGroups helper function for state management and group organization
 
 ## User Preferences
 
