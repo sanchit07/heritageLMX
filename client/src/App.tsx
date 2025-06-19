@@ -13,7 +13,7 @@ import ReviewCampaignPage from "@/pages/review-campaign";
 import DeliverySummaryPage from "@/pages/delivery-summary";
 import ProofOfPlayPage from "@/pages/proof-of-play";
 import ProposalPage from "@/pages/proposal";
-import NegotiationPage from "@/pages/negotiation-schedule-based";
+import OptimisePage from "@/pages/negotiation-schedule-based";
 import MapView from "@/pages/map-view";
 import AvailabilityView from "@/pages/availability-view";
 import SellingTermsPage from "@/pages/selling-terms";
@@ -33,8 +33,8 @@ function Router() {
       <Route path="/campaigns/review/:id" component={ReviewCampaignPage} />
       <Route path="/campaigns/delivery-summary/:id" component={DeliverySummaryPage} />
       <Route path="/campaigns/proof-of-play/:id" component={ProofOfPlayPage} />
-      <Route path="/negotiation" component={NegotiationPage} />
-      <Route path="/negotiation/schedule-based" component={NegotiationPage} />
+      <Route path="/optimise" component={OptimisePage} />
+      <Route path="/optimise/schedule-based" component={OptimisePage} />
       <Route path="/map-view" component={MapView} />
       <Route path="/availability-view" component={AvailabilityView} />
       <Route path="/registry" component={RegistryPage} />

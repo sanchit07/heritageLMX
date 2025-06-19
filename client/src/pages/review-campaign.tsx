@@ -186,9 +186,9 @@ export default function ReviewCampaignPage() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 {/* Primary Actions */}
-                <DropdownMenuItem onClick={() => setLocation("/negotiation")}>
+                <DropdownMenuItem onClick={() => setLocation("/optimise/schedule-based")}>
                   <MessageSquare className="w-4 h-4 mr-2" />
-                  Negotiation
+                  Optimise
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setLocation("/deals/plan-campaign")}>
                   <RotateCcw className="w-4 h-4 mr-2" />
