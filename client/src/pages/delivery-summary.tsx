@@ -399,6 +399,30 @@ export default function DeliverySummaryPage() {
                         <div className="text-sm font-medium text-gray-900">{schedule.period}</div>
                         <div className="text-xs text-gray-500">{schedule.creative} • {schedule.inventoryName}</div>
                         <div className="text-xs text-gray-500">{schedule.location}</div>
+                        
+                        {/* CMS Status Display */}
+                        {(() => {
+                          const cmsLog = cmsLogs.get(schedule.id);
+                          if (cmsLog) {
+                            if (cmsLog.matched) {
+                              const matchedDate = new Date(cmsLog.matchedAt);
+                              return (
+                                <div className="flex items-center mt-1 text-xs text-gray-500">
+                                  <CheckCircle className="w-3 h-3 text-green-500 mr-1" />
+                                  <span>CMS Verified • {cmsLog.source.charAt(0).toUpperCase() + cmsLog.source.slice(1)} • {matchedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} • Confidence: {cmsLog.confidence}%</span>
+                                </div>
+                              );
+                            } else {
+                              return (
+                                <div className="flex items-center mt-1 text-xs text-gray-500">
+                                  <XCircle className="w-3 h-3 text-red-500 mr-1" />
+                                  <span>No CMS Match • {cmsLog.source.charAt(0).toUpperCase() + cmsLog.source.slice(1)}</span>
+                                </div>
+                              );
+                            }
+                          }
+                          return null;
+                        })()}
                       </div>
                     </div>
                   </td>
