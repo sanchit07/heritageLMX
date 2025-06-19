@@ -9,95 +9,126 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Search, Filter, Download, Camera, Calendar, Clock, MapPin, Eye, CheckCircle, XCircle, Trash2, Edit, MoreHorizontal, Upload, RefreshCw, AlertTriangle, Image as ImageIcon } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ArrowLeft, Search, Filter, Download, Camera, Calendar, Clock, MapPin, Eye, CheckCircle, XCircle, Trash2, Edit, MoreHorizontal, Upload, RefreshCw, AlertTriangle, Image as ImageIcon, Info } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import type { ProofOfPlay } from "@shared/schema";
 
-interface ProofOfPlayData extends ProofOfPlay {
+interface ProofOfPlayData {
   id: number;
+  campaignId: number;
+  inventoryId: number;
+  inventoryName: string;
+  creativeId: string;
+  creativeName: string;
+  scheduleId: string;
+  schedulePeriod: string;
   imageUrl: string;
   capturedAt: string;
   status: "pending" | "approved" | "rejected";
-  inventoryName: string;
-  creativeName: string;
-  schedulePeriod: string;
   location: string;
   approvedBy?: string;
   rejectedBy?: string;
   rejectionReason?: string;
   notes?: string;
+  isAutoMapped?: boolean;
+  lastModified?: string;
+  approvedAt?: string;
+  rejectedAt?: string;
 }
 
-export default function ProofOfPlayPage() {
+export default function ProofOfPlayManagement() {
   const params = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const campaignId = params.id;
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
   const [timeFilter, setTimeFilter] = useState("all");
   const [inventoryFilter, setInventoryFilter] = useState("all");
   const [creativeFilter, setCreativeFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("newest");
   const [selectedImages, setSelectedImages] = useState<number[]>([]);
   const [showBulkActions, setShowBulkActions] = useState(false);
   const [showImageDetails, setShowImageDetails] = useState<ProofOfPlayData | null>(null);
   const [showRemappingDialog, setShowRemappingDialog] = useState<ProofOfPlayData | null>(null);
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const [showWebcamPreview, setShowWebcamPreview] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [showBulkConfirm, setShowBulkConfirm] = useState<{ action: string; count: number } | null>(null);
 
-  // Mock data for demonstration - in real app, this would come from API
-  const mockProofOfPlayData: ProofOfPlayData[] = [
+  // Real API integration for proof of play data
+  const { data: proofOfPlayData = [], isLoading } = useQuery(
+    ["proof-of-play", campaignId],
+    () => fetch(`/api/proof-of-play?campaignId=${campaignId}`).then(res => res.json()),
     {
-      id: 1,
-      campaignId: 1,
-      inventoryId: 1,
-      inventoryName: "Plus Street Tower",
-      creativeId: "CR001",
-      creativeName: "Summer Campaign Creative",
-      scheduleId: "SCH001", 
-      schedulePeriod: "Jun 15 - Jun 30, 2025",
-      imageUrl: "/api/placeholder/400/300",
-      capturedAt: "2025-06-15T08:30:00Z",
-      status: "pending",
-      location: "Downtown Plaza, Kuala Lumpur",
-      notes: "",
-    },
-    {
-      id: 2,
-      campaignId: 1,
-      inventoryId: 2,
-      inventoryName: "Digital Billboard Alpha",
-      creativeId: "CR001",
-      creativeName: "Summer Campaign Creative",
-      scheduleId: "SCH002",
-      schedulePeriod: "Jun 15 - Jun 30, 2025", 
-      imageUrl: "/api/placeholder/400/300",
-      capturedAt: "2025-06-15T09:15:00Z",
-      status: "approved",
-      location: "Shopping Center, Petaling Jaya",
-      approvedBy: "John Manager",
-      notes: "Clear visibility, good quality display",
-    },
-    {
-      id: 3,
-      campaignId: 1,
-      inventoryId: 3,
-      inventoryName: "Highway Billboard Beta",
-      creativeId: "CR002",
-      creativeName: "Brand Awareness Campaign",
-      scheduleId: "SCH003",
-      schedulePeriod: "Jun 15 - Jun 30, 2025",
-      imageUrl: "/api/placeholder/400/300", 
-      capturedAt: "2025-06-15T10:45:00Z",
-      status: "rejected",
-      location: "NKVE Highway, Selangor",
-      rejectedBy: "Sarah Quality",
-      rejectionReason: "Creative not displaying correctly",
-      notes: "Technical issue with display",
-    },
-  ];
+      enabled: !!campaignId,
+      placeholderData: [
+        {
+          id: 1,
+          campaignId: parseInt(campaignId || "1"),
+          inventoryId: 1,
+          inventoryName: "Plus Street Tower",
+          creativeId: "CR001",
+          creativeName: "Summer Campaign Creative",
+          scheduleId: "SCH001", 
+          schedulePeriod: "Jun 15 - Jun 30, 2025",
+          imageUrl: "/api/placeholder/400/300",
+          capturedAt: "2025-06-15T08:30:00Z",
+          status: "pending" as const,
+          location: "Downtown Plaza, Kuala Lumpur",
+          notes: "",
+          isAutoMapped: true,
+          lastModified: "2025-06-15T08:30:00Z"
+        },
+        {
+          id: 2,
+          campaignId: parseInt(campaignId || "1"),
+          inventoryId: 2,
+          inventoryName: "Digital Billboard Alpha",
+          creativeId: "CR001",
+          creativeName: "Summer Campaign Creative",
+          scheduleId: "SCH002",
+          schedulePeriod: "Jun 15 - Jun 30, 2025", 
+          imageUrl: "/api/placeholder/400/300",
+          capturedAt: "2025-06-15T09:15:00Z",
+          status: "approved" as const,
+          location: "Shopping Center, Petaling Jaya",
+          approvedBy: "John Manager",
+          notes: "Clear visibility, good quality display",
+          isAutoMapped: false,
+          lastModified: "2025-06-15T10:00:00Z"
+        },
+        {
+          id: 3,
+          campaignId: parseInt(campaignId || "1"),
+          inventoryId: 3,
+          inventoryName: "Highway Billboard Beta",
+          creativeId: "CR002",
+          creativeName: "Brand Awareness Campaign",
+          scheduleId: "SCH003",
+          schedulePeriod: "Jun 15 - Jun 30, 2025",
+          imageUrl: "/api/placeholder/400/300", 
+          capturedAt: "2025-06-15T10:45:00Z",
+          status: "rejected" as const,
+          location: "NKVE Highway, Selangor",
+          rejectedBy: "Sarah Quality",
+          rejectionReason: "Creative not displaying correctly",
+          notes: "Technical issue with display",
+          isAutoMapped: true,
+          lastModified: "2025-06-15T11:30:00Z"
+        }
+      ]
+    }
+  );
 
-  // Filter and search logic
-  const filteredData = mockProofOfPlayData.filter(item => {
+  // Enhanced filter and search logic with date/time filtering
+  const filteredData = proofOfPlayData.filter(item => {
     const matchesSearch = item.inventoryName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.creativeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.location.toLowerCase().includes(searchTerm.toLowerCase());
@@ -106,8 +137,163 @@ export default function ProofOfPlayPage() {
     const matchesInventory = inventoryFilter === "all" || item.inventoryName === inventoryFilter;
     const matchesCreative = creativeFilter === "all" || item.creativeName === creativeFilter;
     
-    return matchesSearch && matchesStatus && matchesInventory && matchesCreative;
+    // Date filtering
+    const capturedDate = new Date(item.capturedAt);
+    const now = new Date();
+    let matchesDate = true;
+    
+    if (dateFilter === "today") {
+      matchesDate = capturedDate.toDateString() === now.toDateString();
+    } else if (dateFilter === "last7days") {
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      matchesDate = capturedDate >= sevenDaysAgo;
+    } else if (dateFilter === "thisMonth") {
+      matchesDate = capturedDate.getMonth() === now.getMonth() && capturedDate.getFullYear() === now.getFullYear();
+    }
+    
+    // Time filtering
+    const capturedHour = capturedDate.getHours();
+    let matchesTime = true;
+    
+    if (timeFilter === "morning") {
+      matchesTime = capturedHour >= 6 && capturedHour < 12;
+    } else if (timeFilter === "afternoon") {
+      matchesTime = capturedHour >= 12 && capturedHour < 18;
+    } else if (timeFilter === "evening") {
+      matchesTime = capturedHour >= 18 || capturedHour < 6;
+    }
+    
+    return matchesSearch && matchesStatus && matchesInventory && matchesCreative && matchesDate && matchesTime;
+  }).sort((a, b) => {
+    if (sortBy === "newest") {
+      return new Date(b.capturedAt).getTime() - new Date(a.capturedAt).getTime();
+    } else if (sortBy === "status") {
+      return a.status.localeCompare(b.status);
+    }
+    return 0;
   });
+
+  // API mutations for approval/rejection actions
+  const approveImageMutation = useMutation(
+    (data: { id: number; approvedBy: string }) =>
+      fetch(`/api/proof-of-play/${data.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'approved', approvedBy: data.approvedBy })
+      }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['proof-of-play', campaignId]);
+        toast({ title: "Success", description: "Image approved successfully." });
+      },
+      onError: () => {
+        toast({ title: "Error", description: "Failed to approve image.", variant: "destructive" });
+      }
+    }
+  );
+
+  const rejectImageMutation = useMutation(
+    (data: { id: number; rejectedBy: string; rejectionReason: string }) =>
+      fetch(`/api/proof-of-play/${data.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          status: 'rejected', 
+          rejectedBy: data.rejectedBy, 
+          rejectionReason: data.rejectionReason 
+        })
+      }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['proof-of-play', campaignId]);
+        toast({ title: "Success", description: "Image rejected successfully." });
+      },
+      onError: () => {
+        toast({ title: "Error", description: "Failed to reject image.", variant: "destructive" });
+      }
+    }
+  );
+
+  const remapImageMutation = useMutation(
+    (data: { 
+      id: number; 
+      inventoryName: string; 
+      creativeName: string; 
+      schedulePeriod: string; 
+      notes: string; 
+    }) =>
+      fetch(`/api/proof-of-play/${data.id}/remap`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['proof-of-play', campaignId]);
+        toast({ title: "Success", description: "Remapping saved successfully." });
+        setShowRemappingDialog(null);
+      },
+      onError: () => {
+        toast({ title: "Error", description: "Failed to save remapping.", variant: "destructive" });
+      }
+    }
+  );
+
+  const webcamSyncMutation = useMutation(
+    () => fetch(`/api/webcam-sync?campaignId=${campaignId}`, { method: 'POST' }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['proof-of-play', campaignId]);
+        toast({ title: "Success", description: "Webcam sync completed successfully." });
+        setShowWebcamPreview(false);
+      },
+      onError: () => {
+        toast({ title: "Error", description: "Webcam sync failed.", variant: "destructive" });
+      }
+    }
+  );
+
+  // Enhanced action handlers
+  const handleApproveImage = (id: number) => {
+    approveImageMutation.mutate({ id, approvedBy: "Current User" });
+  };
+
+  const handleRejectImage = (id: number, reason: string) => {
+    rejectImageMutation.mutate({ id, rejectedBy: "Current User", rejectionReason: reason });
+  };
+
+  const handleBulkAction = (action: string) => {
+    setShowBulkConfirm({ action, count: selectedImages.length });
+  };
+
+  const confirmBulkAction = () => {
+    if (!showBulkConfirm) return;
+    
+    selectedImages.forEach(id => {
+      if (showBulkConfirm.action === "approve") {
+        approveImageMutation.mutate({ id, approvedBy: "Current User" });
+      } else if (showBulkConfirm.action === "reject") {
+        rejectImageMutation.mutate({ id, rejectedBy: "Current User", rejectionReason: "Bulk rejection" });
+      }
+    });
+    
+    setSelectedImages([]);
+    setShowBulkActions(false);
+    setShowBulkConfirm(null);
+  };
+
+  const handleWebcamSync = () => {
+    webcamSyncMutation.mutate();
+  };
+
+  // Export functions
+  const handleDownloadReport = () => {
+    window.open(`/api/proof-of-play/report.pdf?campaignId=${campaignId}`, '_blank');
+  };
+
+  const handleExportCSV = () => {
+    window.open(`/api/proof-of-play/export.csv?campaignId=${campaignId}`, '_blank');
+  };
 
   // File upload function
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -116,30 +302,9 @@ export default function ProofOfPlayPage() {
       const newFiles = Array.from(files);
       setUploadedImages(prev => [...prev, ...newFiles]);
       
-      // In real app, would upload files to server and create new proof of play entries
-      console.log("Files uploaded:", newFiles.map(f => f.name));
-      
       // Reset the input
       event.target.value = '';
     }
-  };
-
-  const handleBulkApproval = () => {
-    console.log("Bulk approving images:", selectedImages);
-    setSelectedImages([]);
-    setShowBulkActions(false);
-  };
-
-  const handleBulkRejection = () => {
-    console.log("Bulk rejecting images:", selectedImages);
-    setSelectedImages([]);
-    setShowBulkActions(false);
-  };
-
-  const handleBulkDelete = () => {
-    console.log("Bulk deleting images:", selectedImages);
-    setSelectedImages([]);
-    setShowBulkActions(false);
   };
 
   const getStatusBadge = (status: string) => {

@@ -1,0 +1,53 @@
+The current `proof-of-play.tsx` file is mostly complete but requires the following enhancements to align with our LMX PRD:
+
+1. **Integrate Live Webcam Sync**
+   - Replace the dummy Sync Webcam button with a real-time preview.
+   - Add logic to call the backend API `/api/webcam-sync?campaignId=xxx` (mock endpoint for now).
+   - Show a toast on sync success/failure.
+
+2. **Approval/Rejection Actions**
+   - Implement API integration for approving and rejecting PoP images.
+   - On "Approve", send `PUT /api/proof-of-play/{id}` with `{ status: "approved", approvedBy: "Current User" }`.
+   - On "Reject", send `{ status: "rejected", rejectedBy: "Current User", rejectionReason }`.
+   - Show toast and update UI immediately.
+
+3. **Save Remapping Changes**
+   - On Save Remapping, call `PUT /api/proof-of-play/{id}/remap` with:
+     ```json
+     {
+       "inventoryName": "...",
+       "creativeName": "...",
+       "schedulePeriod": "...",
+       "notes": "..."
+     }
+     ```
+
+4. **Replace Mock Data**
+   - Replace `mockProofOfPlayData` with real data from API:
+     ```ts
+     useQuery(["proof-of-play", campaignId], () => fetch(`/api/proof-of-play?campaignId=${campaignId}`).then(res => res.json()))
+     ```
+
+5. **Fix Filtering Logic**
+   - Enable date and time filters (currently defined but not used).
+   - Use capturedAt timestamp to support:
+     - Date filter (e.g. "Last 7 days", "This Month")
+     - Time filter (e.g. Morning, Afternoon, Evening)
+
+6. **Missing CMS Mapping Insight**
+   - Add a small badge or info icon in the image card (next to inventory name) that shows:
+     - Whether PoP is auto-mapped via CMS (Yes/No)
+     - If no match, allow remapping
+
+7. **Bulk Approval Confirmation**
+   - Before performing bulk actions, show a confirm dialog: “Are you sure you want to approve/reject/delete X images?”
+
+8. **Enhance UX**
+   - Allow users to sort by newest or status
+   - Highlight recently approved/rejected entries
+
+9. **Export Enhancements**
+   - Simulate `Download Report` by triggering `GET /api/proof-of-play/report.pdf?campaignId=xxx`
+   - For CSV, call `/api/proof-of-play/export.csv`
+
+🔁 Lastly, rename the component file to `proof-of-play-management.tsx` and update routing references if needed.
