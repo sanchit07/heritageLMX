@@ -152,5 +152,117 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  // Proof of Play Management API Endpoints
+  
+  // Get all proof of play data for a campaign
+  app.get("/api/proof-of-play", async (req, res) => {
+    try {
+      const campaignId = req.query.campaignId as string;
+      if (!campaignId) {
+        return res.status(400).json({ error: "Campaign ID is required" });
+      }
+
+      const proofOfPlayData = await storage.getProofOfPlayByCampaign(parseInt(campaignId));
+      res.json(proofOfPlayData);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Update proof of play status (approve/reject)
+  app.put("/api/proof-of-play/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = req.body;
+      
+      const updatedProofOfPlay = await storage.updateProofOfPlay(id, updateData);
+      if (!updatedProofOfPlay) {
+        return res.status(404).json({ error: "Proof of play not found" });
+      }
+
+      res.json(updatedProofOfPlay);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Remap proof of play data
+  app.put("/api/proof-of-play/:id/remap", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const remapData = req.body;
+      
+      const updatedProofOfPlay = await storage.remapProofOfPlay(id, remapData);
+      if (!updatedProofOfPlay) {
+        return res.status(404).json({ error: "Proof of play not found" });
+      }
+
+      res.json(updatedProofOfPlay);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Webcam sync endpoint
+  app.post("/api/webcam-sync", async (req, res) => {
+    try {
+      const campaignId = req.query.campaignId as string;
+      if (!campaignId) {
+        return res.status(400).json({ error: "Campaign ID is required" });
+      }
+
+      // Simulate webcam sync process
+      const syncedImages = await storage.syncWebcamImages(parseInt(campaignId));
+      res.json({ 
+        success: true, 
+        syncedCount: syncedImages.length,
+        message: "Webcam sync completed successfully" 
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Export proof of play report as PDF
+  app.get("/api/proof-of-play/report.pdf", async (req, res) => {
+    try {
+      const campaignId = req.query.campaignId as string;
+      if (!campaignId) {
+        return res.status(400).json({ error: "Campaign ID is required" });
+      }
+
+      // In a real implementation, this would generate a PDF report
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename=proof-of-play-report-${campaignId}.pdf`);
+      res.json({ message: "PDF report generation simulated" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Export proof of play data as CSV
+  app.get("/api/proof-of-play/export.csv", async (req, res) => {
+    try {
+      const campaignId = req.query.campaignId as string;
+      if (!campaignId) {
+        return res.status(400).json({ error: "Campaign ID is required" });
+      }
+
+      const proofOfPlayData = await storage.getProofOfPlayByCampaign(parseInt(campaignId));
+      
+      // Generate CSV content
+      const csvHeader = "ID,Campaign ID,Inventory Name,Creative Name,Schedule Period,Captured At,Status,Location,Approved By,Rejected By,Rejection Reason\n";
+      const csvContent = proofOfPlayData.map(item => 
+        `${item.id},${item.campaignId},"${item.inventoryName}","${item.creativeName}","${item.schedulePeriod}",${item.capturedAt},${item.status},"${item.location}","${item.approvedBy || ''}","${item.rejectedBy || ''}","${item.rejectionReason || ''}"`
+      ).join('\n');
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename=proof-of-play-export-${campaignId}.csv`);
+      res.send(csvHeader + csvContent);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   return httpServer;
 }

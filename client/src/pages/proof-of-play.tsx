@@ -63,7 +63,7 @@ export default function ProofOfPlayManagement() {
   const [showBulkConfirm, setShowBulkConfirm] = useState<{ action: string; count: number } | null>(null);
 
   // Real API integration for proof of play data
-  const { data: proofOfPlayData = [], isLoading } = useQuery(
+  const { data: proofOfPlayData = [], isLoading } = useQuery<ProofOfPlayData[]>(
     ["proof-of-play", campaignId],
     () => fetch(`/api/proof-of-play?campaignId=${campaignId}`).then(res => res.json()),
     {
@@ -174,26 +174,24 @@ export default function ProofOfPlayManagement() {
   });
 
   // API mutations for approval/rejection actions
-  const approveImageMutation = useMutation(
-    (data: { id: number; approvedBy: string }) =>
+  const approveImageMutation = useMutation({
+    mutationFn: (data: { id: number; approvedBy: string }) =>
       fetch(`/api/proof-of-play/${data.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'approved', approvedBy: data.approvedBy })
       }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['proof-of-play', campaignId]);
-        toast({ title: "Success", description: "Image approved successfully." });
-      },
-      onError: () => {
-        toast({ title: "Error", description: "Failed to approve image.", variant: "destructive" });
-      }
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['proof-of-play', campaignId] });
+      toast({ title: "Success", description: "Image approved successfully." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to approve image.", variant: "destructive" });
     }
-  );
+  });
 
-  const rejectImageMutation = useMutation(
-    (data: { id: number; rejectedBy: string; rejectionReason: string }) =>
+  const rejectImageMutation = useMutation({
+    mutationFn: (data: { id: number; rejectedBy: string; rejectionReason: string }) =>
       fetch(`/api/proof-of-play/${data.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -203,19 +201,17 @@ export default function ProofOfPlayManagement() {
           rejectionReason: data.rejectionReason 
         })
       }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['proof-of-play', campaignId]);
-        toast({ title: "Success", description: "Image rejected successfully." });
-      },
-      onError: () => {
-        toast({ title: "Error", description: "Failed to reject image.", variant: "destructive" });
-      }
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['proof-of-play', campaignId] });
+      toast({ title: "Success", description: "Image rejected successfully." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to reject image.", variant: "destructive" });
     }
-  );
+  });
 
-  const remapImageMutation = useMutation(
-    (data: { 
+  const remapImageMutation = useMutation({
+    mutationFn: (data: { 
       id: number; 
       inventoryName: string; 
       creativeName: string; 
@@ -227,31 +223,27 @@ export default function ProofOfPlayManagement() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['proof-of-play', campaignId]);
-        toast({ title: "Success", description: "Remapping saved successfully." });
-        setShowRemappingDialog(null);
-      },
-      onError: () => {
-        toast({ title: "Error", description: "Failed to save remapping.", variant: "destructive" });
-      }
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['proof-of-play', campaignId] });
+      toast({ title: "Success", description: "Remapping saved successfully." });
+      setShowRemappingDialog(null);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to save remapping.", variant: "destructive" });
     }
-  );
+  });
 
-  const webcamSyncMutation = useMutation(
-    () => fetch(`/api/webcam-sync?campaignId=${campaignId}`, { method: 'POST' }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(['proof-of-play', campaignId]);
-        toast({ title: "Success", description: "Webcam sync completed successfully." });
-        setShowWebcamPreview(false);
-      },
-      onError: () => {
-        toast({ title: "Error", description: "Webcam sync failed.", variant: "destructive" });
-      }
+  const webcamSyncMutation = useMutation({
+    mutationFn: () => fetch(`/api/webcam-sync?campaignId=${campaignId}`, { method: 'POST' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['proof-of-play', campaignId] });
+      toast({ title: "Success", description: "Webcam sync completed successfully." });
+      setShowWebcamPreview(false);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Webcam sync failed.", variant: "destructive" });
     }
-  );
+  });
 
   // Enhanced action handlers
   const handleApproveImage = (id: number) => {

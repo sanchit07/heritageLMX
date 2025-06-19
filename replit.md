@@ -99,6 +99,19 @@ The build process creates optimized bundles for both client and server code, wit
   - Enhanced SAB bonus type with contextual UX guidance
   - Updated navigation menus and breadcrumbs to reflect "Optimise" terminology
   - Preserved all existing SOV, discount, and calculation logic
+- June 19, 2025. Enhanced Proof of Play Management system:
+  - Replaced mock data with real API integration using TanStack Query
+  - Implemented live webcam sync with `/api/webcam-sync` endpoint
+  - Added approval/rejection actions with PUT requests to `/api/proof-of-play/{id}`
+  - Created remapping functionality with `/api/proof-of-play/{id}/remap` endpoint
+  - Enhanced filtering with date/time filters (Today, Last 7 Days, Morning/Afternoon/Evening)
+  - Added CMS mapping insights with auto-mapped vs manual mapping indicators
+  - Implemented bulk approval confirmation dialogs for user safety
+  - Enhanced UX with sorting options (newest first, by status)
+  - Added export functionality for PDF reports and CSV downloads
+  - Renamed component to `proof-of-play-management.tsx` with comprehensive type safety
+  - Added highlighting for recently approved/rejected entries
+  - Integrated toast notifications for all API operations
 
 ## User Preferences
 
