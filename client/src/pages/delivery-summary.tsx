@@ -7,19 +7,64 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-import { ArrowLeft, Search, Bell, User, Eye, Download, Calendar, MapPin, TrendingUp, Target, DollarSign, Percent, Image, Palette, MoreHorizontal, Camera, FileText } from "lucide-react";
+import { ArrowLeft, Search, Bell, User, Eye, Download, Calendar, MapPin, TrendingUp, Target, DollarSign, Percent, Image, Palette, MoreHorizontal, Camera, FileText, RefreshCw, CheckCircle, XCircle, Satellite } from "lucide-react";
 import { useLocation } from "wouter";
 import type { Campaign } from "@shared/schema";
+
+// CMS Log Interface
+interface CMSLog {
+  matched: boolean;
+  source: "xen" | "vistar" | "hivestack";
+  matchedAt: string; // ISO timestamp
+  confidence: number; // 0–100
+}
 
 export default function DeliverySummaryPage() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("inventories");
   const [reportView, setReportView] = useState("inventories");
+  const [cmsFilter, setCmsFilter] = useState("all");
+  const [cmsLogs, setCmsLogs] = useState<Map<number, CMSLog>>(new Map());
 
   const { data: campaigns } = useQuery<Campaign[]>({
     queryKey: ["/api/campaigns"],
   });
+
+  // Mock CMS Log Generator Function
+  const generateMockCMSLog = (scheduleId: number, schedulePeriod: string): CMSLog => {
+    const isMatched = Math.random() > 0.3; // 70% chance of matched: true
+    const sources = ["xen", "vistar", "hivestack"] as const;
+    const randomSource = sources[Math.floor(Math.random() * sources.length)];
+    
+    // Generate random date within schedule period
+    const [startDate] = schedulePeriod.split(" - ");
+    const baseDate = new Date(startDate + ", 2025");
+    const randomDays = Math.floor(Math.random() * 7);
+    const matchedDate = new Date(baseDate.getTime() + randomDays * 24 * 60 * 60 * 1000);
+    
+    return {
+      matched: isMatched,
+      source: randomSource,
+      matchedAt: matchedDate.toISOString(),
+      confidence: isMatched ? Math.floor(Math.random() * 15) + 85 : 0 // 85-99% confidence if matched
+    };
+  };
+
+  // CMS Sync Handler
+  const handleSyncCMSLogs = () => {
+    const newCmsLogs = new Map<number, CMSLog>();
+    
+    // Generate CMS logs for all schedules
+    deliveryData.inventories.forEach(inventory => {
+      inventory.schedules.forEach(schedule => {
+        const cmsLog = generateMockCMSLog(schedule.id, schedule.period);
+        newCmsLogs.set(schedule.id, cmsLog);
+      });
+    });
+    
+    setCmsLogs(newCmsLogs);
+  };
 
   // Enhanced delivery data with SOV metrics and creative-based reporting
   const deliveryData = {
@@ -161,10 +206,19 @@ export default function DeliverySummaryPage() {
     reportView === "creatives" ?
     deliveryData.creatives.filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase())) :
     deliveryData.inventories.flatMap(inv => 
-      inv.schedules.filter(schedule => 
-        schedule.creative.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        schedule.period.toLowerCase().includes(searchTerm.toLowerCase())
-      ).map(schedule => ({...schedule, inventoryName: inv.name, location: inv.location}))
+      inv.schedules.filter(schedule => {
+        const matchesSearch = schedule.creative.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            schedule.period.toLowerCase().includes(searchTerm.toLowerCase());
+        
+        // Apply CMS filter
+        if (cmsFilter === "all") return matchesSearch;
+        
+        const cmsLog = cmsLogs.get(schedule.id);
+        if (cmsFilter === "verified" && cmsLog?.matched) return matchesSearch;
+        if (cmsFilter === "no-match" && (!cmsLog || !cmsLog.matched)) return matchesSearch;
+        
+        return false;
+      }).map(schedule => ({...schedule, inventoryName: inv.name, location: inv.location}))
     );
 
   const renderInventoryView = () => (
@@ -538,6 +592,33 @@ export default function DeliverySummaryPage() {
                 <SelectItem value="creatives">By Creatives</SelectItem>
               </SelectContent>
             </Select>
+            {/* CMS Filter - only show in schedules view */}
+            {reportView === "schedules" && (
+              <Select value={cmsFilter} onValueChange={setCmsFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="CMS Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="verified">Verified Only</SelectItem>
+                  <SelectItem value="no-match">No Match</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+            
+            {/* Sync CMS Logs Button - only show in schedules view */}
+            {reportView === "schedules" && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="gap-2 text-blue-600 border-blue-600"
+                onClick={handleSyncCMSLogs}
+              >
+                <RefreshCw className="w-4 h-4" />
+                Sync CMS Logs
+              </Button>
+            )}
+            
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">

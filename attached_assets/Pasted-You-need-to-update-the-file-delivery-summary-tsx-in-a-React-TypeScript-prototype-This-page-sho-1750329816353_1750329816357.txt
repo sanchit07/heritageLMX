@@ -1,0 +1,74 @@
+You need to  update the file `delivery-summary.tsx` in a React + TypeScript prototype. This page shows campaign delivery metrics by Inventory, Creative, or Schedule.
+
+🎯 Objective:
+Simulate and display CMS playback logs for each schedule in the “Schedules” tab using mock logic. This is a prototype, so **do not connect to real CMS systems** like Xen or SSP systems like Vistar, or Hivestack.
+
+---
+
+📦 Implementation Steps:
+
+1. **Mock Playback Data**:
+   For each `schedule` inside `deliveryData.inventories[*].schedules`, enhance the object to include a new field:
+   ```ts
+   cmsLogs?: {
+     matched: boolean;
+     source: "xen" | "vistar" | "hivestack";
+     matchedAt: string; // ISO timestamp
+     confidence: number; // 0–100
+   };
+````
+
+Generate this with random logic:
+
+* 70% chance of `matched: true`
+* Random CMS source
+* Random `matchedAt` date within schedule period
+* Random confidence between 85–99%
+
+2. **UI Placement**:
+   In the **Schedules View** table, inside each row (schedule), add a small section beneath the creative/schedule label:
+
+   * If `cmsLogs.matched === true`:
+
+     ```
+     ✅ CMS Verified · Vistar · Jul 26, 2025 · Confidence: 93%
+     ```
+   * If `cmsLogs.matched === false`:
+
+     ```
+     ❌ No CMS Match · Navorei
+     ```
+
+   Use muted text styling (`text-xs text-gray-500`) and icons where helpful (e.g., ✅, ❌, 🛰️).
+
+3. **Sync Button (Prototype Only)**:
+   In the top control bar (where Download + View Select exists), add a new button:
+
+   ```
+   Sync CMS Logs
+   ```
+
+   * When clicked, simulate CMS sync for all schedules in `deliveryData.inventories[*].schedules`
+   * Use `setState()` to populate the `cmsLogs` field with mock data
+
+4. **Optional: Filter**:
+   If easy to implement, allow a dropdown to filter by CMS status:
+
+   * All
+   * Verified Only
+   * No Match
+
+---
+
+💡 Notes:
+
+* Do **not** use real APIs or backend calls.
+* All logic must be mocked in frontend memory.
+* Maintain the file’s current UI layout and styling.
+* Do **not** change Proof of Play (`proof-of-play.tsx`) logic.
+
+This feature is part of a visual prototype for client validation and does not require production-level integrations.
+
+---
+
+Let me know if you'd like a **sample `cmsLogs` generator function** too, or if we move on to **PoP–CMS drill-down integration** between both pages.
