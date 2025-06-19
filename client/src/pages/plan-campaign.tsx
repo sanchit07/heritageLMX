@@ -289,27 +289,27 @@ export default function PlanCampaignPage() {
   };
 
   const getRoadblockGroups = () => {
-    const groups = new Map<string, { id: string; sites: any[]; timeSlots: string[] }>();
+    const groups: { [key: string]: { id: string; sites: any[]; timeSlots: string[] } } = {};
     
     selectedSites.forEach(site => {
       site.schedules.forEach(schedule => {
         if (schedule.isRoadblock && schedule.roadblockGroupId) {
-          if (!groups.has(schedule.roadblockGroupId)) {
-            groups.set(schedule.roadblockGroupId, {
+          if (!groups[schedule.roadblockGroupId]) {
+            groups[schedule.roadblockGroupId] = {
               id: schedule.roadblockGroupId,
               sites: [],
               timeSlots: []
-            });
+            };
           }
           
-          const group = groups.get(schedule.roadblockGroupId)!;
+          const group = groups[schedule.roadblockGroupId];
           group.sites.push(site);
           group.timeSlots.push(...schedule.timeSlots);
         }
       });
     });
     
-    return Array.from(groups.values());
+    return Object.values(groups);
   };
 
   const handleFilterApply = (filterData: any) => {
