@@ -82,6 +82,8 @@ export default function PlanCampaignPage() {
   const [availabilityZoom, setAvailabilityZoom] = useState<'hour' | 'day' | 'week' | 'month'>('day');
   const [roadblockModeEnabled, setRoadblockModeEnabled] = useState(false);
   const [roadblockGroupCounter, setRoadblockGroupCounter] = useState(1);
+  const [sovConflictData, setSovConflictData] = useState<any>(null);
+  const [showConflictDialog, setShowConflictDialog] = useState(false);
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   
@@ -95,6 +97,65 @@ export default function PlanCampaignPage() {
     category: "Food & Drink",
     subCategory: "Italian Cuisine",
     targetAudience: []
+  });
+
+  // Mock existing bookings data for SOV conflict detection
+  const [existingBookings] = useState<Record<number, Array<{
+    id: string;
+    campaignName: string;
+    startDate: string;
+    endDate: string;
+    timeSlots: string[];
+    days: string[];
+    sovPercentage: number;
+    status: 'confirmed' | 'pending';
+  }>>>({
+    1: [ // Digital LED Times Square
+      {
+        id: 'CAMP-001',
+        campaignName: 'Nike Summer Collection',
+        startDate: '2025-06-01',
+        endDate: '2025-06-30',
+        timeSlots: ['06:00', '07:00', '08:00', '09:00', '10:00'],
+        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        sovPercentage: 45,
+        status: 'confirmed'
+      },
+      {
+        id: 'CAMP-002',
+        campaignName: 'McDonald\'s Breakfast Promo',
+        startDate: '2025-06-15',
+        endDate: '2025-07-15',
+        timeSlots: ['06:00', '07:00', '08:00'],
+        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        sovPercentage: 35,
+        status: 'confirmed'
+      }
+    ],
+    2: [ // Digital Billboard Central
+      {
+        id: 'CAMP-003',
+        campaignName: 'Samsung Galaxy Launch',
+        startDate: '2025-06-05',
+        endDate: '2025-07-05',
+        timeSlots: ['18:00', '19:00', '20:00', '21:00'],
+        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        sovPercentage: 50,
+        status: 'confirmed'
+      }
+    ],
+    3: [ // LED Screen Mall Entrance
+      {
+        id: 'CAMP-004',
+        campaignName: 'Coca-Cola Summer Campaign',
+        startDate: '2025-06-10',
+        endDate: '2025-08-10',
+        timeSlots: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+        days: ['Saturday', 'Sunday'],
+        sovPercentage: 60,
+        status: 'confirmed'
+      }
+    ]
   });
 
   const [selectedSites, setSelectedSites] = useState<SelectedSite[]>([
@@ -310,6 +371,67 @@ export default function PlanCampaignPage() {
     });
     
     return Object.values(groups);
+  };
+
+  // SOV conflict detection function
+  const detectSOVConflicts = (siteId: number, proposedSchedule: {
+    startDate: string;
+    endDate: string;
+    timeSlots: string[];
+    days: string[];
+    requestedSOV: number;
+  }) => {
+    const siteBookings = existingBookings[siteId] || [];
+    const conflicts = [];
+    const affectedCampaigns = [];
+    
+    // Calculate overlapping periods and time slots
+    for (const booking of siteBookings) {
+      const bookingStart = new Date(booking.startDate);
+      const bookingEnd = new Date(booking.endDate);
+      const proposedStart = new Date(proposedSchedule.startDate);
+      const proposedEnd = new Date(proposedSchedule.endDate);
+      
+      // Check date overlap
+      const hasDateOverlap = bookingStart <= proposedEnd && bookingEnd >= proposedStart;
+      
+      if (hasDateOverlap) {
+        // Check day overlap
+        const hasDayOverlap = booking.days.some(day => proposedSchedule.days.includes(day));
+        
+        if (hasDayOverlap) {
+          // Check time slot overlap
+          const hasTimeOverlap = booking.timeSlots.some(slot => proposedSchedule.timeSlots.includes(slot));
+          
+          if (hasTimeOverlap) {
+            affectedCampaigns.push(booking);
+          }
+        }
+      }
+    }
+    
+    // Calculate total SOV for overlapping periods
+    const totalExistingSOV = affectedCampaigns.reduce((sum, campaign) => sum + campaign.sovPercentage, 0);
+    const totalProposedSOV = totalExistingSOV + proposedSchedule.requestedSOV;
+    const availableSOV = 100 - totalExistingSOV;
+    
+    const hasConflict = totalProposedSOV > 100;
+    
+    return {
+      hasConflict,
+      totalExistingSOV,
+      availableSOV,
+      requestedSOV: proposedSchedule.requestedSOV,
+      excessSOV: Math.max(0, totalProposedSOV - 100),
+      affectedCampaigns,
+      canProceedWithRoadblock: hasConflict,
+      suggestions: hasConflict ? [
+        `Reduce requested SOV to ${availableSOV}% or less`,
+        'Adjust time slots to avoid conflicts',
+        'Choose different days',
+        'Enable roadblock to override existing bookings'
+      ] : []
+    };
   };
 
   const handleFilterApply = (filterData: any) => {
@@ -1421,11 +1543,16 @@ export default function PlanCampaignPage() {
           open={showScheduleDialog}
           onOpenChange={setShowScheduleDialog}
           siteName={selectedSiteForSchedule?.name || ""}
+          siteId={selectedSiteForSchedule?.id || 0}
           onSave={handleScheduleSave}
           campaignStartDate={campaignData.startDate}
           campaignEndDate={campaignData.endDate}
           roadblockModeEnabled={roadblockModeEnabled}
           existingRoadblockGroups={getRoadblockGroups()}
+          onSOVConflictDetected={(conflictData) => {
+            setSovConflictData(conflictData);
+            setShowConflictDialog(true);
+          }}
         />
 
         {/* Filter Dialog */}

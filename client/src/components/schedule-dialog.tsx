@@ -13,12 +13,14 @@ interface ScheduleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   siteName: string;
+  siteId: number;
   onSave: (schedule: ScheduleData) => void;
   existingSchedule?: ScheduleData | null;
   campaignStartDate?: string;
   campaignEndDate?: string;
   roadblockModeEnabled?: boolean;
   existingRoadblockGroups?: Array<{id: string, sites: any[], timeSlots: string[]}>;
+  onSOVConflictDetected?: (conflictData: any) => void;
 }
 
 interface ScheduleData {
@@ -48,7 +50,7 @@ const TIME_SLOTS = [
   '00:00', '01:00'
 ];
 
-export function ScheduleDialog({ open, onOpenChange, siteName, onSave, existingSchedule, campaignStartDate, campaignEndDate, roadblockModeEnabled = false, existingRoadblockGroups = [] }: ScheduleDialogProps) {
+export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, existingSchedule, campaignStartDate, campaignEndDate, roadblockModeEnabled = false, existingRoadblockGroups = [], onSOVConflictDetected }: ScheduleDialogProps) {
   const [startDate, setStartDate] = useState<Date>(new Date(campaignStartDate || '2025-06-10'));
   const [endDate, setEndDate] = useState<Date>(new Date(campaignEndDate || '2025-07-17'));
   const [selectedDays, setSelectedDays] = useState<string[]>(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
