@@ -1,4 +1,4 @@
-import { users, campaigns, billboards, type User, type InsertUser, type Campaign, type InsertCampaign, type Billboard, type InsertBillboard } from "@shared/schema";
+import { users, campaigns, billboards, proofOfPlay, type User, type InsertUser, type Campaign, type InsertCampaign, type Billboard, type InsertBillboard, type ProofOfPlay, type InsertProofOfPlay } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -14,23 +14,31 @@ export interface IStorage {
   createBillboard(billboard: InsertBillboard): Promise<Billboard>;
   updateBillboard(id: number, billboard: Partial<InsertBillboard>): Promise<Billboard | undefined>;
   deleteBillboard(id: number): Promise<boolean>;
+  getProofOfPlayByCampaign(campaignId: number): Promise<ProofOfPlay[]>;
+  updateProofOfPlay(id: number, updateData: Partial<ProofOfPlay>): Promise<ProofOfPlay | undefined>;
+  remapProofOfPlay(id: number, remapData: any): Promise<ProofOfPlay | undefined>;
+  syncWebcamImages(campaignId: number): Promise<ProofOfPlay[]>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private campaigns: Map<number, Campaign>;
   private billboards: Map<number, Billboard>;
+  private proofOfPlayData: Map<number, ProofOfPlay>;
   private currentUserId: number;
   private currentCampaignId: number;
   private currentBillboardId: number;
+  private currentProofOfPlayId: number;
 
   constructor() {
     this.users = new Map();
     this.campaigns = new Map();
     this.billboards = new Map();
+    this.proofOfPlayData = new Map();
     this.currentUserId = 1;
     this.currentCampaignId = 1;
     this.currentBillboardId = 1;
+    this.currentProofOfPlayId = 1;
     
     this.initializeSampleData();
   }
@@ -423,6 +431,131 @@ export class MemStorage implements IStorage {
 
   async deleteBillboard(id: number): Promise<boolean> {
     return this.billboards.delete(id);
+  }
+
+  // Proof of Play Management Methods
+  async getProofOfPlayByCampaign(campaignId: number): Promise<ProofOfPlay[]> {
+    const proofOfPlayArray = Array.from(this.proofOfPlayData.values()).filter(
+      item => item.campaignId === campaignId
+    );
+    
+    // Return sample data if no real data exists
+    if (proofOfPlayArray.length === 0) {
+      const sampleData: ProofOfPlay[] = [
+        {
+          id: this.currentProofOfPlayId++,
+          campaignId: campaignId,
+          inventoryId: 1,
+          inventoryName: "Plus Street Tower",
+          creativeId: "CR001",
+          creativeName: "Summer Campaign Creative",
+          scheduleId: "SCH001",
+          schedulePeriod: "Jun 15 - Jun 30, 2025",
+          imageUrl: "/api/placeholder/400/300",
+          capturedAt: new Date("2025-06-15T08:30:00Z"),
+          status: "pending",
+          location: "Downtown Plaza, Kuala Lumpur",
+          notes: "",
+          isAutoMapped: true,
+          lastModified: new Date("2025-06-15T08:30:00Z")
+        },
+        {
+          id: this.currentProofOfPlayId++,
+          campaignId: campaignId,
+          inventoryId: 2,
+          inventoryName: "Digital Billboard Alpha",
+          creativeId: "CR001",
+          creativeName: "Summer Campaign Creative",
+          scheduleId: "SCH002",
+          schedulePeriod: "Jun 15 - Jun 30, 2025",
+          imageUrl: "/api/placeholder/400/300",
+          capturedAt: new Date("2025-06-15T09:15:00Z"),
+          status: "approved",
+          location: "Shopping Center, Petaling Jaya",
+          approvedBy: "John Manager",
+          notes: "Clear visibility, good quality display",
+          isAutoMapped: false,
+          lastModified: new Date("2025-06-15T10:00:00Z")
+        }
+      ];
+      
+      // Store sample data for future use
+      sampleData.forEach(item => {
+        this.proofOfPlayData.set(item.id, item);
+      });
+      
+      return sampleData;
+    }
+    
+    return proofOfPlayArray;
+  }
+
+  async updateProofOfPlay(id: number, updateData: Partial<ProofOfPlay>): Promise<ProofOfPlay | undefined> {
+    const existingItem = this.proofOfPlayData.get(id);
+    if (!existingItem) {
+      return undefined;
+    }
+
+    const updatedItem: ProofOfPlay = {
+      ...existingItem,
+      ...updateData,
+      lastModified: new Date(),
+      approvedAt: updateData.status === 'approved' ? new Date() : existingItem.approvedAt,
+      rejectedAt: updateData.status === 'rejected' ? new Date() : existingItem.rejectedAt
+    };
+
+    this.proofOfPlayData.set(id, updatedItem);
+    return updatedItem;
+  }
+
+  async remapProofOfPlay(id: number, remapData: any): Promise<ProofOfPlay | undefined> {
+    const existingItem = this.proofOfPlayData.get(id);
+    if (!existingItem) {
+      return undefined;
+    }
+
+    const updatedItem: ProofOfPlay = {
+      ...existingItem,
+      inventoryName: remapData.inventoryName || existingItem.inventoryName,
+      creativeName: remapData.creativeName || existingItem.creativeName,
+      schedulePeriod: remapData.schedulePeriod || existingItem.schedulePeriod,
+      notes: remapData.notes || existingItem.notes,
+      isAutoMapped: false,
+      lastModified: new Date()
+    };
+
+    this.proofOfPlayData.set(id, updatedItem);
+    return updatedItem;
+  }
+
+  async syncWebcamImages(campaignId: number): Promise<ProofOfPlay[]> {
+    // Simulate webcam sync by creating new proof of play entries
+    const newImages: ProofOfPlay[] = [
+      {
+        id: this.currentProofOfPlayId++,
+        campaignId: campaignId,
+        inventoryId: Math.floor(Math.random() * 10) + 1,
+        inventoryName: `Synced Billboard ${Math.floor(Math.random() * 100)}`,
+        creativeId: `CR${String(Math.floor(Math.random() * 999)).padStart(3, '0')}`,
+        creativeName: "Webcam Synced Creative",
+        scheduleId: `SCH${String(Math.floor(Math.random() * 999)).padStart(3, '0')}`,
+        schedulePeriod: "Jun 19 - Jun 30, 2025",
+        imageUrl: "/api/placeholder/400/300",
+        capturedAt: new Date(),
+        status: "pending",
+        location: "Webcam Sync Location",
+        notes: "Automatically synced from webcam",
+        isAutoMapped: true,
+        lastModified: new Date()
+      }
+    ];
+
+    // Store new images
+    newImages.forEach(item => {
+      this.proofOfPlayData.set(item.id, item);
+    });
+
+    return newImages;
   }
 }
 
