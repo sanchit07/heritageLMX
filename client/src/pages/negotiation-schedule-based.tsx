@@ -20,6 +20,7 @@ interface Schedule {
   adPlays: string; // This will be calculated based on SOV
   scheduleRateCard: string;
   discountedScheduleRateCard: string;
+  isRoadblock?: boolean; // New field for Roadblock functionality
 }
 
 interface InventoryItem {
@@ -349,6 +350,63 @@ export default function NegotiationPage() {
     });
   };
 
+  // Check if date ranges overlap
+  const checkDateRangeOverlap = (dates1: string, dates2: string): boolean => {
+    // Parse date strings like "Jul 25 - Jul 31, 2022"
+    const parseDate = (dateStr: string) => {
+      const parts = dateStr.split(' - ');
+      if (parts.length !== 2) return null;
+      
+      const startPart = parts[0].trim();
+      const endPart = parts[1].trim();
+      
+      // Extract year from end part
+      const yearMatch = endPart.match(/\d{4}/);
+      const year = yearMatch ? yearMatch[0] : new Date().getFullYear().toString();
+      
+      // Parse start and end dates
+      const startDate = new Date(`${startPart}, ${year}`);
+      const endDate = new Date(`${endPart}`);
+      
+      return { start: startDate, end: endDate };
+    };
+
+    const range1 = parseDate(dates1);
+    const range2 = parseDate(dates2);
+    
+    if (!range1 || !range2) return false;
+    
+    return range1.start <= range2.end && range2.start <= range1.end;
+  };
+
+  // Check if a roadblock schedule overlaps with other schedules
+  const hasRoadblockOverlap = (currentInventoryIndex: number, currentScheduleIndex: number): boolean => {
+    const currentSchedule = inventoryData[currentInventoryIndex].schedules[currentScheduleIndex];
+    if (!currentSchedule.isRoadblock) return false;
+
+    for (let invIdx = 0; invIdx < inventoryData.length; invIdx++) {
+      for (let schedIdx = 0; schedIdx < inventoryData[invIdx].schedules.length; schedIdx++) {
+        // Skip the current schedule
+        if (invIdx === currentInventoryIndex && schedIdx === currentScheduleIndex) continue;
+        
+        const otherSchedule = inventoryData[invIdx].schedules[schedIdx];
+        if (checkDateRangeOverlap(currentSchedule.dates, otherSchedule.dates)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  // Handle roadblock checkbox change
+  const handleRoadblockChange = (inventoryIndex: number, scheduleIndex: number, checked: boolean) => {
+    setInventoryData(prev => {
+      const newData = [...prev];
+      newData[inventoryIndex].schedules[scheduleIndex].isRoadblock = checked;
+      return newData;
+    });
+  };
+
   // Add new schedule to inventory
   const addScheduleToInventory = (inventoryIndex: number) => {
     setInventoryData(prev => {
@@ -586,10 +644,22 @@ export default function NegotiationPage() {
   };
 
   const saveNegotiation = () => {
-    toast({
-      title: "Success",
-      description: "Negotiation saved successfully.",
-    });
+    // Check if any schedule has Roadblock enabled
+    const hasRoadblockModifications = inventoryData.some(inventory =>
+      inventory.schedules.some(schedule => schedule.isRoadblock)
+    );
+
+    if (hasRoadblockModifications) {
+      toast({
+        title: "Roadblock Alert",
+        description: "You have modified a Roadblock. Affected campaigns will be alerted.",
+      });
+    } else {
+      toast({
+        title: "Success",
+        description: "Negotiation saved successfully.",
+      });
+    }
     setShowSummary(false);
     setLocation("/campaigns/review/254");
   };
@@ -783,6 +853,7 @@ export default function NegotiationPage() {
                   {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bonus</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Roadblock</th>
                   {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
                   {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
                   {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
@@ -905,6 +976,32 @@ export default function NegotiationPage() {
                               <SelectItem value="GB">GB</SelectItem>
                             </SelectContent>
                           </Select>
+                        </td>
+                        
+                        {/* Roadblock - Per Schedule */}
+                        <td className="px-4 py-4">
+                          <div className="flex items-center space-x-2">
+                            {(schedule.bonusType === 'SAB' || schedule.bonusType === 'None') && (
+                              <div className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={`roadblock-${inventoryIndex}-${scheduleIndex}`}
+                                  checked={schedule.isRoadblock || false}
+                                  onCheckedChange={(checked) => handleRoadblockChange(inventoryIndex, scheduleIndex, !!checked)}
+                                />
+                                <Label htmlFor={`roadblock-${inventoryIndex}-${scheduleIndex}`} className="text-xs">
+                                  Roadblock
+                                </Label>
+                              </div>
+                            )}
+                            {schedule.isRoadblock && hasRoadblockOverlap(inventoryIndex, scheduleIndex) && (
+                              <div className="group relative">
+                                <span className="text-red-500 text-sm cursor-help">⚠️</span>
+                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-black text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                  ⚠️ Roadblock may impact existing bookings for this date range.
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </td>
                         
                         {/* SOV - Per Schedule */}
