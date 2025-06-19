@@ -1,0 +1,49 @@
+You're working on a React TypeScript application. The file `negotiation-schedule-based.tsx` is currently responsible for handling campaign negotiation features like SOV editing, SAB/GB, and discounts.
+
+I want you to make the following changes carefully. Make sure existing functionality continues to work without disruption.
+
+---
+
+🪄 **1. Rename the Page from "Negotiation" to "Optimise"**  
+Update all relevant references in:
+
+- Page header text (`Negotiation - Campaign_XXXX` → `Optimise - Campaign_XXXX`)
+- Any internal component name or route identifier (if used)
+- Menu on campaigns page (if applicable) to show "Optimise" instead of "Negotiation"
+- Ensure that after clicking “Back” or “Save”, navigation still routes correctly (e.g., `/campaigns` or `/campaigns/review/...`)
+
+---
+
+⚠️ **2. Add UX Feedback for Roadblock Applicability**  
+We do not want to block users from assigning Roadblock, but we want to guide them.
+
+✅ Add a tooltip or alert icon near the "Bonus Type" dropdown when a user selects "Roadblock" (i.e., `bonusType = SAB`), and show the following message:
+
+> “Ensure the inventory is not overlapping with another campaign. Use Availability View to validate.”
+
+✅ Place the tooltip on hover OR use a small icon (`ℹ️`) with the message.
+
+🚫 Do **not** block submission. This is only a **soft warning**, not a hard validation.
+
+---
+
+💡 Optional: If the data is available in future, you can suggest logic to auto-check overlapping bookings and show warnings inline.
+
+---
+
+🚨 **Important Notes**:
+- Do **not disturb** the logic for SOV %, Discounts, Ad Plays, or Price Calculations
+- Do **not change** the structure of the Inventory/Schedule table
+- Confirm all changes still allow users to:
+  - Duplicate or remove schedules
+  - Use custom fees and summary view
+  - Apply bulk edits
+
+Keep the layout clean and aligned with the rest of the UI.
+
+---
+
+Once done, confirm that:
+- The page header now says “Optimise”
+- Roadblock help text appears contextually
+- All buttons and back/save flows still work

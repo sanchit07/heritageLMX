@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Settings, Plus, X, Trash2, Copy } from "lucide-react";
+import { ArrowLeft, Settings, Plus, X, Trash2, Copy, Info } from "lucide-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { ViewButton } from "@/components/view-button";
@@ -32,7 +32,7 @@ interface InventoryItem {
   discountedMonthlyRateCard: string;
 }
 
-export default function NegotiationPage() {
+export default function OptimisePage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [selectedRateCard, setSelectedRateCard] = useState("monthly");
@@ -643,7 +643,7 @@ export default function NegotiationPage() {
     setShowCustomFees(false);
   };
 
-  const saveNegotiation = () => {
+  const saveOptimisation = () => {
     // Check if any schedule has Roadblock enabled
     const hasRoadblockModifications = inventoryData.some(inventory =>
       inventory.schedules.some(schedule => schedule.isRoadblock)
@@ -657,7 +657,7 @@ export default function NegotiationPage() {
     } else {
       toast({
         title: "Success",
-        description: "Negotiation saved successfully.",
+        description: "Optimisation saved successfully.",
       });
     }
     setShowSummary(false);
@@ -699,7 +699,7 @@ export default function NegotiationPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">
-              Negotiation - Campaign_3924
+              Optimise - Campaign_3924
             </h1>
             <p className="text-sm text-gray-500">Traditional | {inventoryData.length} Inventories | {totalSchedules} Schedules</p>
           </div>
@@ -963,19 +963,29 @@ export default function NegotiationPage() {
                         
                         {/* Bonus - Per Schedule */}
                         <td className="px-4 py-4">
-                          <Select
-                            value={schedule.bonusType}
-                            onValueChange={(value) => handleBonusTypeChange(inventoryIndex, scheduleIndex, value)}
-                          >
-                            <SelectTrigger className="w-24 text-xs">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="None">None</SelectItem>
-                              <SelectItem value="SAB">SAB</SelectItem>
-                              <SelectItem value="GB">GB</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <div className="flex items-center space-x-2">
+                            <Select
+                              value={schedule.bonusType}
+                              onValueChange={(value) => handleBonusTypeChange(inventoryIndex, scheduleIndex, value)}
+                            >
+                              <SelectTrigger className="w-24 text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="None">None</SelectItem>
+                                <SelectItem value="SAB">SAB</SelectItem>
+                                <SelectItem value="GB">GB</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {schedule.bonusType === 'SAB' && (
+                              <div className="group relative">
+                                <Info className="w-4 h-4 text-blue-500 cursor-help" />
+                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-black text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                  Ensure the inventory is not overlapping with another campaign. Use Availability View to validate.
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </td>
                         
                         {/* Roadblock - Per Schedule */}
@@ -1106,7 +1116,7 @@ export default function NegotiationPage() {
               <div className="flex flex-col h-full">
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b">
-                  <h2 className="text-lg font-semibold">Negotiation Summary</h2>
+                  <h2 className="text-lg font-semibold">Optimise Summary</h2>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -1267,7 +1277,7 @@ export default function NegotiationPage() {
                     Cancel
                   </Button>
                   <Button
-                    onClick={saveNegotiation}
+                    onClick={saveOptimisation}
                     className="bg-red-600 hover:bg-red-700 text-white"
                   >
                     Save Changes
