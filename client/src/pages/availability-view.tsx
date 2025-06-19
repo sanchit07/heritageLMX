@@ -23,6 +23,7 @@ interface CampaignBlock {
   endDate: Date;
   color: string;
   status: 'confirmed' | 'pending';
+  bonusType?: 'SAB' | 'GB' | null;
   details: {
     dates: string;
     duration: string;
@@ -86,6 +87,7 @@ const generateCampaignBlocks = (): CampaignBlock[] => {
       endDate,
       color: campaign.color,
       status: Math.random() > 0.7 ? 'pending' : 'confirmed',
+      bonusType: Math.random() > 0.8 ? 'SAB' : Math.random() > 0.9 ? 'GB' : null,
       details: {
         dates: `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`,
         duration: `${duration} days`,
@@ -373,13 +375,24 @@ export default function AvailabilityView() {
     const left = startCol * columnWidth;
     const width = (endCol !== -1 ? (endCol - startCol + 1) : 1) * columnWidth - 2;
 
+    // Apply SAB/GB visual styling
+    let backgroundColor = campaign.color;
+    let border = 'none';
+    
+    if (campaign.bonusType === 'SAB') {
+      backgroundColor = '#fef3c7'; // Light yellow background
+      border = '2px dashed #fbbf24'; // Yellow dashed border
+    } else if (campaign.bonusType === 'GB') {
+      backgroundColor = '#f3f4f6'; // Grey background
+    }
+
     return {
       position: 'absolute' as const,
       left: `${left}px`,
       width: `${Math.max(width, 40)}px`,
       height: '28px',
-      backgroundColor: campaign.color,
-      color: 'white',
+      backgroundColor,
+      color: campaign.bonusType ? '#374151' : 'white', // Dark text for SAB/GB, white for others
       borderRadius: '3px',
       padding: '2px 6px',
       fontSize: '11px',
@@ -389,7 +402,7 @@ export default function AvailabilityView() {
       cursor: 'pointer',
       zIndex: 2,
       opacity: campaign.status === 'pending' ? 0.8 : 1,
-      border: campaign.status === 'pending' ? '1px dashed rgba(255,255,255,0.6)' : 'none',
+      border: campaign.status === 'pending' ? '1px dashed rgba(255,255,255,0.6)' : border,
       top: '1px'
     };
   };
@@ -702,6 +715,14 @@ export default function AvailabilityView() {
                 <div className="w-3 h-3 bg-gray-400 rounded"></div>
                 <span className="text-sm">Unavailable</span>
               </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-yellow-100 border-2 border-dashed border-yellow-400 rounded"></div>
+                <span className="text-sm">SAB</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-gray-300 rounded"></div>
+                <span className="text-sm">GB</span>
+              </div>
             </div>
           </div>
 
@@ -778,6 +799,12 @@ export default function AvailabilityView() {
                 <span className="text-gray-500 block">Day Part:</span>
                 <span className="font-medium">{hoveredCampaign.details.dayPart}</span>
               </div>
+              {hoveredCampaign.bonusType && (
+                <div>
+                  <span className="text-gray-500 block">Bonus Type:</span>
+                  <span className="font-medium">{hoveredCampaign.bonusType}</span>
+                </div>
+              )}
             </div>
 
             {/* Media Preview Placeholder */}
