@@ -1355,19 +1355,77 @@ export default function PlanCampaignPage() {
                                         🚧 Roadblock - Group {schedule.roadblockGroupId}
                                       </div>
                                     )}
-                                    {/* Schedule visualization */}
-                                    <div className="mt-3 grid grid-cols-24 gap-px">
-                                      {Array.from({ length: 24 }, (_, i) => (
-                                        <div
-                                          key={i}
-                                          className={`h-4 ${
-                                            schedule.timeSlots.includes(`${i.toString().padStart(2, '0')}:00`)
-                                              ? 'bg-blue-500'
-                                              : 'bg-gray-200'
-                                          }`}
-                                          title={`${i}:00`}
-                                        />
-                                      ))}
+                                    {/* Enhanced Schedule visualization */}
+                                    <div className="mt-4">
+                                      <div className="flex items-center justify-between mb-2">
+                                        <span className="text-sm font-medium text-gray-700">Time Slots</span>
+                                        <span className="text-xs text-gray-500">
+                                          {schedule.timeSlots.length} hours selected
+                                        </span>
+                                      </div>
+                                      
+                                      {/* Time blocks organized by periods */}
+                                      <div className="space-y-3">
+                                        {[
+                                          { label: 'Morning', hours: ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00'], color: 'bg-amber-100 border-amber-300' },
+                                          { label: 'Afternoon', hours: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00'], color: 'bg-blue-100 border-blue-300' },
+                                          { label: 'Evening', hours: ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00'], color: 'bg-purple-100 border-purple-300' },
+                                          { label: 'Late Night', hours: ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00'], color: 'bg-gray-100 border-gray-300' }
+                                        ].map(period => {
+                                          const selectedInPeriod = period.hours.filter(hour => schedule.timeSlots.includes(hour));
+                                          if (selectedInPeriod.length === 0) return null;
+                                          
+                                          return (
+                                            <div key={period.label} className={`p-3 rounded-lg border ${period.color}`}>
+                                              <div className="flex items-center justify-between mb-2">
+                                                <span className="text-sm font-medium text-gray-700">{period.label}</span>
+                                                <span className="text-xs text-gray-600">
+                                                  {selectedInPeriod.length} slot{selectedInPeriod.length > 1 ? 's' : ''}
+                                                </span>
+                                              </div>
+                                              <div className="flex flex-wrap gap-1">
+                                                {selectedInPeriod.map(hour => (
+                                                  <span 
+                                                    key={hour}
+                                                    className="inline-flex items-center px-2 py-1 text-xs font-medium bg-white border rounded shadow-sm"
+                                                  >
+                                                    {hour}
+                                                  </span>
+                                                ))}
+                                              </div>
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                      
+                                      {/* Quick visual timeline */}
+                                      <div className="mt-3 p-2 bg-gray-50 rounded">
+                                        <div className="text-xs text-gray-500 mb-1">24-Hour Timeline</div>
+                                        <div className="flex">
+                                          {Array.from({ length: 24 }, (_, i) => {
+                                            const hour = `${i.toString().padStart(2, '0')}:00`;
+                                            const isSelected = schedule.timeSlots.includes(hour);
+                                            return (
+                                              <div
+                                                key={i}
+                                                className={`flex-1 h-2 ${
+                                                  isSelected ? 'bg-blue-500' : 'bg-gray-200'
+                                                } ${i > 0 ? 'ml-px' : ''} ${
+                                                  i === 0 ? 'rounded-l' : i === 23 ? 'rounded-r' : ''
+                                                }`}
+                                                title={hour}
+                                              />
+                                            );
+                                          })}
+                                        </div>
+                                        <div className="flex justify-between text-xs text-gray-400 mt-1">
+                                          <span>12AM</span>
+                                          <span>6AM</span>
+                                          <span>12PM</span>
+                                          <span>6PM</span>
+                                          <span>11PM</span>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 ))}
