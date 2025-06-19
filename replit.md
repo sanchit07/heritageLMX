@@ -92,6 +92,13 @@ The build process creates optimized bundles for both client and server code, wit
   - Actions dropdown menu with Edit, View History, Archive, and Delete options
   - Visual parent-child relationship indicators with connecting lines and badges
   - Enhanced invoice table with expandable/collapsible child invoice groups
+- June 19, 2025. Renamed "Negotiation" to "Optimise" throughout application:
+  - Updated page titles, component names, and function references
+  - Changed routes from `/negotiation` to `/optimise/schedule-based`
+  - Added Roadblock functionality with overlap detection and warning tooltips
+  - Enhanced SAB bonus type with contextual UX guidance
+  - Updated navigation menus and breadcrumbs to reflect "Optimise" terminology
+  - Preserved all existing SOV, discount, and calculation logic
 
 ## User Preferences
 
