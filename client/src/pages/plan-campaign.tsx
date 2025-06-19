@@ -288,6 +288,30 @@ export default function PlanCampaignPage() {
     ));
   };
 
+  const getRoadblockGroups = () => {
+    const groups = new Map<string, { id: string; sites: any[]; timeSlots: string[] }>();
+    
+    selectedSites.forEach(site => {
+      site.schedules.forEach(schedule => {
+        if (schedule.isRoadblock && schedule.roadblockGroupId) {
+          if (!groups.has(schedule.roadblockGroupId)) {
+            groups.set(schedule.roadblockGroupId, {
+              id: schedule.roadblockGroupId,
+              sites: [],
+              timeSlots: []
+            });
+          }
+          
+          const group = groups.get(schedule.roadblockGroupId)!;
+          group.sites.push(site);
+          group.timeSlots.push(...schedule.timeSlots);
+        }
+      });
+    });
+    
+    return Array.from(groups.values());
+  };
+
   const handleFilterApply = (filterData: any) => {
     setFilters(filterData);
     // Apply filters to the site list
