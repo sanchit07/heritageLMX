@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { format, parseISO } from "date-fns";
 import { Sidebar } from "@/components/sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,17 @@ import { SOVConflictDialog } from "@/components/sov-conflict-dialog";
 import type { Billboard } from "@shared/schema";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+
+// Helper function to format dates consistently
+const formatDate = (dateString: string) => {
+  try {
+    // Handle both ISO date strings and regular date strings
+    const date = dateString.includes('T') ? parseISO(dateString) : new Date(dateString);
+    return format(date, 'MMM dd, yyyy');
+  } catch (error) {
+    return dateString; // Fallback to original string if parsing fails
+  }
+};
 
 interface CampaignData {
   name: string;
@@ -1345,7 +1357,8 @@ export default function PlanCampaignPage() {
                                       </div>
                                     </div>
                                     <div className="text-sm text-gray-600">
-                                      {schedule.startDate} to {schedule.endDate}
+                                      <Calendar className="w-4 h-4 inline mr-1" />
+                                      {formatDate(schedule.startDate)} to {formatDate(schedule.endDate)}
                                     </div>
                                     <div className="text-sm text-gray-600">
                                       Play days: {schedule.playDays.join(', ')}
@@ -1541,7 +1554,8 @@ export default function PlanCampaignPage() {
                                         </div>
                                       </div>
                                       <div className="text-sm text-gray-600">
-                                        {schedule.startDate} to {schedule.endDate}
+                                        <Calendar className="w-4 h-4 inline mr-1" />
+                                        {formatDate(schedule.startDate)} to {formatDate(schedule.endDate)}
                                       </div>
                                       <div className="text-sm text-gray-600">
                                         Play days: {schedule.playDays.join(', ')}
