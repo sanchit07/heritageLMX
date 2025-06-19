@@ -976,6 +976,30 @@ export default function PlanCampaignPage() {
                       </div>
                     </div>
                     
+                    {/* Roadblock Groups Summary */}
+                    {roadblockModeEnabled && getRoadblockGroups().length > 0 && (
+                      <div className="mt-4 pt-4 border-t">
+                        <h4 className="font-medium mb-2">Roadblock Groups</h4>
+                        <div className="space-y-2">
+                          {getRoadblockGroups().map(group => (
+                            <div key={group.id} className="bg-blue-50 p-3 rounded border-l-4 border-blue-500">
+                              <div className="flex items-center justify-between">
+                                <div className="text-sm font-medium text-blue-800">
+                                  🚧 Group {group.id} ({group.sites.length} sites)
+                                </div>
+                                <div className="text-xs text-blue-600">
+                                  {group.timeSlots.join(', ')}
+                                </div>
+                              </div>
+                              <div className="text-xs text-blue-600 mt-1">
+                                Sites: {group.sites.map(s => s.name).join(', ')}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
                     <div className="mt-4 pt-4 border-t">
                       <h4 className="font-medium mb-2">Overhead expense</h4>
                       <div className="grid grid-cols-2 gap-4">
@@ -1376,6 +1400,8 @@ export default function PlanCampaignPage() {
           onSave={handleScheduleSave}
           campaignStartDate={campaignData.startDate}
           campaignEndDate={campaignData.endDate}
+          roadblockModeEnabled={roadblockModeEnabled}
+          existingRoadblockGroups={getRoadblockGroups()}
         />
 
         {/* Filter Dialog */}

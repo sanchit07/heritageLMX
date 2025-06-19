@@ -17,6 +17,8 @@ interface ScheduleDialogProps {
   existingSchedule?: ScheduleData | null;
   campaignStartDate?: string;
   campaignEndDate?: string;
+  roadblockModeEnabled?: boolean;
+  existingRoadblockGroups?: Array<{id: string, sites: any[], timeSlots: string[]}>;
 }
 
 interface ScheduleData {
@@ -25,6 +27,8 @@ interface ScheduleData {
   selectedDays: string[];
   scheduleType: string;
   timeSlots: { start: string; end: string }[];
+  isRoadblock?: boolean;
+  roadblockGroupId?: string;
 }
 
 const DAYS_OF_WEEK = [
@@ -44,12 +48,14 @@ const TIME_SLOTS = [
   '00:00', '01:00'
 ];
 
-export function ScheduleDialog({ open, onOpenChange, siteName, onSave, existingSchedule, campaignStartDate, campaignEndDate }: ScheduleDialogProps) {
+export function ScheduleDialog({ open, onOpenChange, siteName, onSave, existingSchedule, campaignStartDate, campaignEndDate, roadblockModeEnabled = false, existingRoadblockGroups = [] }: ScheduleDialogProps) {
   const [startDate, setStartDate] = useState<Date>(new Date(campaignStartDate || '2025-06-10'));
   const [endDate, setEndDate] = useState<Date>(new Date(campaignEndDate || '2025-07-17'));
   const [selectedDays, setSelectedDays] = useState<string[]>(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
   const [scheduleType, setScheduleType] = useState('Dayparts');
   const [selectedTimeSlots, setSelectedTimeSlots] = useState<string[]>(['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00']);
+  const [isRoadblock, setIsRoadblock] = useState(false);
+  const [selectedRoadblockGroup, setSelectedRoadblockGroup] = useState<string>('');
 
   // Initialize with existing schedule data if editing
   useEffect(() => {
@@ -58,11 +64,24 @@ export function ScheduleDialog({ open, onOpenChange, siteName, onSave, existingS
       setEndDate(new Date(existingSchedule.endDate));
       setSelectedDays(existingSchedule.selectedDays);
       setSelectedTimeSlots(existingSchedule.timeSlots.map(slot => slot.start));
+      setIsRoadblock(existingSchedule.isRoadblock || false);
+      setSelectedRoadblockGroup(existingSchedule.roadblockGroupId || '');
     } else if (campaignStartDate && campaignEndDate) {
       setStartDate(new Date(campaignStartDate));
       setEndDate(new Date(campaignEndDate));
     }
   }, [existingSchedule, campaignStartDate, campaignEndDate]);
+
+  // Detect overlaps with existing roadblock groups
+  const detectOverlaps = () => {
+    if (!roadblockModeEnabled || !isRoadblock) return [];
+    
+    return existingRoadblockGroups.filter(group => {
+      return selectedTimeSlots.some(slot => group.timeSlots.includes(slot));
+    });
+  };
+
+  const overlaps = detectOverlaps();
 
   const toggleDay = (dayId: string) => {
     setSelectedDays(prev => 
@@ -94,7 +113,9 @@ export function ScheduleDialog({ open, onOpenChange, siteName, onSave, existingS
       endDate,
       selectedDays,
       scheduleType,
-      timeSlots: selectedTimeSlots.map(slot => ({ start: slot, end: slot }))
+      timeSlots: selectedTimeSlots.map(slot => ({ start: slot, end: slot })),
+      isRoadblock: roadblockModeEnabled && isRoadblock,
+      roadblockGroupId: roadblockModeEnabled && isRoadblock ? selectedRoadblockGroup || `RB-${Date.now()}` : undefined
     };
     onSave(scheduleData);
     onOpenChange(false);
@@ -185,6 +206,65 @@ export function ScheduleDialog({ open, onOpenChange, siteName, onSave, existingS
               {scheduleType}
             </Button>
           </div>
+
+          {/* Roadblock Configuration */}
+          {roadblockModeEnabled && (
+            <div>
+              <h3 className="text-lg font-semibold mb-4">Roadblock Configuration</h3>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={isRoadblock}
+                    onChange={(e) => setIsRoadblock(e.target.checked)}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  />
+                  <label className="text-sm font-medium">Enable Roadblock for this schedule</label>
+                </div>
+                
+                {isRoadblock && (
+                  <div className="space-y-3">
+                    {/* Overlap Warning */}
+                    {overlaps.length > 0 && (
+                      <div className="bg-orange-50 border border-orange-200 rounded p-3">
+                        <div className="text-sm font-medium text-orange-800 mb-1">
+                          ⚠️ Overlap Detected
+                        </div>
+                        <div className="text-xs text-orange-700">
+                          Time slots overlap with existing roadblock groups: {overlaps.map(g => g.id).join(', ')}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Roadblock Group Selection */}
+                    <div>
+                      <Label className="text-sm font-medium">Roadblock Group</Label>
+                      <div className="mt-1">
+                        <select
+                          value={selectedRoadblockGroup}
+                          onChange={(e) => setSelectedRoadblockGroup(e.target.value)}
+                          className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
+                        >
+                          <option value="">Create New Group</option>
+                          {existingRoadblockGroups.map(group => (
+                            <option key={group.id} value={group.id}>
+                              Join Group {group.id} ({group.sites.length} sites)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-blue-50 border border-blue-200 rounded p-3">
+                      <div className="text-xs text-blue-700">
+                        💡 Roadblock schedules will play simultaneously across all selected sites at the same time slots.
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Select dayparts when Ads will play */}
           <div>
