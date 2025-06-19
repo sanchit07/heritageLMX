@@ -328,7 +328,13 @@ export default function ProofOfPlayManagement() {
         {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+            <div>
+              <h1 className="text-xl font-semibold text-gray-900">Proof of Play Management</h1>
+              <p className="text-sm text-gray-500">Campaign {campaignId} • {filteredData.length} Images</p>
+            </div>
+            
+            <div className="flex items-center space-x-3">
+              {/* Back Button */}
               <Button
                 variant="ghost"
                 size="sm"
@@ -338,13 +344,7 @@ export default function ProofOfPlayManagement() {
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Campaigns
               </Button>
-              <div>
-                <h1 className="text-xl font-semibold text-gray-900">Proof of Play Management</h1>
-                <p className="text-sm text-gray-500">Campaign {campaignId} • {filteredData.length} Images</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center space-x-3">
+              
               {/* Live Webcam Sync */}
               <Button
                 variant="outline"
