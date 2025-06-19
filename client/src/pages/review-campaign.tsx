@@ -214,7 +214,7 @@ export default function ReviewCampaignPage() {
                   <RefreshCw className="w-4 h-4 mr-2" />
                   Deal History
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLocation("/campaigns/assign-creatives/1")}>
                   <FolderOpen className="w-4 h-4 mr-2" />
                   Creatives
                 </DropdownMenuItem>

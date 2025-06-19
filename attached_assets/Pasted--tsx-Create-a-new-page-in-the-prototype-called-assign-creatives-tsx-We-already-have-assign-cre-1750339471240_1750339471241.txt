@@ -1,0 +1,127 @@
+````tsx
+Create a new page in the prototype called `assign-creatives.tsx`. We already have assign creative option in the menu on campaign review page.
+
+### Purpose:
+Allow the user to assign creatives to selected inventories and distribute planned ad plays (or SOV) among the creatives per schedule.
+
+---
+
+### 1. Layout Structure:
+Use a left sidebar layout (if not already part of app-wide layout).
+
+Main page container:
+```tsx
+<div className="p-6 max-w-7xl mx-auto">
+  <h1 className="text-2xl font-bold mb-4">Assign Creatives</h1>
+  {/* Campaign Summary Header */}
+  {/* Inventory Creative Assignment Table */}
+  {/* Alert / Validation Status */}
+</div>
+````
+
+---
+
+### 2. Campaign Summary Header
+
+Show a small summary block on top with:
+
+* Total Inventories: X
+* Total Schedules: Y
+* Total Planned Ad Plays: Z
+* Total Creatives Uploaded: N
+
+Use a 4-column grid with `Card` UI blocks.
+
+---
+
+### 3. Inventory Creative Assignment Table
+
+Render a list of all inventories and their schedules. Under each, show a section to assign creatives with input for planned ad plays or % SOV.
+
+For each inventory-schedule pair:
+
+```tsx
+<Card className="mb-4">
+  <CardHeader>
+    <div className="flex items-center justify-between">
+      <div>
+        <h3 className="font-semibold">{inventory.name}</h3>
+        <p className="text-sm text-gray-500">{schedule.period} — {schedule.playDays.join(", ")}</p>
+      </div>
+      <div className="text-sm text-gray-600">
+        Planned Ad Plays: <strong>{schedule.plannedAdPlays}</strong>
+      </div>
+    </div>
+  </CardHeader>
+
+  <CardContent>
+    <div className="space-y-2">
+      {assignedCreatives.map((creative, idx) => (
+        <div className="flex items-center gap-4" key={creative.id}>
+          <Select value={creative.id}>
+            {/* Creative selection */}
+          </Select>
+          <Input type="number" placeholder="Ad Plays" />
+          <Input type="number" placeholder="SOV %" />
+          <Button variant="outline" size="sm">Remove</Button>
+        </div>
+      ))}
+      <Button variant="ghost" size="sm" onClick={() => addCreativeRow(schedule.id)}>
+        + Assign Another Creative
+      </Button>
+    </div>
+  </CardContent>
+</Card>
+```
+
+---
+
+### 4. Validation Logic (Important)
+
+Implement a validation block at the bottom of the page:
+
+* If assigned ad plays per schedule do not sum to the planned value, show red warning.
+* If the total campaign ad plays are under-assigned, show yellow alert.
+* If correctly assigned, show green success message.
+
+```tsx
+<Alert variant="destructive">Creative assignments for Times Square (Jul 25 - Jul 31) are under-allocated by 600 plays</Alert>
+<Alert variant="warning">Total assigned ad plays across creatives: 9,400 / 10,800</Alert>
+<Alert variant="success">Creative assignments are complete!</Alert>
+```
+
+---
+
+### 5. Navigation
+
+Add footer buttons:
+
+* Previous → goes back to Schedule page
+* Next → saves data and navigates to Final Proposal page
+
+---
+
+### 6. Mock Data
+
+Use mock data for:
+
+* `selectedInventories`, `schedules`, `creatives` list
+* `plannedAdPlays` per schedule
+* Empty assigned creatives array to start with
+
+You can simulate state management via `useState` for creative assignments.
+
+---
+
+### Notes:
+
+* This is a prototype: No backend.
+* You can simulate incomplete allocations via test data.
+* Keep code modular for future integration (validation, alerts, backend).
+
+```
+
+---
+
+Let me know once you run this or if you’d like the follow-up prompt for saving/validating creative assignment state across the campaign.
+```
