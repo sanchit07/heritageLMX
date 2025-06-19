@@ -28,6 +28,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ScheduleDialog } from "@/components/schedule-dialog";
 import { FilterDialog } from "@/components/filter-dialog";
 import { AgentModeDialog, ProposalPreferences } from "@/components/agent-mode-dialog";
+import { SOVConflictDialog } from "@/components/sov-conflict-dialog";
 import type { Billboard } from "@shared/schema";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -1234,16 +1235,18 @@ export default function PlanCampaignPage() {
                   {/* Digital Sites Section */}
                   {scheduleStep === 1 && (
                     <div className="mb-8">
-                      {/* Roadblock Toggle */}
-                      <div className="flex items-center gap-2 mb-4">
-                        <input
-                          type="checkbox"
-                          checked={roadblockModeEnabled}
-                          onChange={(e) => setRoadblockModeEnabled(e.target.checked)}
-                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                        />
-                        <label className="text-sm text-gray-700 font-medium">Enable Roadblock Scheduling</label>
-                      </div>
+                      {/* Roadblock Toggle - Only show when enabled */}
+                      {roadblockModeEnabled && (
+                        <div className="flex items-center gap-2 mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                          <input
+                            type="checkbox"
+                            checked={roadblockModeEnabled}
+                            onChange={(e) => setRoadblockModeEnabled(e.target.checked)}
+                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          />
+                          <label className="text-sm text-orange-800 font-medium">🚧 Roadblock Mode - Override existing bookings</label>
+                        </div>
+                      )}
                       
                       <h3 className="text-lg font-semibold mb-4">Digital</h3>
                     
@@ -1569,6 +1572,33 @@ export default function PlanCampaignPage() {
           onSave={handleAgentModePreferences}
           currentPreferences={proposalPreferences || undefined}
         />
+
+        {/* SOV Conflict Dialog */}
+        {sovConflictData && (
+          <SOVConflictDialog
+            open={showConflictDialog}
+            onOpenChange={setShowConflictDialog}
+            conflictData={sovConflictData}
+            siteName={selectedSiteForSchedule?.name || ""}
+            onProceedWithRoadblock={() => {
+              setRoadblockModeEnabled(true);
+              setShowConflictDialog(false);
+              setShowScheduleDialog(true);
+              toast({
+                title: "Roadblock Mode Enabled",
+                description: "You can now override existing bookings with roadblock scheduling.",
+              });
+            }}
+            onCancel={() => {
+              setShowConflictDialog(false);
+              setSovConflictData(null);
+            }}
+            onAdjustSchedule={() => {
+              setShowConflictDialog(false);
+              setShowScheduleDialog(true);
+            }}
+          />
+        )}
       </div>
     </div>
   );

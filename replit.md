@@ -133,6 +133,17 @@ The build process creates optimized bundles for both client and server code, wit
   - Implemented visual roadblock indicators (🚧 emoji) in schedule cards throughout the UI
   - Enhanced ScheduleData interface to support roadblock metadata and group associations
   - Added getRoadblockGroups helper function for state management and group organization
+- June 19, 2025. Implemented Smart SOV Conflict Detection System:
+  - Created intelligent SOV (Share of Voice) conflict detection that only shows roadblock options when overbooking occurs
+  - Added mock existing bookings data for realistic conflict simulation across multiple billboard sites
+  - Built comprehensive SOV conflict dialog showing affected campaigns, SOV breakdown, and resolution options
+  - Implemented real-time conflict detection in Schedule Dialog with SOV percentage input field
+  - Added availability calendar visualization showing existing bookings, available slots, and user selections
+  - Enhanced Schedule Dialog with step-by-step conflict resolution workflow
+  - Roadblock toggle now only appears when conflicts are detected, improving user experience
+  - Added detailed campaign impact analysis showing which existing campaigns would be affected
+  - Integrated conflict resolution options: adjust schedule, reduce SOV, or enable roadblock override
+  - System automatically calculates available SOV and suggests optimal booking strategies
 
 ## User Preferences
 

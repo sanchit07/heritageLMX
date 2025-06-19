@@ -58,6 +58,8 @@ export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, e
   const [selectedTimeSlots, setSelectedTimeSlots] = useState<string[]>(['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00']);
   const [isRoadblock, setIsRoadblock] = useState(false);
   const [selectedRoadblockGroup, setSelectedRoadblockGroup] = useState<string>('');
+  const [requestedSOV, setRequestedSOV] = useState<number>(20);
+  const [showConflictDetected, setShowConflictDetected] = useState(false);
 
   // Initialize with existing schedule data if editing
   useEffect(() => {
@@ -110,6 +112,50 @@ export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, e
   };
 
   const handleSave = () => {
+    // Check for SOV conflicts before saving
+    if (onSOVConflictDetected && siteId) {
+      const proposedSchedule = {
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+        timeSlots: selectedTimeSlots,
+        days: selectedDays,
+        requestedSOV
+      };
+
+      // Mock conflict detection - would normally call the conflict detection function from parent
+      const mockConflictData = {
+        hasConflict: requestedSOV > 15, // Simulate conflict when SOV > 15%
+        totalExistingSOV: 80,
+        availableSOV: 20,
+        requestedSOV,
+        excessSOV: Math.max(0, 80 + requestedSOV - 100),
+        affectedCampaigns: requestedSOV > 15 ? [
+          {
+            id: 'CAMP-001',
+            campaignName: 'Nike Summer Collection',
+            startDate: '2025-06-01',
+            endDate: '2025-06-30',
+            timeSlots: ['06:00', '07:00', '08:00'],
+            days: ['Monday', 'Tuesday', 'Wednesday'],
+            sovPercentage: 45,
+            status: 'confirmed' as const
+          }
+        ] : [],
+        canProceedWithRoadblock: true,
+        suggestions: [
+          `Reduce requested SOV to 20% or less`,
+          'Adjust time slots to avoid conflicts',
+          'Choose different days',
+          'Enable roadblock to override existing bookings'
+        ]
+      };
+
+      if (mockConflictData.hasConflict && !isRoadblock) {
+        onSOVConflictDetected(mockConflictData);
+        return; // Don't save yet, wait for user decision
+      }
+    }
+
     const scheduleData: ScheduleData = {
       startDate,
       endDate,
@@ -207,6 +253,87 @@ export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, e
             <Button variant="outline" disabled>
               {scheduleType}
             </Button>
+          </div>
+
+          {/* SOV Request */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4">Share of Voice (SOV)</h3>
+            <div className="space-y-2">
+              <Label htmlFor="sov-input">Requested SOV Percentage</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="sov-input"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={requestedSOV}
+                  onChange={(e) => setRequestedSOV(Number(e.target.value))}
+                  className="w-24"
+                />
+                <span className="text-sm text-gray-600">%</span>
+              </div>
+              <div className="text-xs text-gray-500">
+                Specify what percentage of advertising space you want during selected time slots
+              </div>
+            </div>
+          </div>
+
+          {/* Availability Calendar */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4">Availability Calendar</h3>
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <div className="grid grid-cols-7 gap-1 mb-2">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                  <div key={day} className="text-center text-xs font-medium text-gray-500 p-1">
+                    {day}
+                  </div>
+                ))}
+              </div>
+              
+              {/* Calendar Grid - Mock 4 weeks */}
+              <div className="grid grid-cols-7 gap-1">
+                {Array.from({ length: 28 }, (_, i) => {
+                  const day = i + 1;
+                  const isSelected = selectedDays.includes(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i % 7]);
+                  const hasBooking = [5, 12, 19, 26].includes(day); // Mock existing bookings
+                  const isAvailable = !hasBooking;
+                  
+                  return (
+                    <div
+                      key={i}
+                      className={`
+                        h-8 text-xs flex items-center justify-center rounded cursor-pointer
+                        ${hasBooking ? 'bg-red-200 text-red-800' : 
+                          isSelected ? 'bg-blue-500 text-white' : 
+                          'bg-white border hover:bg-gray-100'}
+                      `}
+                      title={
+                        hasBooking ? 'Fully booked' :
+                        isSelected ? 'Selected for your campaign' :
+                        'Available'
+                      }
+                    >
+                      {day}
+                    </div>
+                  );
+                })}
+              </div>
+              
+              <div className="flex items-center gap-4 mt-3 text-xs">
+                <div className="flex items-center gap-1">
+                  <div className="w-3 h-3 bg-blue-500 rounded"></div>
+                  <span>Your Selection</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <div className="w-3 h-3 bg-red-200 rounded"></div>
+                  <span>Existing Bookings</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <div className="w-3 h-3 bg-white border rounded"></div>
+                  <span>Available</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Roadblock Configuration */}
