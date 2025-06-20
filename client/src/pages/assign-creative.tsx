@@ -6,95 +6,31 @@ import { Badge } from "@/components/ui/badge";
 import { 
   ArrowLeft,
   Search,
-  Filter,
-  Grid3X3,
-  List,
-  Upload,
-  Play,
-  Image as ImageIcon,
-  Video,
-  FileText
+  MoreHorizontal,
+  CheckCircle
 } from "lucide-react";
 
-// Mock Content Suite data - creative assets available for assignment
-const mockContentSuiteCreatives = [
+// Mock Content Hub creatives - available creatives to assign
+const mockContentHubCreatives = [
   {
-    id: "cs-001",
-    name: "Summer Brand Campaign 2024",
-    type: "video",
-    duration: "30s",
-    resolution: "1920x1080",
-    fileSize: "12.5 MB",
-    format: "MP4",
-    thumbnail: "/api/placeholder/200/150",
-    uploadedBy: "Sarah Johnson",
-    uploadDate: "Dec 10, 2024",
-    tags: ["summer", "brand", "outdoor", "lifestyle"]
+    id: "ch-001",
+    name: "Group__48107204",
+    filename: "Group__48107204.png",
+    resolution: "576x960",
+    fileSize: "358.85 kB", 
+    duration: "0 Seconds",
+    status: "Accepted",
+    thumbnail: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2ZmNjY2NiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiI+R3JvdXBfXzQ4MTA3MjA0PC90ZXh0Pjwvc3ZnPg=="
   },
   {
-    id: "cs-002", 
-    name: "Product Launch Static",
-    type: "image",
-    duration: "15s",
-    resolution: "1080x1920",
-    fileSize: "2.3 MB",
-    format: "JPG",
-    thumbnail: "/api/placeholder/200/150",
-    uploadedBy: "Mike Chen",
-    uploadDate: "Dec 12, 2024",
-    tags: ["product", "launch", "static", "vertical"]
-  },
-  {
-    id: "cs-003",
-    name: "Holiday Promo Animation",
-    type: "video",
-    duration: "45s", 
-    resolution: "1920x1080",
-    fileSize: "18.7 MB",
-    format: "MP4",
-    thumbnail: "/api/placeholder/200/150",
-    uploadedBy: "Emily Davis",
-    uploadDate: "Dec 15, 2024",
-    tags: ["holiday", "promo", "animation", "festive"]
-  },
-  {
-    id: "cs-004",
-    name: "Brand Logo Static",
-    type: "image",
-    duration: "10s",
-    resolution: "1920x1080", 
-    fileSize: "1.8 MB",
-    format: "PNG",
-    thumbnail: "/api/placeholder/200/150",
-    uploadedBy: "Alex Rodriguez",
-    uploadDate: "Dec 18, 2024",
-    tags: ["logo", "brand", "static", "horizontal"]
-  },
-  {
-    id: "cs-005",
-    name: "Event Countdown Timer",
-    type: "video",
-    duration: "60s",
-    resolution: "1080x1920",
-    fileSize: "22.1 MB",
-    format: "MP4", 
-    thumbnail: "/api/placeholder/200/150",
-    uploadedBy: "David Kim",
-    uploadDate: "Dec 20, 2024",
-    tags: ["event", "countdown", "timer", "vertical"]
-  },
-  {
-    id: "cs-006",
-    name: "Corporate Presentation",
-    type: "document",
-    duration: "120s",
-    resolution: "1920x1080",
-    fileSize: "5.4 MB",
-    format: "PDF",
-    thumbnail: "/api/placeholder/200/150",
-    uploadedBy: "Jennifer Liu",
-    uploadDate: "Dec 22, 2024",
-    tags: ["corporate", "presentation", "business", "slides"]
+    id: "ch-002", 
+    name: "Alloy_576x960_pn",
+    filename: "Alloy_576x960_pn.png",
+    resolution: "576x960",
+    fileSize: "610.33 kB",
+    duration: "0 Seconds", 
+    status: "Accepted",
+    thumbnail: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzMzNjZmZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiI+QWxsb3lfNTc2eDk2MF9wbjwvdGV4dD48L3N2Zz4="
   }
 ];
 
@@ -121,9 +57,9 @@ export default function AssignCreativePage() {
   const campaignId = params.id;
   const campaignName = "Alloy Display 360";
 
-  const filteredCreatives = mockContentSuiteCreatives.filter(creative =>
+  const filteredCreatives = mockContentHubCreatives.filter(creative =>
     creative.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    creative.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))
+    creative.filename.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleBack = () => {
@@ -138,9 +74,14 @@ export default function AssignCreativePage() {
     );
   };
 
-  const handleAssignSelected = () => {
-    // Handle assignment logic
-    console.log("Assigning creatives:", selectedCreatives);
+  const handleCancel = () => {
+    setLocation(`/campaigns/creatives/${campaignId}`);
+  };
+
+  const handleSave = () => {
+    console.log("Saving assigned creatives:", selectedCreatives);
+    // Navigate back after saving
+    setLocation(`/campaigns/creatives/${campaignId}`);
   };
 
   return (
@@ -159,221 +100,161 @@ export default function AssignCreativePage() {
               Back
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Assign Creatives</h1>
-              <p className="text-sm text-gray-600">{campaignName}</p>
+              <h1 className="text-2xl font-bold text-gray-900">{campaignName}</h1>
             </div>
           </div>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-            Save Assignments
-          </Button>
         </div>
+      </div>
+
+      {/* Instructions */}
+      <div className="bg-white px-6 py-3 border-b border-gray-200">
+        <p className="text-sm text-gray-600">
+          Please use the transcoder to upload the right format for each creative requirement as listed below
+        </p>
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Content Suite Panel */}
+        {/* Left Panel - Creative Requirements */}
         <div className="w-2/3 bg-white border-r border-gray-200 flex flex-col">
-          {/* Content Suite Header */}
-          <div className="px-6 py-4 border-b border-gray-200">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900">Content Suite</h2>
-                <p className="text-sm text-gray-600">Drag creatives to assign them to this campaign</p>
+          <div className="p-6">
+            {/* Requirement Item */}
+            <div className="border border-gray-200 rounded-lg">
+              <div className="p-4 border-b border-gray-200 bg-gray-50">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold text-lg text-gray-900">
+                    1. 576x960 (W x H) px
+                  </h3>
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm text-gray-600">IMAGE</span>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant={viewMode === "grid" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setViewMode("grid")}
-                >
-                  <Grid3X3 className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant={viewMode === "list" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setViewMode("list")}
-                >
-                  <List className="w-4 h-4" />
-                </Button>
+              
+              {/* Assigned Creative */}
+              <div className="p-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-8 h-8 bg-blue-500 rounded text-white flex items-center justify-center text-sm font-medium">
+                    1
+                  </div>
+                  <div className="w-16 h-12 bg-red-400 rounded flex items-center justify-center overflow-hidden">
+                    <img 
+                      src={mockCreativeRequirements[0].thumbnail} 
+                      alt="Creative thumbnail"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-medium text-gray-900">Group__48107204.png</span>
+                      <span className="text-sm text-gray-500">image/png</span>
+                    </div>
+                    <div className="text-sm text-gray-500">0 Sec</div>
+                  </div>
+                  <div>
+                    <Badge variant="default" className="bg-green-100 text-green-700 border-green-200">
+                      Active
+                    </Badge>
+                  </div>
+                  <Button variant="ghost" size="sm">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             </div>
-
-            {/* Search and Filters */}
-            <div className="flex items-center gap-4">
-              <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input 
-                  placeholder="Search creatives by name or tags..." 
-                  className="pl-10"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
-                <Filter className="w-4 h-4" />
-                Filters
-              </Button>
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                Upload New
-              </Button>
-            </div>
-          </div>
-
-          {/* Creative Grid/List */}
-          <div className="flex-1 overflow-auto p-6">
-            {viewMode === "grid" ? (
-              <div className="grid grid-cols-4 gap-4">
-                {filteredCreatives.map((creative) => (
-                  <div
-                    key={creative.id}
-                    draggable
-                    onDragStart={() => handleDragStart(creative.id)}
-                    onDragEnd={handleDragEnd}
-                    className={`bg-white rounded-lg border border-gray-200 p-3 cursor-move hover:shadow-md transition-shadow ${
-                      assignedCreatives.includes(creative.id) ? "opacity-50" : ""
-                    } ${draggedCreative === creative.id ? "opacity-50 scale-95" : ""}`}
-                  >
-                    {/* Thumbnail */}
-                    <div className="aspect-video bg-gray-100 rounded-md mb-3 flex items-center justify-center relative overflow-hidden">
-                      <div className="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
-                        {getCreativeIcon(creative.type)}
-                      </div>
-                      <div className="absolute top-2 right-2">
-                        <Badge variant="secondary" className={`text-xs ${getTypeColor(creative.type)}`}>
-                          {creative.format}
-                        </Badge>
-                      </div>
-                      {creative.type === "video" && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-8 h-8 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
-                            <Play className="w-4 h-4 text-white ml-0.5" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Creative Info */}
-                    <div>
-                      <h4 className="font-medium text-sm text-gray-900 mb-1 line-clamp-2">
-                        {creative.name}
-                      </h4>
-                      <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
-                        <span>{creative.duration}</span>
-                        <span>{creative.fileSize}</span>
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {creative.resolution}
-                      </div>
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {creative.tags.slice(0, 2).map((tag) => (
-                          <Badge key={tag} variant="outline" className="text-xs px-1 py-0">
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {filteredCreatives.map((creative) => (
-                  <div
-                    key={creative.id}
-                    draggable
-                    onDragStart={() => handleDragStart(creative.id)}
-                    onDragEnd={handleDragEnd}
-                    className={`bg-white rounded-lg border border-gray-200 p-4 cursor-move hover:shadow-sm transition-shadow flex items-center gap-4 ${
-                      assignedCreatives.includes(creative.id) ? "opacity-50" : ""
-                    } ${draggedCreative === creative.id ? "opacity-50 scale-95" : ""}`}
-                  >
-                    {/* Thumbnail */}
-                    <div className="w-16 h-12 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
-                      {getCreativeIcon(creative.type)}
-                    </div>
-
-                    {/* Details */}
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-medium text-sm text-gray-900">{creative.name}</h4>
-                        <Badge variant="secondary" className={`text-xs ${getTypeColor(creative.type)}`}>
-                          {creative.format}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <span>{creative.duration}</span>
-                        <span>{creative.resolution}</span>
-                        <span>{creative.fileSize}</span>
-                        <span>by {creative.uploadedBy}</span>
-                      </div>
-                    </div>
-
-                    {/* Tags */}
-                    <div className="flex flex-wrap gap-1">
-                      {creative.tags.slice(0, 3).map((tag) => (
-                        <Badge key={tag} variant="outline" className="text-xs">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Assignment Drop Zone */}
-        <div className="w-1/3 bg-gray-50 flex flex-col">
-          <div className="px-6 py-4 bg-white border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900">Assigned Creatives</h3>
-            <p className="text-sm text-gray-600">Drop creatives here to assign them</p>
+        {/* Right Panel - Content Hub */}
+        <div className="w-1/3 bg-white flex flex-col">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Content Hub</h3>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm">
+                  SL
+                </Button>
+                <Button variant="outline" size="sm">
+                  View All
+                </Button>
+              </div>
+            </div>
+            <div className="text-sm text-gray-600 mb-3">
+              Showing supported resolutions only
+            </div>
+            
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input 
+                placeholder="Search Creatives" 
+                className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div
-            className="flex-1 p-6"
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-          >
-            {assignedCreatives.length === 0 ? (
-              <div className="h-full border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-center p-8">
-                <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-4">
-                  <Upload className="w-8 h-8 text-gray-400" />
-                </div>
-                <h4 className="text-lg font-medium text-gray-900 mb-2">No creatives assigned</h4>
-                <p className="text-sm text-gray-600">
-                  Drag and drop creatives from the Content Suite to assign them to this campaign
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {assignedCreatives.map((creativeId) => {
-                  const creative = mockContentSuiteCreatives.find(c => c.id === creativeId);
-                  if (!creative) return null;
-
-                  return (
-                    <div key={creative.id} className="bg-white rounded-lg border border-gray-200 p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-8 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
-                          {getCreativeIcon(creative.type)}
-                        </div>
-                        <div className="flex-1">
-                          <h5 className="font-medium text-sm text-gray-900 mb-1">{creative.name}</h5>
-                          <div className="text-xs text-gray-500">
-                            {creative.duration} • {creative.resolution}
-                          </div>
-                        </div>
-                        <Badge variant="secondary" className={`text-xs ${getTypeColor(creative.type)}`}>
-                          {creative.format}
-                        </Badge>
+          {/* Creative Grid */}
+          <div className="flex-1 overflow-auto p-6">
+            <div className="grid grid-cols-2 gap-4">
+              {filteredCreatives.map((creative) => (
+                <div
+                  key={creative.id}
+                  onClick={() => handleCreativeSelect(creative.id)}
+                  className={`bg-white rounded-lg border border-gray-200 p-3 cursor-pointer hover:shadow-md transition-shadow ${
+                    selectedCreatives.includes(creative.id) ? "ring-2 ring-blue-500" : ""
+                  }`}
+                >
+                  {/* Thumbnail */}
+                  <div className="aspect-square bg-gray-100 rounded-md mb-3 flex items-center justify-center relative overflow-hidden">
+                    <img 
+                      src={creative.thumbnail} 
+                      alt={creative.name}
+                      className="w-full h-full object-cover"
+                    />
+                    {selectedCreatives.includes(creative.id) && (
+                      <div className="absolute top-2 right-2">
+                        <CheckCircle className="w-5 h-5 text-blue-500 bg-white rounded-full" />
                       </div>
+                    )}
+                  </div>
+
+                  {/* Creative Info */}
+                  <div className="text-center">
+                    <h4 className="font-medium text-sm text-gray-900 mb-1 truncate">
+                      {creative.name}
+                    </h4>
+                    <div className="text-xs text-gray-500 mb-1">
+                      {creative.duration}
                     </div>
-                  );
-                })}
-              </div>
-            )}
+                    <div className="text-xs text-gray-500 mb-2">
+                      {creative.resolution} | {creative.fileSize}
+                    </div>
+                    <Badge variant="default" className="bg-green-100 text-green-700 border-green-200 text-xs">
+                      {creative.status}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
+        </div>
+      </div>
+
+      {/* Footer Actions */}
+      <div className="bg-white border-t border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-end gap-3">
+          <Button variant="outline" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={handleSave}
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+            disabled={selectedCreatives.length === 0}
+          >
+            Save
+          </Button>
         </div>
       </div>
     </div>
