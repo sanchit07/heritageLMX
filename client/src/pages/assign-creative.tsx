@@ -9,6 +9,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { 
   ArrowLeft,
   Search,
@@ -57,11 +64,25 @@ const mockCreativeRequirements = [
   }
 ];
 
+// Mock inventory data for 576x960 resolution
+const inventoriesFor576x960 = [
+  { id: "all", name: "All Inventories", count: 8 },
+  { id: "inv1", name: "Times Square Digital - Site A", location: "New York, NY", status: "active" },
+  { id: "inv2", name: "Downtown Mall Screen", location: "Los Angeles, CA", status: "active" },
+  { id: "inv3", name: "Metro Station Display", location: "Chicago, IL", status: "active" },
+  { id: "inv4", name: "Airport Terminal B", location: "Miami, FL", status: "active" },
+  { id: "inv5", name: "Shopping Center Plaza", location: "Dallas, TX", status: "active" },
+  { id: "inv6", name: "Business District LED", location: "San Francisco, CA", status: "active" },
+  { id: "inv7", name: "University Campus Board", location: "Boston, MA", status: "active" },
+  { id: "inv8", name: "Highway Junction Screen", location: "Denver, CO", status: "active" }
+];
+
 export default function AssignCreativePage() {
   const params = useParams();
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCreatives, setSelectedCreatives] = useState<string[]>([]);
+  const [selectedInventory, setSelectedInventory] = useState<string>("all");
 
   const campaignId = params.id;
   const campaignName = "Alloy Display 360";
@@ -173,10 +194,32 @@ export default function AssignCreativePage() {
                     </div>
                     <div className="text-sm text-gray-500">0 Sec</div>
                   </div>
-                  <div>
+                  <div className="flex items-center gap-3">
                     <Badge variant="default" className="bg-green-100 text-green-700 border-green-200">
                       Active
                     </Badge>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-gray-500 font-medium">Assign to:</span>
+                      <Select value={selectedInventory} onValueChange={setSelectedInventory}>
+                        <SelectTrigger className="w-48 h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {inventoriesFor576x960.map((inventory) => (
+                            <SelectItem key={inventory.id} value={inventory.id}>
+                              {inventory.id === "all" ? (
+                                <span className="font-medium">{inventory.name} ({inventory.count})</span>
+                              ) : (
+                                <div className="flex flex-col">
+                                  <span className="font-medium">{inventory.name}</span>
+                                  <span className="text-xs text-gray-500">{inventory.location}</span>
+                                </div>
+                              )}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
