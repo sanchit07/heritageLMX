@@ -711,7 +711,7 @@ export default function AvailabilityView() {
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-gray-400 rounded"></div>
-                <span className="text-sm">Unavailable</span>
+                <span className="text-sm">External</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-yellow-100 border-2 border-dashed border-yellow-400 rounded"></div>
