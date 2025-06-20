@@ -10,6 +10,28 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { 
+  ChevronDown,
+  MessageSquare,
+  RotateCcw,
+  Shield,
+  CheckCircle,
+  X,
+  RefreshCw,
+  FolderOpen,
+  FileText,
+  Camera,
+  Receipt,
+  Archive,
+  Trash2
+} from "lucide-react";
 import type { Campaign } from "@shared/schema";
 
 interface CampaignsTableProps {
@@ -32,6 +54,32 @@ export function CampaignsTable({ campaigns, isLoading }: CampaignsTableProps) {
 
   const handleReview = (campaign: Campaign) => {
     setLocation(`/campaigns/review/${campaign.id}`);
+  };
+
+  const handleAction = (campaign: Campaign, action: string) => {
+    switch (action) {
+      case 'review':
+        setLocation(`/campaigns/review/${campaign.id}`);
+        break;
+      case 'optimise':
+        setLocation('/optimise/schedule-based');
+        break;
+      case 'reopen':
+        setLocation('/deals/plan-campaign');
+        break;
+      case 'creatives':
+        setLocation(`/campaigns/assign-creatives/${campaign.id}`);
+        break;
+      case 'delivery-summary':
+        setLocation(`/campaigns/delivery-summary/${campaign.id}`);
+        break;
+      case 'proof-of-play':
+        setLocation(`/campaigns/proof-of-play/${campaign.id}`);
+        break;
+      // Add other actions as needed
+      default:
+        console.log(`Action ${action} not implemented for campaign ${campaign.id}`);
+    }
   };
 
   return (
@@ -66,13 +114,83 @@ export function CampaignsTable({ campaigns, isLoading }: CampaignsTableProps) {
               <TableCell className="text-gray-700 px-4 py-3">{campaign.createdBy}</TableCell>
               <TableCell className="text-gray-700 px-4 py-3">{campaign.createdDate}</TableCell>
               <TableCell className="px-4 py-3">
-                <Button 
-                  onClick={() => handleReview(campaign)}
-                  className="bg-mw-blue hover:bg-blue-600 text-white px-4 py-1 text-sm"
-                  size="sm"
-                >
-                  Review
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      className="bg-mw-blue hover:bg-blue-600 text-white px-4 py-1 text-sm flex items-center gap-1"
+                      size="sm"
+                    >
+                      Review
+                      <ChevronDown className="h-3 w-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {/* Default Review Action */}
+                    <DropdownMenuItem onClick={() => handleAction(campaign, 'review')}>
+                      <FileText className="w-4 h-4 mr-2" />
+                      Review
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuSeparator />
+                    
+                    {/* Primary Actions */}
+                    <DropdownMenuItem onClick={() => handleAction(campaign, 'optimise')}>
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Optimise
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleAction(campaign, 'reopen')}>
+                      <RotateCcw className="w-4 h-4 mr-2" />
+                      Reopen
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <Shield className="w-4 h-4 mr-2" />
+                      Reserve
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Book
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="text-red-600">
+                      <X className="w-4 h-4 mr-2" />
+                      Reject
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuSeparator />
+                    
+                    {/* Secondary Actions */}
+                    <DropdownMenuItem>
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Deal History
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleAction(campaign, 'creatives')}>
+                      <FolderOpen className="w-4 h-4 mr-2" />
+                      Creatives
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleAction(campaign, 'delivery-summary')}>
+                      <FileText className="w-4 h-4 mr-2" />
+                      Delivery Summary
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleAction(campaign, 'proof-of-play')}>
+                      <Camera className="w-4 h-4 mr-2" />
+                      Proof of Play
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <Receipt className="w-4 h-4 mr-2" />
+                      Invoice
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuSeparator />
+                    
+                    <DropdownMenuItem>
+                      <Archive className="w-4 h-4 mr-2" />
+                      Archive
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="text-red-600">
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </TableCell>
             </TableRow>
           ))}
