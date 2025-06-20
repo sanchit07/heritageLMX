@@ -707,7 +707,7 @@ export default function AvailabilityView() {
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-orange-500 rounded"></div>
-                <span className="text-sm">Pending</span>
+                <span className="text-sm">Partially Available</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-gray-400 rounded"></div>
