@@ -186,6 +186,10 @@ The build process creates optimized bundles for both client and server code, wit
     * Color-coded alerts (red/amber) with issue counts and "View Details" functionality
     * Carousel-style alert display showing one alert at a time with navigation controls
     * Left/right arrow navigation, dot indicators, and "X of Y" counter for multiple alerts
+    * Comprehensive conflict visualization modal with detailed breakdown of each conflict type
+    * Color-coded impact indicators, contextual icons, and specialized views for different conflict scenarios
+    * Grid-based layout showing affected creatives, inventories, time slots, SOV analysis, and recommended resolutions
+    * Interactive "View Details" and "Resolve Conflicts" buttons for actionable conflict management
   - Created full-screen Assign Creative page accessible from "Assign Creative" button:
     * Two-panel interface: left shows creative requirements, right shows Content Hub
     * Campaign header with back navigation and instruction text about transcoder usage

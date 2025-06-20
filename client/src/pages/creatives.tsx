@@ -19,7 +19,15 @@ import {
   AlertTriangle,
   Eye,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Calendar,
+  Clock,
+  MapPin,
+  Users,
+  TrendingUp,
+  X,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 
 // Assigned creatives data structure
@@ -91,6 +99,8 @@ export default function CreativesPage() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentAlertIndex, setCurrentAlertIndex] = useState(0);
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [selectedConflict, setSelectedConflict] = useState("");
 
   const filteredCreatives = mockAssignedCreatives.filter(creative =>
     creative.creativeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -194,7 +204,8 @@ export default function CreativesPage() {
 
   const handleViewDetails = (alertType: string) => {
     console.log("View details for:", alertType);
-    // Navigate to detailed view (to be implemented)
+    setSelectedConflict(alertType);
+    setConflictModalOpen(true);
   };
 
   const nextAlert = () => {
@@ -204,6 +215,134 @@ export default function CreativesPage() {
   const prevAlert = () => {
     setCurrentAlertIndex((prev) => (prev - 1 + alerts.length) % alerts.length);
   };
+
+  // Generate detailed conflict data based on selected conflict type
+  const getConflictDetails = (conflictType: string) => {
+    switch (conflictType) {
+      case "Schedule Conflicts Detected":
+        return {
+          title: "Schedule Conflicts Detected",
+          description: "Multiple creatives are scheduled to play during overlapping time periods on the same inventories.",
+          conflicts: [
+            {
+              type: "Overlap",
+              creatives: ["Summer Campaign Video", "Brand Awareness Static"],
+              inventory: "Times Square Digital - Site A",
+              timeSlot: "Dec 20, 2024 • 9:00 AM - 12:00 PM",
+              sovConflict: "75% + 45% = 120% (Over allocation)",
+              impact: "High",
+              resolution: "Adjust time slots or reduce SOV percentages"
+            },
+            {
+              type: "Overlap", 
+              creatives: ["Product Launch Animation", "New Year Countdown"],
+              inventory: "Downtown Mall Screen",
+              timeSlot: "Dec 25, 2024 • 6:00 PM - 9:00 PM",
+              sovConflict: "60% + 55% = 115% (Over allocation)",
+              impact: "Medium",
+              resolution: "Enable roadblock or split time slots"
+            }
+          ]
+        };
+      case "Incomplete SOV Allocation":
+        return {
+          title: "Incomplete SOV Allocation",
+          description: "Some creatives are not reaching their planned Share of Voice targets on assigned inventories.",
+          conflicts: [
+            {
+              type: "Under-allocation",
+              creative: "Brand Awareness Static",
+              inventory: "Metro Station Display",
+              planned: "60%",
+              current: "30%",
+              gap: "30%",
+              impact: "High",
+              resolution: "Increase SOV or add more time slots"
+            },
+            {
+              type: "Under-allocation",
+              creative: "Holiday Special Promo", 
+              inventory: "Airport Terminal B",
+              planned: "50%",
+              current: "25%",
+              gap: "25%", 
+              impact: "Medium",
+              resolution: "Extend campaign duration or increase frequency"
+            }
+          ]
+        };
+      case "Campaign SOV Gap":
+        return {
+          title: "Campaign SOV Gap",
+          description: "Overall campaign is not reaching full SOV potential across all inventories.",
+          conflicts: [
+            {
+              type: "Gap Analysis",
+              totalPlanned: "200%",
+              totalCurrent: "120%",
+              gap: "80%",
+              affectedInventories: 8,
+              impact: "Critical",
+              resolution: "Assign additional creatives or increase existing SOV"
+            }
+          ]
+        };
+      case "Unassigned Schedules":
+        return {
+          title: "Unassigned Planned Schedules", 
+          description: "Some inventory time slots that were planned during campaign setup do not have assigned creatives.",
+          conflicts: [
+            {
+              type: "Missing Assignment",
+              inventory: "Business District LED",
+              timeSlot: "Dec 22, 2024 • 2:00 PM - 5:00 PM",
+              plannedSOV: "40%",
+              status: "Unassigned",
+              impact: "High",
+              resolution: "Assign existing creative or create new one"
+            },
+            {
+              type: "Missing Assignment",
+              inventory: "University Campus Board",
+              timeSlot: "Dec 24, 2024 • 10:00 AM - 1:00 PM", 
+              plannedSOV: "35%",
+              status: "Unassigned",
+              impact: "Medium",
+              resolution: "Extend existing creative schedule"
+            }
+          ]
+        };
+      case "Mismatched Inventory Assignments":
+        return {
+          title: "Mismatched Inventory Assignments",
+          description: "Some creatives are assigned to inventories that don't match their original campaign plan.",
+          conflicts: [
+            {
+              type: "Mismatch",
+              creative: "New Year Countdown", 
+              assignedTo: "Shopping Center Plaza",
+              originalPlan: "Times Square Digital - Site A",
+              reason: "Resolution incompatibility",
+              impact: "Medium",
+              resolution: "Reassign to correct inventory or update plan"
+            },
+            {
+              type: "Mismatch",
+              creative: "Holiday Special Promo",
+              assignedTo: "Highway Junction Screen", 
+              originalPlan: "Downtown Mall Screen",
+              reason: "Audience targeting mismatch",
+              impact: "Low",
+              resolution: "Update targeting criteria or reassign"
+            }
+          ]
+        };
+      default:
+        return null;
+    }
+  };
+
+  const conflictDetails = getConflictDetails(selectedConflict);
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -466,6 +605,321 @@ export default function CreativesPage() {
           )}
         </div>
       </div>
+
+      {/* Conflict Details Modal */}
+      <Dialog open={conflictModalOpen} onOpenChange={setConflictModalOpen}>
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <div className="flex items-start justify-between">
+              <div>
+                <DialogTitle className="text-xl font-bold text-gray-900">
+                  {conflictDetails?.title}
+                </DialogTitle>
+                <p className="text-sm text-gray-600 mt-2">
+                  {conflictDetails?.description}
+                </p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConflictModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </DialogHeader>
+
+          {conflictDetails && (
+            <div className="mt-6 space-y-6">
+              {/* Conflict Items */}
+              <div className="space-y-4">
+                {conflictDetails.conflicts.map((conflict, index) => (
+                  <div key={index} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-2 h-2 rounded-full ${
+                          conflict.impact === "Critical" || conflict.impact === "High" 
+                            ? "bg-red-500" 
+                            : conflict.impact === "Medium" 
+                            ? "bg-amber-500" 
+                            : "bg-yellow-500"
+                        }`}></div>
+                        <span className="font-semibold text-gray-900">
+                          {conflict.type}
+                        </span>
+                        <Badge 
+                          variant={
+                            conflict.impact === "Critical" || conflict.impact === "High" 
+                              ? "destructive" 
+                              : conflict.impact === "Medium" 
+                              ? "default" 
+                              : "secondary"
+                          }
+                          className="text-xs"
+                        >
+                          {conflict.impact} Impact
+                        </Badge>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                      {/* Schedule Conflicts */}
+                      {selectedConflict === "Schedule Conflicts Detected" && (
+                        <>
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Users className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium text-gray-700">Conflicting Creatives</span>
+                            </div>
+                            <div className="space-y-1">
+                              {conflict.creatives?.map((creative, i) => (
+                                <div key={i} className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                                  {creative}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <MapPin className="w-4 h-4 text-green-600" />
+                              <span className="text-sm font-medium text-gray-700">Affected Inventory</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.inventory}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Clock className="w-4 h-4 text-purple-600" />
+                              <span className="text-sm font-medium text-gray-700">Time Slot</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.timeSlot}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <TrendingUp className="w-4 h-4 text-red-600" />
+                              <span className="text-sm font-medium text-gray-700">SOV Conflict</span>
+                            </div>
+                            <div className="text-sm text-red-700 bg-red-50 px-2 py-1 rounded border border-red-200">
+                              {conflict.sovConflict}
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* SOV Allocation Issues */}
+                      {selectedConflict === "Incomplete SOV Allocation" && (
+                        <>
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Users className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium text-gray-700">Creative</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.creative}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <MapPin className="w-4 h-4 text-green-600" />
+                              <span className="text-sm font-medium text-gray-700">Inventory</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.inventory}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <TrendingUp className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium text-gray-700">SOV Analysis</span>
+                            </div>
+                            <div className="space-y-1">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600">Planned:</span>
+                                <span className="font-medium text-gray-900">{conflict.planned}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600">Current:</span>
+                                <span className="font-medium text-gray-900">{conflict.current}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600">Gap:</span>
+                                <span className="font-medium text-red-600">{conflict.gap}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Campaign SOV Gap */}
+                      {selectedConflict === "Campaign SOV Gap" && (
+                        <>
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <TrendingUp className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium text-gray-700">SOV Overview</span>
+                            </div>
+                            <div className="space-y-1">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600">Total Planned:</span>
+                                <span className="font-medium text-gray-900">{conflict.totalPlanned}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600">Total Current:</span>
+                                <span className="font-medium text-gray-900">{conflict.totalCurrent}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600">Gap:</span>
+                                <span className="font-medium text-red-600">{conflict.gap}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <MapPin className="w-4 h-4 text-green-600" />
+                              <span className="text-sm font-medium text-gray-700">Affected Inventories</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.affectedInventories} inventories
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Unassigned Schedules */}
+                      {selectedConflict === "Unassigned Schedules" && (
+                        <>
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <MapPin className="w-4 h-4 text-green-600" />
+                              <span className="text-sm font-medium text-gray-700">Inventory</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.inventory}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Clock className="w-4 h-4 text-purple-600" />
+                              <span className="text-sm font-medium text-gray-700">Time Slot</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.timeSlot}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <TrendingUp className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium text-gray-700">Planned SOV</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.plannedSOV}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <AlertTriangle className="w-4 h-4 text-amber-600" />
+                              <span className="text-sm font-medium text-gray-700">Status</span>
+                            </div>
+                            <div className="text-sm text-amber-700 bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                              {conflict.status}
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Mismatched Inventory Assignments */}
+                      {selectedConflict === "Mismatched Inventory Assignments" && (
+                        <>
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Users className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium text-gray-700">Creative</span>
+                            </div>
+                            <div className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
+                              {conflict.creative}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <XCircle className="w-4 h-4 text-red-600" />
+                              <span className="text-sm font-medium text-gray-700">Currently Assigned To</span>
+                            </div>
+                            <div className="text-sm text-red-700 bg-red-50 px-2 py-1 rounded border border-red-200">
+                              {conflict.assignedTo}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <CheckCircle className="w-4 h-4 text-green-600" />
+                              <span className="text-sm font-medium text-gray-700">Original Plan</span>
+                            </div>
+                            <div className="text-sm text-green-700 bg-green-50 px-2 py-1 rounded border border-green-200">
+                              {conflict.originalPlan}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <AlertTriangle className="w-4 h-4 text-amber-600" />
+                              <span className="text-sm font-medium text-gray-700">Reason</span>
+                            </div>
+                            <div className="text-sm text-amber-700 bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                              {conflict.reason}
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Resolution Section */}
+                    <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle className="w-4 h-4 text-blue-600" />
+                        <span className="text-sm font-medium text-blue-800">Recommended Resolution</span>
+                      </div>
+                      <p className="text-sm text-blue-700">{conflict.resolution}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
+                <Button
+                  variant="outline"
+                  onClick={() => setConflictModalOpen(false)}
+                >
+                  Close
+                </Button>
+                <Button
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  onClick={() => {
+                    setConflictModalOpen(false);
+                    // Navigate to resolve conflicts (could open assign creative or edit creative pages)
+                  }}
+                >
+                  Resolve Conflicts
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
