@@ -11,7 +11,9 @@ import {
   Edit,
   ArrowLeft,
   AlertTriangle,
-  Eye
+  Eye,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 
 // Assigned creatives data structure
@@ -81,6 +83,7 @@ const mockAssignedCreatives = [
 export default function CreativesPage() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentAlertIndex, setCurrentAlertIndex] = useState(0);
 
   const filteredCreatives = mockAssignedCreatives.filter(creative =>
     creative.creativeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -189,6 +192,14 @@ export default function CreativesPage() {
     // Navigate to detailed view (to be implemented)
   };
 
+  const nextAlert = () => {
+    setCurrentAlertIndex((prev) => (prev + 1) % alerts.length);
+  };
+
+  const prevAlert = () => {
+    setCurrentAlertIndex((prev) => (prev - 1 + alerts.length) % alerts.length);
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
@@ -235,46 +246,103 @@ export default function CreativesPage() {
           </div>
         </div>
 
-        {/* Creative Assignment Alerts */}
+        {/* Creative Assignment Alerts - Carousel */}
         {alerts.length > 0 && (
           <div className="px-6 py-4 bg-white border-b border-gray-200">
-            <div className="space-y-3">
-              {alerts.map((alert, index) => (
-                <div
-                  key={index}
-                  className={`flex items-start justify-between p-4 rounded-lg border ${
-                    alert.type === "error"
-                      ? "bg-red-50 border-red-200 text-red-800"
-                      : "bg-amber-50 border-amber-200 text-amber-800"
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
-                      alert.type === "error" ? "text-red-500" : "text-amber-500"
-                    }`} />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-semibold text-sm">{alert.title}</h4>
-                        <Badge 
-                          variant="secondary" 
-                          className={`text-xs ${
-                            alert.type === "error"
-                              ? "bg-red-100 text-red-700 border-red-200"
-                              : "bg-amber-100 text-amber-700 border-amber-200"
-                          }`}
-                        >
-                          {alert.count} {alert.count === 1 ? 'issue' : 'issues'}
-                        </Badge>
-                      </div>
-                      <p className="text-sm leading-relaxed">{alert.message}</p>
+            <div className="relative">
+              {/* Alert Content */}
+              <div
+                className={`flex items-start justify-between p-4 rounded-lg border ${
+                  alerts[currentAlertIndex].type === "error"
+                    ? "bg-red-50 border-red-200 text-red-800"
+                    : "bg-amber-50 border-amber-200 text-amber-800"
+                }`}
+              >
+                <div className="flex items-start gap-3 flex-1">
+                  <AlertTriangle className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+                    alerts[currentAlertIndex].type === "error" ? "text-red-500" : "text-amber-500"
+                  }`} />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-semibold text-sm">{alerts[currentAlertIndex].title}</h4>
+                      <Badge 
+                        variant="secondary" 
+                        className={`text-xs ${
+                          alerts[currentAlertIndex].type === "error"
+                            ? "bg-red-100 text-red-700 border-red-200"
+                            : "bg-amber-100 text-amber-700 border-amber-200"
+                        }`}
+                      >
+                        {alerts[currentAlertIndex].count} {alerts[currentAlertIndex].count === 1 ? 'issue' : 'issues'}
+                      </Badge>
                     </div>
+                    <p className="text-sm leading-relaxed">{alerts[currentAlertIndex].message}</p>
                   </div>
+                </div>
+
+                {/* Navigation and View Details */}
+                <div className="flex items-center gap-3 ml-4">
+                  {/* Carousel Navigation */}
+                  {alerts.length > 1 && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={prevAlert}
+                        className={`w-8 h-8 p-0 ${
+                          alerts[currentAlertIndex].type === "error"
+                            ? "hover:bg-red-100 text-red-600"
+                            : "hover:bg-amber-100 text-amber-600"
+                        }`}
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </Button>
+                      
+                      {/* Alert Indicators */}
+                      <div className="flex items-center gap-1">
+                        {alerts.map((_, index) => (
+                          <div
+                            key={index}
+                            className={`w-2 h-2 rounded-full transition-colors ${
+                              index === currentAlertIndex
+                                ? alerts[currentAlertIndex].type === "error"
+                                  ? "bg-red-500"
+                                  : "bg-amber-500"
+                                : "bg-gray-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={nextAlert}
+                        className={`w-8 h-8 p-0 ${
+                          alerts[currentAlertIndex].type === "error"
+                            ? "hover:bg-red-100 text-red-600"
+                            : "hover:bg-amber-100 text-amber-600"
+                        }`}
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Alert Counter */}
+                  {alerts.length > 1 && (
+                    <span className="text-xs font-medium px-2">
+                      {currentAlertIndex + 1} of {alerts.length}
+                    </span>
+                  )}
+
+                  {/* View Details Button */}
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleViewDetails(alert.title)}
-                    className={`flex items-center gap-2 ml-4 ${
-                      alert.type === "error"
+                    onClick={() => handleViewDetails(alerts[currentAlertIndex].title)}
+                    className={`flex items-center gap-2 ${
+                      alerts[currentAlertIndex].type === "error"
                         ? "border-red-300 text-red-700 hover:bg-red-100"
                         : "border-amber-300 text-amber-700 hover:bg-amber-100"
                     }`}
@@ -283,7 +351,7 @@ export default function CreativesPage() {
                     View Details
                   </Button>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         )}

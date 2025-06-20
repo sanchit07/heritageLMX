@@ -184,6 +184,8 @@ The build process creates optimized bundles for both client and server code, wit
     * Unassigned planned schedules highlighting missing creative assignments
     * Mismatched inventory assignment detection for incorrectly placed creatives
     * Color-coded alerts (red/amber) with issue counts and "View Details" functionality
+    * Carousel-style alert display showing one alert at a time with navigation controls
+    * Left/right arrow navigation, dot indicators, and "X of Y" counter for multiple alerts
 
 ## User Preferences
 
