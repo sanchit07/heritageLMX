@@ -243,13 +243,13 @@ export default function AssignCreatives() {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
       
-      <div className="flex-1 overflow-auto">
-        <div className="p-6 max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold mb-2">Assign Creatives</h1>
-              <p className="text-gray-600">Distribute planned ad plays among your creatives for each schedule</p>
+              <h1 className="text-xl font-semibold text-gray-900">Assign Creatives</h1>
+              <p className="text-sm text-gray-500">Distribute planned ad plays among your creatives for each schedule</p>
             </div>
             <Button 
               variant="outline" 
@@ -260,34 +260,74 @@ export default function AssignCreatives() {
               Back to Campaign Planning
             </Button>
           </div>
+        </div>
 
-          {/* Campaign Summary */}
-          <div className="grid grid-cols-4 gap-4 mb-8">
-            <Card>
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-blue-600">{totalInventories}</div>
-                <div className="text-sm text-gray-600">Total Inventories</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-green-600">{totalSchedules}</div>
-                <div className="text-sm text-gray-600">Total Schedules</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-purple-600">{totalPlannedAdPlays.toLocaleString()}</div>
-                <div className="text-sm text-gray-600">Total Planned Ad Plays</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-orange-600">{totalCreativesUploaded}</div>
-                <div className="text-sm text-gray-600">Total Creatives Uploaded</div>
-              </CardContent>
-            </Card>
+        {/* Summary Section */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="grid grid-cols-4 gap-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">{totalInventories}</div>
+              <div className="text-sm text-gray-600">Total Inventories</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">{totalSchedules}</div>
+              <div className="text-sm text-gray-600">Total Schedules</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-purple-600">{totalPlannedAdPlays.toLocaleString()}</div>
+              <div className="text-sm text-gray-600">Total Planned Ad Plays</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-orange-600">{totalCreativesUploaded}</div>
+              <div className="text-sm text-gray-600">Total Creatives Uploaded</div>
+            </div>
           </div>
+        </div>
+
+        {/* Single Validation Alert */}
+        {!overallValidation.isAllComplete && (
+          <div className="bg-red-50 border-b border-red-200 px-6 py-4">
+            <Alert variant="destructive" className="bg-white border-red-300">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="font-medium text-red-800 mb-1">
+                      Creative assignments incomplete
+                    </div>
+                    <div className="text-sm text-red-700">
+                      {overallValidation.underAllocated > 0 && `${overallValidation.underAllocated} under-allocated, `}
+                      {overallValidation.overAllocated > 0 && `${overallValidation.overAllocated} over-allocated, `}
+                      {totalAssignedPlays.toLocaleString()} / {totalPlannedAdPlays.toLocaleString()} ad plays assigned
+                    </div>
+                  </div>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="text-red-700 border-red-300 hover:bg-red-100"
+                    onClick={() => setShowCalendarView(true)}
+                  >
+                    <Eye className="w-4 h-4 mr-1" />
+                    View Details
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        {overallValidation.isAllComplete && (
+          <div className="bg-green-50 border-b border-green-200 px-6 py-4">
+            <Alert className="bg-white border-green-300">
+              <CheckCircle className="h-4 w-4 text-green-600" />
+              <AlertDescription className="text-green-800">
+                Creative assignments are complete! All schedules have been properly allocated.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        <div className="flex-1 overflow-auto p-6 max-w-7xl mx-auto">
 
           {/* Inventory Creative Assignment */}
           <div className="space-y-6">
@@ -404,49 +444,6 @@ export default function AssignCreatives() {
             ))}
           </div>
 
-          {/* Single Validation Alert */}
-          {!overallValidation.isAllComplete && (
-            <div className="mt-8">
-              <Alert variant="destructive" className="bg-red-50 border-red-200">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium text-red-800 mb-1">
-                        Creative assignments incomplete
-                      </div>
-                      <div className="text-sm text-red-700">
-                        {overallValidation.underAllocated > 0 && `${overallValidation.underAllocated} under-allocated, `}
-                        {overallValidation.overAllocated > 0 && `${overallValidation.overAllocated} over-allocated, `}
-                        {totalAssignedPlays.toLocaleString()} / {totalPlannedAdPlays.toLocaleString()} ad plays assigned
-                      </div>
-                    </div>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="text-red-700 border-red-300 hover:bg-red-100"
-                      onClick={() => setShowCalendarView(true)}
-                    >
-                      <Eye className="w-4 h-4 mr-1" />
-                      View Details
-                    </Button>
-                  </div>
-                </AlertDescription>
-              </Alert>
-            </div>
-          )}
-
-          {overallValidation.isAllComplete && (
-            <div className="mt-8">
-              <Alert className="border-green-200 bg-green-50">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-800">
-                  Creative assignments are complete! All schedules have been properly allocated.
-                </AlertDescription>
-              </Alert>
-            </div>
-          )}
-
           {/* Navigation */}
           <div className="flex justify-between mt-8 pt-6 border-t">
             <Button 
@@ -467,6 +464,7 @@ export default function AssignCreatives() {
               <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
+          
         </div>
       </div>
 
@@ -513,7 +511,7 @@ export default function AssignCreatives() {
                         {inventory.schedules.map((schedule) => {
                           const assignments = getScheduleAssignments(schedule.id);
                           const totalAssigned = assignments.reduce((acc, a) => acc + a.assignedPlays, 0);
-                          const validation = getScheduleValidation(schedule.id);
+                          const validation = getScheduleValidation(schedule);
                           
                           let statusColor = "bg-gray-200 border-gray-400";
                           let statusText = "No assignments";
