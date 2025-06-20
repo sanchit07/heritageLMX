@@ -123,19 +123,8 @@ export default function EditCreativePage() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={handleBack}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">{mockCreative.name}</h1>
-            </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{mockCreative.name}</h1>
           </div>
           <div className="flex items-center gap-3">
             <Select value={selectedRule} onValueChange={setSelectedRule}>
@@ -148,7 +137,10 @@ export default function EditCreativePage() {
                 <SelectItem value="Scheduled">Scheduled</SelectItem>
               </SelectContent>
             </Select>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button 
+              onClick={handleBack}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
               Back
             </Button>
           </div>
@@ -166,10 +158,10 @@ export default function EditCreativePage() {
       <div className="flex-1 flex overflow-hidden">
         {/* Left Panel - Schedule Configuration */}
         <div className="w-2/3 bg-white border-r border-gray-200 flex flex-col p-6 overflow-auto">
-          {/* Date Range */}
+          {/* Date Range and Signal Configuration */}
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Date (s)</h3>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 mb-4">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-gray-500" />
                 <Input 
@@ -188,6 +180,39 @@ export default function EditCreativePage() {
                   onChange={(e) => setEndDate(e.target.value)}
                   className="w-48"
                 />
+              </div>
+            </div>
+            
+            {/* Signal Configuration */}
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-900">Configure Signal:</span>
+                <Select value={selectedRule} onValueChange={setSelectedRule}>
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Active">Active</SelectItem>
+                    <SelectItem value="Inactive">Inactive</SelectItem>
+                    <SelectItem value="Scheduled">Scheduled</SelectItem>
+                    <SelectItem value="Priority">Priority</SelectItem>
+                    <SelectItem value="Conditional">Conditional</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-900">Rule:</span>
+                <Select defaultValue="Default">
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Default">Default</SelectItem>
+                    <SelectItem value="Priority">Priority</SelectItem>
+                    <SelectItem value="Fallback">Fallback</SelectItem>
+                    <SelectItem value="Override">Override</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
@@ -229,46 +254,52 @@ export default function EditCreativePage() {
 
             {/* Schedule Grid */}
             {scheduleMode === "specific" && (
-              <div className="bg-gray-50 p-4 rounded-lg">
-                {/* Hour Headers */}
-                <div className="grid grid-cols-26 gap-1 mb-2">
-                  <div className="text-xs font-medium text-gray-600 text-center">DATES</div>
-                  {hours.map((hour) => (
-                    <div key={hour} className="text-xs font-medium text-gray-600 text-center">
-                      {hour}
+              <div className="bg-gray-50 p-4 rounded-lg overflow-x-auto">
+                <div className="min-w-max">
+                  {/* Header Row */}
+                  <div className="flex gap-1 mb-2">
+                    <div className="w-16 text-xs font-medium text-gray-600 text-center py-2">DATES</div>
+                    {/* Hour Headers 06-23 then 00-05 */}
+                    {[...Array.from({ length: 18 }, (_, i) => (i + 6).toString().padStart(2, '0')), 
+                      ...Array.from({ length: 6 }, (_, i) => i.toString().padStart(2, '0'))].map((hour) => (
+                      <div key={hour} className="w-8 text-xs font-medium text-gray-600 text-center py-1">
+                        {hour}
+                      </div>
+                    ))}
+                    <div className="w-12 text-xs font-medium text-gray-600 text-center py-2">DAYS</div>
+                  </div>
+
+                  {/* Schedule Rows */}
+                  {dates.map((date, dateIndex) => (
+                    <div key={dateIndex} className="flex gap-1 mb-1">
+                      <div className="w-16 text-xs font-medium text-gray-900 text-center py-2 bg-white rounded">
+                        {date.fullDate}
+                      </div>
+                      {/* Hour buttons 06-23 then 00-05 */}
+                      {[...Array.from({ length: 18 }, (_, i) => i + 6), 
+                        ...Array.from({ length: 6 }, (_, i) => i)].map((hourNum, hourIndex) => {
+                        const slotKey = `${dateIndex}-${hourNum}`;
+                        const isSelected = selectedSlots.has(slotKey);
+                        return (
+                          <button
+                            key={hourNum}
+                            onClick={() => handleSlotClick(dateIndex, hourNum)}
+                            className={`w-8 h-8 rounded text-xs font-medium transition-colors ${
+                              isSelected
+                                ? "bg-blue-600 text-white"
+                                : "bg-white text-gray-700 hover:bg-blue-100 border border-gray-200"
+                            }`}
+                          >
+                            {hourNum.toString().padStart(2, '0')}
+                          </button>
+                        );
+                      })}
+                      <div className="w-12 text-xs font-medium text-gray-600 text-center py-2">
+                        {date.day}
+                      </div>
                     </div>
                   ))}
-                  <div className="text-xs font-medium text-gray-600 text-center">DAYS</div>
                 </div>
-
-                {/* Schedule Rows */}
-                {dates.map((date, dateIndex) => (
-                  <div key={dateIndex} className="grid grid-cols-26 gap-1 mb-1">
-                    <div className="text-xs font-medium text-gray-900 text-center py-2">
-                      {date.fullDate}
-                    </div>
-                    {hours.map((hour, hourIndex) => {
-                      const slotKey = `${dateIndex}-${hourIndex}`;
-                      const isSelected = selectedSlots.has(slotKey);
-                      return (
-                        <button
-                          key={hourIndex}
-                          onClick={() => handleSlotClick(dateIndex, hourIndex)}
-                          className={`w-8 h-8 rounded text-xs font-medium transition-colors ${
-                            isSelected
-                              ? "bg-blue-600 text-white"
-                              : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                          }`}
-                        >
-                          {hour}
-                        </button>
-                      );
-                    })}
-                    <div className="text-xs font-medium text-gray-600 text-center py-2">
-                      {date.day}
-                    </div>
-                  </div>
-                ))}
               </div>
             )}
           </div>
