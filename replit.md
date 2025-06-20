@@ -177,6 +177,13 @@ The build process creates optimized bundles for both client and server code, wit
   - Enhanced table with comprehensive assigned creative details and professional visual design
   - Aligned table borders with search bar and assign creative button for consistent layout
   - Added color-coded status badges, circular inventory count indicators, and improved typography
+  - Implemented intelligent alert system above table for creative assignment issues:
+    * Schedule conflicts detection between overlapping creatives
+    * Incomplete SOV allocation warnings for under-allocated inventories
+    * Campaign-level SOV gap identification across all assignments
+    * Unassigned planned schedules highlighting missing creative assignments
+    * Mismatched inventory assignment detection for incorrectly placed creatives
+    * Color-coded alerts (red/amber) with issue counts and "View Details" functionality
 
 ## User Preferences
 

@@ -9,7 +9,9 @@ import {
   Plus, 
   Search,
   Edit,
-  ArrowLeft
+  ArrowLeft,
+  AlertTriangle,
+  Eye
 } from "lucide-react";
 
 // Assigned creatives data structure
@@ -109,6 +111,84 @@ export default function CreativesPage() {
     return status;
   };
 
+  // Mock alerts for creative assignment issues
+  const getCreativeAlerts = () => {
+    const alerts = [];
+    
+    // Check for schedule conflicts
+    const conflictingCreatives = mockAssignedCreatives.filter(c => 
+      c.creativeName === "Summer Campaign Video" || c.creativeName === "Holiday Special Promo"
+    );
+    if (conflictingCreatives.length > 1) {
+      alerts.push({
+        type: "warning",
+        title: "Schedule Conflicts Detected",
+        message: `${conflictingCreatives.length} creatives have overlapping schedules on 3 inventories during peak hours (6-9 PM).`,
+        count: 3
+      });
+    }
+
+    // Check for incomplete SOV allocation
+    const incompleteSovCreatives = mockAssignedCreatives.filter(c => 
+      parseInt(c.sovPercentage.replace('%', '')) < 50
+    );
+    if (incompleteSovCreatives.length > 0) {
+      alerts.push({
+        type: "error",
+        title: "Incomplete SOV Allocation",
+        message: `${incompleteSovCreatives.length} creatives are not filling the planned SOV on their assigned inventories.`,
+        count: incompleteSovCreatives.length
+      });
+    }
+
+    // Check for campaign-level SOV gaps
+    const totalSov = mockAssignedCreatives.reduce((sum, c) => 
+      sum + parseInt(c.sovPercentage.replace('%', '')), 0
+    );
+    if (totalSov < 200) { // Assuming 200% target across all creatives
+      alerts.push({
+        type: "warning",
+        title: "Campaign SOV Gap",
+        message: "Overall campaign SOV allocation is at 60% - missing 40% allocation across 8 inventories.",
+        count: 8
+      });
+    }
+
+    // Check for unassigned planned schedules
+    const plannedSchedules = 15; // Mock planned schedules
+    const assignedSchedules = mockAssignedCreatives.length * 2; // Mock assigned schedules
+    if (plannedSchedules > assignedSchedules) {
+      alerts.push({
+        type: "error",
+        title: "Unassigned Schedules",
+        message: `${plannedSchedules - assignedSchedules} planned schedules on inventories do not have assigned creatives.`,
+        count: plannedSchedules - assignedSchedules
+      });
+    }
+
+    // Check for mismatched inventory assignments
+    const mismatchedAssignments = mockAssignedCreatives.filter(c => 
+      c.creativeName === "New Year Countdown"
+    );
+    if (mismatchedAssignments.length > 0) {
+      alerts.push({
+        type: "warning",
+        title: "Mismatched Inventory Assignments",
+        message: "2 creatives are assigned to schedules that were not originally planned for those inventories.",
+        count: 2
+      });
+    }
+
+    return alerts;
+  };
+
+  const alerts = getCreativeAlerts();
+
+  const handleViewDetails = (alertType: string) => {
+    console.log("View details for:", alertType);
+    // Navigate to detailed view (to be implemented)
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
@@ -154,6 +234,59 @@ export default function CreativesPage() {
             </Button>
           </div>
         </div>
+
+        {/* Creative Assignment Alerts */}
+        {alerts.length > 0 && (
+          <div className="px-6 py-4 bg-white border-b border-gray-200">
+            <div className="space-y-3">
+              {alerts.map((alert, index) => (
+                <div
+                  key={index}
+                  className={`flex items-start justify-between p-4 rounded-lg border ${
+                    alert.type === "error"
+                      ? "bg-red-50 border-red-200 text-red-800"
+                      : "bg-amber-50 border-amber-200 text-amber-800"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+                      alert.type === "error" ? "text-red-500" : "text-amber-500"
+                    }`} />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h4 className="font-semibold text-sm">{alert.title}</h4>
+                        <Badge 
+                          variant="secondary" 
+                          className={`text-xs ${
+                            alert.type === "error"
+                              ? "bg-red-100 text-red-700 border-red-200"
+                              : "bg-amber-100 text-amber-700 border-amber-200"
+                          }`}
+                        >
+                          {alert.count} {alert.count === 1 ? 'issue' : 'issues'}
+                        </Badge>
+                      </div>
+                      <p className="text-sm leading-relaxed">{alert.message}</p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleViewDetails(alert.title)}
+                    className={`flex items-center gap-2 ml-4 ${
+                      alert.type === "error"
+                        ? "border-red-300 text-red-700 hover:bg-red-100"
+                        : "border-amber-300 text-amber-700 hover:bg-amber-100"
+                    }`}
+                  >
+                    <Eye className="w-4 h-4" />
+                    View Details
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Creatives Table */}
         <div className="flex-1 overflow-auto bg-white px-6">
