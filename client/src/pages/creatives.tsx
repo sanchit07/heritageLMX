@@ -11,6 +11,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { 
   Plus, 
   Search,
@@ -646,12 +652,33 @@ export default function CreativesPage() {
                         {getStatusDisplay(creative.status)}
                       </Badge>
                       {creative.cmsStatus && (
-                        <Badge 
-                          variant={creative.cmsStatus === "synced" ? "default" : creative.cmsStatus === "failed" ? "destructive" : "secondary"}
-                          className="text-xs"
-                        >
-                          CMS: {creative.cmsStatus === "synced" ? "Synced" : creative.cmsStatus === "failed" ? "Failed" : "Pending"}
-                        </Badge>
+                        creative.cmsStatus === "failed" && creative.cmsError ? (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div className="inline-block">
+                                  <Badge 
+                                    variant="destructive"
+                                    className="text-xs cursor-help"
+                                  >
+                                    CMS: Failed
+                                  </Badge>
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-xs">
+                                <p className="text-sm font-medium mb-1">CMS Push Failed</p>
+                                <p className="text-xs">{creative.cmsError}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        ) : (
+                          <Badge 
+                            variant={creative.cmsStatus === "synced" ? "default" : "secondary"}
+                            className="text-xs"
+                          >
+                            CMS: {creative.cmsStatus === "synced" ? "Synced" : "Pending"}
+                          </Badge>
+                        )
                       )}
                     </div>
                   </TableCell>
