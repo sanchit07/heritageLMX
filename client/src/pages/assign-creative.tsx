@@ -334,7 +334,6 @@ export default function AssignCreativePage() {
           <Button 
             onClick={handleSave}
             className="bg-blue-600 hover:bg-blue-700 text-white"
-            disabled={selectedCreatives.length === 0}
           >
             Save
           </Button>
