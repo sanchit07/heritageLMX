@@ -12,11 +12,15 @@ import {
   ArrowLeft, 
   ArrowRight, 
   Plus, 
-  X, 
-  AlertTriangle, 
-  CheckCircle, 
-  Info,
-  Calendar,
+  Search,
+  Edit,
+  Download,
+  Play,
+  Check,
+  X as XIcon,
+  Clock,
+  AlertTriangle,
+  CheckCircle,
   Eye
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -137,7 +141,8 @@ export default function AssignCreatives() {
   
   // State for creative assignments
   const [creativeAssignments, setCreativeAssignments] = useState<CreativeAssignment[]>([]);
-  const [showCalendarView, setShowCalendarView] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [selectedCreative, setSelectedCreative] = useState<Creative | null>(null);
 
   // Calculate totals
   const totalInventories = mockInventories.length;
@@ -328,120 +333,114 @@ export default function AssignCreatives() {
         )}
 
         <div className="flex-1 overflow-auto p-6 max-w-7xl mx-auto">
+          {/* Search and Add New Creative */}
+          <div className="flex items-center gap-4 mb-6">
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input 
+                placeholder="Search assigned creatives..." 
+                className="pl-10"
+              />
+            </div>
+            <Button 
+              onClick={() => setLocation("/campaigns/assign-creatives/new")}
+              className="flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Assign New Creative
+            </Button>
+          </div>
 
-          {/* Inventory Creative Assignment */}
-          <div className="space-y-6">
-            {mockInventories.map(inventory => (
-              <div key={inventory.id}>
-                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                  <Badge variant={inventory.type === 'Digital' ? 'default' : 'secondary'}>
-                    {inventory.type}
-                  </Badge>
-                  {inventory.name} - {inventory.location}
-                </h2>
+          {/* Assigned Creatives List */}
+          <div className="bg-white border rounded-lg">
+            <div className="px-6 py-4 border-b">
+              <h2 className="text-lg font-semibold">Assigned Creatives</h2>
+              <p className="text-sm text-gray-600">{mockCreatives.length} creatives assigned to this campaign</p>
+            </div>
+
+            <div className="divide-y divide-gray-200">
+              {mockCreatives.map((creative, index) => {
+                const assignedInventories = Math.floor(Math.random() * 3) + 1;
+                const assignedDate = new Date(2025, 5, 10 + index);
+                const sovPercentage = [15, 25, 10, 30][index] || 20;
+                const adPlays = [1500, 2800, 800, 3200][index] || 1000;
                 
-                {inventory.schedules.map(schedule => {
-                  const validation = getScheduleValidation(schedule);
-                  const assignments = getScheduleAssignments(schedule.id);
-                  
-                  return (
-                    <Card key={schedule.id} className="mb-4">
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
+                return (
+                  <div key={creative.id} className="p-6 hover:bg-gray-50">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <h3 className="font-medium text-gray-900">{creative.name}</h3>
+                          <Badge variant={
+                            creative.status === 'approved' ? 'default' : 
+                            creative.status === 'pending' ? 'secondary' : 'destructive'
+                          }>
+                            {creative.status}
+                          </Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {creative.format}
+                          </Badge>
+                        </div>
+                        
+                        <div className="text-sm text-gray-600 mb-1">
+                          ID: {creative.id}
+                        </div>
+                        
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                           <div>
-                            <h3 className="font-semibold">{schedule.period}</h3>
-                            <p className="text-sm text-gray-500">
-                              {schedule.playDays.join(", ")} • SOV: {schedule.sovPercentage}%
-                            </p>
+                            <span className="text-gray-500">Resolution:</span>
+                            <div className="font-medium">{creative.size || '1920x1080'}</div>
                           </div>
-                          <div className="text-right">
-                            <div className="text-sm text-gray-600">
-                              Planned Ad Plays: <strong>{schedule.plannedAdPlays.toLocaleString()}</strong>
-                            </div>
-                            <div className={`text-sm font-medium ${
-                              validation.isComplete ? 'text-green-600' : 
-                              validation.isUnderAllocated ? 'text-red-600' : 'text-orange-600'
-                            }`}>
-                              Assigned: {validation.assignedPlays.toLocaleString()}
-                              {validation.difference !== 0 && (
-                                <span className="ml-1">
-                                  ({validation.difference > 0 ? '-' : '+'}{Math.abs(validation.difference).toLocaleString()})
-                                </span>
-                              )}
-                            </div>
+                          <div>
+                            <span className="text-gray-500">Duration:</span>
+                            <div className="font-medium">{creative.duration ? `${creative.duration}s` : '30s'}</div>
+                          </div>
+                          <div>
+                            <span className="text-gray-500">SOV%:</span>
+                            <div className="font-medium">{sovPercentage}%</div>
+                          </div>
+                          <div>
+                            <span className="text-gray-500">Inventories:</span>
+                            <div className="font-medium">{assignedInventories}</div>
                           </div>
                         </div>
-                      </CardHeader>
-
-                      <CardContent>
-                        <div className="space-y-3">
-                          {assignments.map(assignment => (
-                            <div key={assignment.id} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
-                              <div className="flex-1">
-                                <Select 
-                                  value={assignment.creativeId} 
-                                  onValueChange={(value) => updateCreativeAssignment(assignment.id, 'creativeId', value)}
-                                >
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select Creative" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {mockCreatives.filter(c => c.status === 'approved').map(creative => (
-                                      <SelectItem key={creative.id} value={creative.id}>
-                                        <div className="flex items-center gap-2">
-                                          <span>{creative.name}</span>
-                                          <Badge variant="outline" className="text-xs">
-                                            {creative.format}
-                                          </Badge>
-                                        </div>
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div className="w-32">
-                                <Input 
-                                  type="number" 
-                                  placeholder="Ad Plays"
-                                  value={assignment.assignedPlays || ''}
-                                  onChange={(e) => updateCreativeAssignment(assignment.id, 'assignedPlays', parseInt(e.target.value) || 0)}
-                                />
-                              </div>
-                              <div className="w-24">
-                                <Input 
-                                  type="number" 
-                                  placeholder="SOV %"
-                                  value={assignment.sovPercentage || ''}
-                                  onChange={(e) => updateCreativeAssignment(assignment.id, 'sovPercentage', parseInt(e.target.value) || 0)}
-                                />
-                              </div>
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => removeCreativeAssignment(assignment.id)}
-                                className="text-red-600 hover:text-red-700"
-                              >
-                                <X className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          ))}
-                          
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            onClick={() => addCreativeAssignment(schedule.id)}
-                            className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
-                          >
-                            <Plus className="w-4 h-4" />
-                            Assign Another Creative
-                          </Button>
+                        
+                        <div className="grid grid-cols-2 gap-4 text-sm mt-2">
+                          <div>
+                            <span className="text-gray-500">Ad Plays:</span>
+                            <div className="font-medium">{adPlays.toLocaleString()}</div>
+                          </div>
+                          <div>
+                            <span className="text-gray-500">Assigned by:</span>
+                            <div className="font-medium">John Doe</div>
+                            <div className="text-xs text-gray-500">{assignedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+                          </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            ))}
+                      </div>
+                      
+                      <div className="flex items-center gap-2 ml-6">
+                        <Button variant="outline" size="sm">
+                          <Play className="w-4 h-4 mr-1" />
+                          Preview
+                        </Button>
+                        <Button variant="outline" size="sm">
+                          <Download className="w-4 h-4 mr-1" />
+                          Download
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setShowEditDialog(true)}
+                        >
+                          <Edit className="w-4 h-4 mr-1" />
+                          Edit
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           {/* Navigation */}
@@ -468,115 +467,123 @@ export default function AssignCreatives() {
         </div>
       </div>
 
-      {/* Calendar View Dialog */}
-      <Dialog open={showCalendarView} onOpenChange={setShowCalendarView}>
-        <DialogContent className="max-w-6xl h-[80vh]">
+      {/* Edit Creative Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-4xl h-[80vh]">
           <DialogHeader>
-            <DialogTitle>Creative Assignment Calendar View</DialogTitle>
+            <DialogTitle>Edit Creative</DialogTitle>
           </DialogHeader>
           
           <div className="flex-1 overflow-auto">
             <div className="space-y-6">
-              {/* Legend */}
-              <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 bg-red-200 border-2 border-red-400 rounded"></div>
-                  <span className="text-sm">Under-allocated</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 bg-yellow-200 border-2 border-yellow-400 rounded"></div>
-                  <span className="text-sm">Over-allocated</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 bg-green-200 border-2 border-green-400 rounded"></div>
-                  <span className="text-sm">Properly allocated</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 bg-gray-200 border-2 border-gray-400 rounded"></div>
-                  <span className="text-sm">No assignments</span>
-                </div>
-              </div>
-
-              {/* Calendar Grid */}
-              <div className="space-y-4">
-                {mockInventories.map((inventory) => (
-                  <div key={inventory.id} className="border rounded-lg">
-                    <div className="bg-gray-50 px-4 py-3 border-b">
-                      <h3 className="font-medium">{inventory.name}</h3>
-                      <p className="text-sm text-gray-600">{inventory.location}</p>
-                    </div>
-                    
-                    <div className="p-4">
-                      <div className="space-y-3">
-                        {inventory.schedules.map((schedule) => {
-                          const assignments = getScheduleAssignments(schedule.id);
-                          const totalAssigned = assignments.reduce((acc, a) => acc + a.assignedPlays, 0);
-                          const validation = getScheduleValidation(schedule);
-                          
-                          let statusColor = "bg-gray-200 border-gray-400";
-                          let statusText = "No assignments";
-                          
-                          if (totalAssigned > 0) {
-                            if (validation.isComplete) {
-                              statusColor = "bg-green-200 border-green-400";
-                              statusText = "Properly allocated";
-                            } else if (validation.isOverAllocated) {
-                              statusColor = "bg-yellow-200 border-yellow-400";
-                              statusText = "Over-allocated";
-                            } else {
-                              statusColor = "bg-red-200 border-red-400";
-                              statusText = "Under-allocated";
-                            }
-                          }
-                          
-                          return (
-                            <div key={schedule.id} className="flex items-center gap-4">
-                              <div className={`w-4 h-4 border-2 rounded ${statusColor}`}></div>
-                              <div className="flex-1">
-                                <div className="font-medium text-sm">{schedule.period}</div>
-                                <div className="text-xs text-gray-600">
-                                  {schedule.playDays.join(', ')} • {totalAssigned.toLocaleString()} / {schedule.plannedAdPlays.toLocaleString()} plays
-                                </div>
-                              </div>
-                              <Badge variant="outline" className="text-xs">
-                                {statusText}
-                              </Badge>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Summary */}
+              {/* Creative Info */}
               <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium mb-2">Assignment Summary</h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <h3 className="font-medium mb-2">Creative Information</h3>
+                <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <div className="text-gray-600">Total Schedules</div>
-                    <div className="font-medium">{totalSchedules}</div>
+                    <span className="text-gray-500">Name:</span>
+                    <div className="font-medium">Summer Campaign Video 01</div>
                   </div>
                   <div>
-                    <div className="text-gray-600">Under-allocated</div>
-                    <div className="font-medium text-red-600">{overallValidation.underAllocated}</div>
+                    <span className="text-gray-500">ID:</span>
+                    <div className="font-medium">CRE-001</div>
                   </div>
                   <div>
-                    <div className="text-gray-600">Over-allocated</div>
-                    <div className="font-medium text-yellow-600">{overallValidation.overAllocated}</div>
+                    <span className="text-gray-500">Resolution:</span>
+                    <div className="font-medium">1920x1080</div>
                   </div>
                   <div>
-                    <div className="text-gray-600">Complete</div>
-                    <div className="font-medium text-green-600">{overallValidation.complete}</div>
+                    <span className="text-gray-500">Duration:</span>
+                    <div className="font-medium">30s</div>
                   </div>
                 </div>
+              </div>
+
+              {/* Schedule Configuration */}
+              <div className="space-y-4">
+                <h3 className="font-medium">Schedule Configuration</h3>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Start Date</label>
+                    <Input type="date" defaultValue="2025-06-15" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">End Date</label>
+                    <Input type="date" defaultValue="2025-06-30" />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Start Time</label>
+                    <Input type="time" defaultValue="06:00" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">End Time</label>
+                    <Input type="time" defaultValue="22:00" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Signal Configuration */}
+              <div className="space-y-4">
+                <h3 className="font-medium">Signal & Rules Configuration</h3>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Signal Type</label>
+                  <Select defaultValue="auto">
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="auto">Auto Signal</SelectItem>
+                      <SelectItem value="manual">Manual Signal</SelectItem>
+                      <SelectItem value="triggered">Triggered Signal</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Playback Rules</label>
+                  <Select defaultValue="standard">
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="standard">Standard Rotation</SelectItem>
+                      <SelectItem value="priority">Priority Playback</SelectItem>
+                      <SelectItem value="conditional">Conditional Rules</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center gap-3 pt-4 border-t">
+                <Button variant="outline" className="flex items-center gap-2">
+                  <Play className="w-4 h-4" />
+                  Preview Creative
+                </Button>
+                <Button variant="outline" className="flex items-center gap-2">
+                  <Download className="w-4 h-4" />
+                  Download
+                </Button>
+                <div className="flex-1"></div>
+                <Button variant="outline" className="flex items-center gap-2 text-red-600 hover:text-red-700">
+                  <XIcon className="w-4 h-4" />
+                  Reject
+                </Button>
+                <Button className="flex items-center gap-2">
+                  <Check className="w-4 h-4" />
+                  Approve
+                </Button>
               </div>
             </div>
           </div>
           
           <div className="flex justify-end pt-4 border-t">
-            <Button onClick={() => setShowCalendarView(false)}>
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>
               Close
             </Button>
           </div>
