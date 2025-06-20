@@ -662,26 +662,16 @@ export default function CreativesPage() {
                       <div className="text-sm font-medium text-gray-700">Schedule - Missing Creatives</div>
                       <div className="flex items-center gap-2">
                         <Button variant="outline" size="sm" className="text-xs">
-                          ← Back
+                          Back
                         </Button>
                         <span className="text-sm text-gray-600">June 15 - 21, 2025</span>
-                        <div className="flex items-center gap-1">
-                          <Button variant="ghost" size="sm" className="p-1">
-                            <ChevronLeft className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="sm" className="p-1">
-                            <ChevronRight className="w-4 h-4" />
-                          </Button>
-                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-gray-500">Today</span>
                       <span className="text-xs text-gray-500">Day</span>
                       <span className="text-xs text-blue-600 font-medium">Week</span>
-                      <span className="text-xs text-gray-500">Work Week</span>
                       <span className="text-xs text-gray-500">Month</span>
-                      <span className="text-xs text-gray-500">Agenda</span>
                     </div>
                   </div>
 
@@ -690,60 +680,79 @@ export default function CreativesPage() {
                     {/* Days Header */}
                     <div className="grid grid-cols-8 border-b bg-gray-50">
                       <div className="p-3 text-xs font-medium text-gray-600 border-r">Time</div>
-                      {['Sun 15', 'Mon 16', 'Tue 17', 'Wed 18', 'Thu 19', 'Fri 20', 'Sat 21'].map((day, index) => (
-                        <div key={day} className={`p-3 text-xs font-medium text-center border-r last:border-r-0 ${
-                          index === 5 ? 'text-blue-600 bg-blue-50' : 'text-gray-600'
-                        }`}>
-                          {day}
-                        </div>
-                      ))}
+                      <div className="p-3 text-xs font-medium text-center border-r text-gray-600">Sun 15</div>
+                      <div className="p-3 text-xs font-medium text-center border-r text-gray-600">Mon 16</div>
+                      <div className="p-3 text-xs font-medium text-center border-r text-gray-600">Tue 17</div>
+                      <div className="p-3 text-xs font-medium text-center border-r text-gray-600">Wed 18</div>
+                      <div className="p-3 text-xs font-medium text-center border-r text-gray-600">Thu 19</div>
+                      <div className="p-3 text-xs font-medium text-center border-r text-blue-600 bg-blue-50">Fri 20</div>
+                      <div className="p-3 text-xs font-medium text-center text-gray-600">Sat 21</div>
                     </div>
 
                     {/* Time Slots */}
-                    {Array.from({ length: 12 }, (_, hourIndex) => {
-                      const hour = hourIndex + 12; // 12:00 PM to 11:00 PM
-                      const timeDisplay = hour === 12 ? '12:00 PM' : hour > 12 ? `${hour - 12}:00 PM` : `${hour}:00 AM`;
-                      
-                      return (
-                        <div key={hour} className="grid grid-cols-8 border-b last:border-b-0">
-                          <div className="p-3 text-xs text-gray-500 border-r bg-gray-50">
-                            {timeDisplay}
-                          </div>
-                          {Array.from({ length: 7 }, (_, dayIndex) => {
-                            // Generate conflict status for each time slot
-                            const isConflict = (hourIndex + dayIndex) % 3 === 0;
-                            const isMissing = (hourIndex + dayIndex) % 4 === 1;
-                            const isAssigned = !isConflict && !isMissing && (hourIndex + dayIndex) % 2 === 0;
-                            
-                            return (
-                              <div key={dayIndex} className="p-1 border-r last:border-r-0 min-h-[60px]">
-                                {isConflict && (
-                                  <div className="bg-red-100 border border-red-200 rounded p-1 mb-1 text-xs">
-                                    <div className="text-red-700 font-medium">Group_481</div>
-                                    <div className="text-red-600">07:00-08:00</div>
-                                    <div className="text-red-500">CONFLICT</div>
-                                  </div>
-                                )}
-                                {isMissing && (
-                                  <div className="bg-gray-100 border border-gray-300 border-dashed rounded p-1 mb-1 text-xs">
-                                    <div className="text-gray-600 font-medium">Group_481</div>
-                                    <div className="text-gray-500">07:00-08:00</div>
-                                    <div className="text-gray-400">MISSING</div>
-                                  </div>
-                                )}
-                                {isAssigned && (
-                                  <div className="bg-green-100 border border-green-200 rounded p-1 mb-1 text-xs">
-                                    <div className="text-green-700 font-medium">Group_481</div>
-                                    <div className="text-green-600">07:00-08:00</div>
-                                    <div className="text-green-500">ASSIGNED</div>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
+                    <div className="grid grid-cols-8 border-b">
+                      <div className="p-3 text-xs text-gray-500 border-r bg-gray-50">12:00 PM</div>
+                      <div className="p-1 border-r min-h-[60px]">
+                        <div className="bg-green-100 border border-green-200 rounded p-1 mb-1 text-xs">
+                          <div className="text-green-700 font-medium">Group_481</div>
+                          <div className="text-green-600">07:00-08:00</div>
+                          <div className="text-green-500">ASSIGNED</div>
                         </div>
-                      );
-                    })}
+                      </div>
+                      <div className="p-1 border-r min-h-[60px]">
+                        <div className="bg-gray-100 border border-gray-300 border-dashed rounded p-1 mb-1 text-xs">
+                          <div className="text-gray-600 font-medium">Group_481</div>
+                          <div className="text-gray-500">07:00-08:00</div>
+                          <div className="text-gray-400">MISSING</div>
+                        </div>
+                      </div>
+                      <div className="p-1 border-r min-h-[60px]"></div>
+                      <div className="p-1 border-r min-h-[60px]">
+                        <div className="bg-red-100 border border-red-200 rounded p-1 mb-1 text-xs">
+                          <div className="text-red-700 font-medium">Group_481</div>
+                          <div className="text-red-600">07:00-08:00</div>
+                          <div className="text-red-500">CONFLICT</div>
+                        </div>
+                      </div>
+                      <div className="p-1 border-r min-h-[60px]"></div>
+                      <div className="p-1 border-r min-h-[60px]">
+                        <div className="bg-green-100 border border-green-200 rounded p-1 mb-1 text-xs">
+                          <div className="text-green-700 font-medium">Group_481</div>
+                          <div className="text-green-600">07:00-08:00</div>
+                          <div className="text-green-500">ASSIGNED</div>
+                        </div>
+                      </div>
+                      <div className="p-1 min-h-[60px]"></div>
+                    </div>
+
+                    <div className="grid grid-cols-8 border-b">
+                      <div className="p-3 text-xs text-gray-500 border-r bg-gray-50">1:00 PM</div>
+                      <div className="p-1 border-r min-h-[60px]"></div>
+                      <div className="p-1 border-r min-h-[60px]">
+                        <div className="bg-red-100 border border-red-200 rounded p-1 mb-1 text-xs">
+                          <div className="text-red-700 font-medium">Group_481</div>
+                          <div className="text-red-600">07:00-08:00</div>
+                          <div className="text-red-500">CONFLICT</div>
+                        </div>
+                      </div>
+                      <div className="p-1 border-r min-h-[60px]">
+                        <div className="bg-gray-100 border border-gray-300 border-dashed rounded p-1 mb-1 text-xs">
+                          <div className="text-gray-600 font-medium">Group_481</div>
+                          <div className="text-gray-500">07:00-08:00</div>
+                          <div className="text-gray-400">MISSING</div>
+                        </div>
+                      </div>
+                      <div className="p-1 border-r min-h-[60px]"></div>
+                      <div className="p-1 border-r min-h-[60px]">
+                        <div className="bg-green-100 border border-green-200 rounded p-1 mb-1 text-xs">
+                          <div className="text-green-700 font-medium">Group_481</div>
+                          <div className="text-green-600">07:00-08:00</div>
+                          <div className="text-green-500">ASSIGNED</div>
+                        </div>
+                      </div>
+                      <div className="p-1 border-r min-h-[60px]"></div>
+                      <div className="p-1 min-h-[60px]"></div>
+                    </div>
                   </div>
 
                   {/* Calendar Legend */}
@@ -1031,27 +1040,27 @@ export default function CreativesPage() {
                 ))}
                 </div>
               )}
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
-                <Button
-                  variant="outline"
-                  onClick={() => setConflictModalOpen(false)}
-                >
-                  Close
-                </Button>
-                <Button
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                  onClick={() => {
-                    setConflictModalOpen(false);
-                    // Navigate to resolve conflicts (could open assign creative or edit creative pages)
-                  }}
-                >
-                  Resolve Conflicts
-                </Button>
-              </div>
             </div>
           )}
+
+          {/* Action Buttons */}
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
+            <Button
+              variant="outline"
+              onClick={() => setConflictModalOpen(false)}
+            >
+              Close
+            </Button>
+            <Button
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+              onClick={() => {
+                setConflictModalOpen(false);
+                // Navigate to resolve conflicts (could open assign creative or edit creative pages)
+              }}
+            >
+              Resolve Conflicts
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
