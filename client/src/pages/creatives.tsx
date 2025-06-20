@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { Sidebar } from "@/components/sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -86,125 +87,129 @@ export default function CreativesPage() {
   };
 
   return (
-    <div className="flex-1 overflow-auto">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={() => setLocation("/campaigns")}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Alloy Display 360</h1>
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setLocation("/campaigns")}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </Button>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Alloy Display 360</h1>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Tab Navigation */}
-      <div className="bg-white border-b border-gray-200 px-6">
-        <div className="flex space-x-8">
-          <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
-            Details
-          </button>
-          <button className="py-3 px-1 text-sm font-medium text-blue-600 border-b-2 border-blue-600">
-            Creatives
-          </button>
-          <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
-            Reports
-          </button>
-          <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
-            Troubleshoot
-          </button>
-        </div>
-      </div>
-
-      {/* Search and Assign Button */}
-      <div className="bg-white px-6 py-4 flex items-center justify-between">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <Input 
-            placeholder="Search Creatives" 
-            className="pl-10"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <Button 
-          onClick={handleAssignCreative}
-          className="bg-blue-600 hover:bg-blue-700 text-white"
-        >
-          Assign Creative
-        </Button>
-      </div>
-
-      {/* Creatives Table */}
-      <div className="bg-white">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-gray-50">
-              <TableHead className="font-medium text-gray-900">FILE NAME</TableHead>
-              <TableHead className="font-medium text-gray-900">CREATIVE ID</TableHead>
-              <TableHead className="font-medium text-gray-900">STATUS</TableHead>
-              <TableHead className="font-medium text-gray-900">RULE</TableHead>
-              <TableHead className="font-medium text-gray-900">DURATION</TableHead>
-              <TableHead className="font-medium text-gray-900">RESOLUTION</TableHead>
-              <TableHead className="font-medium text-gray-900">AD PLAY</TableHead>
-              <TableHead className="font-medium text-gray-900">START TIME</TableHead>
-              <TableHead className="font-medium text-gray-900">END TIME</TableHead>
-              <TableHead className="font-medium text-gray-900"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredCreatives.map((creative) => (
-              <TableRow key={creative.creativeId} className="hover:bg-gray-50">
-                <TableCell className="font-medium text-blue-600">{creative.fileName}</TableCell>
-                <TableCell className="text-gray-900">{creative.creativeId}</TableCell>
-                <TableCell>
-                  <Badge variant={getStatusBadgeVariant(creative.status)}>
-                    {creative.status}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-gray-900">{creative.rule}</TableCell>
-                <TableCell className="text-gray-900">{creative.duration}</TableCell>
-                <TableCell className="text-gray-900">{creative.resolution}</TableCell>
-                <TableCell className="text-gray-900">{creative.adPlay}</TableCell>
-                <TableCell className="text-gray-900">{creative.startTime}</TableCell>
-                <TableCell className="text-gray-900">{creative.endTime}</TableCell>
-                <TableCell>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => handleEditCreative(creative.creativeId)}
-                    className="flex items-center gap-2"
-                  >
-                    <Edit className="w-4 h-4" />
-                    Edit
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-
-        {filteredCreatives.length === 0 && (
-          <div className="p-12 text-center">
-            <div className="text-gray-500 mb-4">No creatives found</div>
-            <Button 
-              onClick={handleAssignCreative}
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              <Plus className="w-4 h-4" />
-              Assign Your First Creative
-            </Button>
+        {/* Tab Navigation */}
+        <div className="bg-white border-b border-gray-200 px-6">
+          <div className="flex space-x-8">
+            <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
+              Details
+            </button>
+            <button className="py-3 px-1 text-sm font-medium text-blue-600 border-b-2 border-blue-600">
+              Creatives
+            </button>
+            <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
+              Reports
+            </button>
+            <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
+              Troubleshoot
+            </button>
           </div>
-        )}
+        </div>
+
+        {/* Search and Assign Button */}
+        <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200">
+          <div className="relative max-w-md">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input 
+              placeholder="Search Creatives" 
+              className="pl-10"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <Button 
+            onClick={handleAssignCreative}
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            Assign Creative
+          </Button>
+        </div>
+
+        {/* Creatives Table */}
+        <div className="flex-1 overflow-auto bg-white">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gray-50">
+                <TableHead className="font-medium text-gray-900">FILE NAME</TableHead>
+                <TableHead className="font-medium text-gray-900">CREATIVE ID</TableHead>
+                <TableHead className="font-medium text-gray-900">STATUS</TableHead>
+                <TableHead className="font-medium text-gray-900">RULE</TableHead>
+                <TableHead className="font-medium text-gray-900">DURATION</TableHead>
+                <TableHead className="font-medium text-gray-900">RESOLUTION</TableHead>
+                <TableHead className="font-medium text-gray-900">AD PLAY</TableHead>
+                <TableHead className="font-medium text-gray-900">START TIME</TableHead>
+                <TableHead className="font-medium text-gray-900">END TIME</TableHead>
+                <TableHead className="font-medium text-gray-900"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredCreatives.map((creative) => (
+                <TableRow key={creative.creativeId} className="hover:bg-gray-50">
+                  <TableCell className="font-medium text-blue-600">{creative.fileName}</TableCell>
+                  <TableCell className="text-gray-900">{creative.creativeId}</TableCell>
+                  <TableCell>
+                    <Badge variant={getStatusBadgeVariant(creative.status)}>
+                      {creative.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-gray-900">{creative.rule}</TableCell>
+                  <TableCell className="text-gray-900">{creative.duration}</TableCell>
+                  <TableCell className="text-gray-900">{creative.resolution}</TableCell>
+                  <TableCell className="text-gray-900">{creative.adPlay}</TableCell>
+                  <TableCell className="text-gray-900">{creative.startTime}</TableCell>
+                  <TableCell className="text-gray-900">{creative.endTime}</TableCell>
+                  <TableCell>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => handleEditCreative(creative.creativeId)}
+                      className="flex items-center gap-2"
+                    >
+                      <Edit className="w-4 h-4" />
+                      Edit
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          {filteredCreatives.length === 0 && (
+            <div className="p-12 text-center">
+              <div className="text-gray-500 mb-4">No creatives found</div>
+              <Button 
+                onClick={handleAssignCreative}
+                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <Plus className="w-4 h-4" />
+                Assign Your First Creative
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
