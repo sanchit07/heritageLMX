@@ -166,16 +166,10 @@ The build process creates optimized bundles for both client and server code, wit
   - Implemented automatic conflict clearing when roadblock mode is enabled for overriding existing bookings
   - Added toast notifications for SOV conflicts and successful roadblock enabling
   - Created professional alert UI with color-coded buttons and comprehensive campaign impact information
-- June 20, 2025. Simplified Assign Creatives to List View:
-  - Completely redesigned assign-creatives page from complex assignment workflow to simple list view
-  - Shows assigned creatives with name, ID, resolution (WxH), status (pending/approved/rejected), duration, SOV%, inventories count, and assigned date
-  - Removed full-screen layout to maintain left sidebar navigation
-  - Added search functionality and "Assign New Creative" button for new assignments
-  - Implemented comprehensive edit dialog with schedule configuration, signal settings, and approval workflow
-  - Moved Preview and Download functionality inside edit dialog only, removed from main list
-  - Created status management where new creatives start as "pending" and require manual approval through edit interface
-  - Added toast notifications for approval/rejection actions
-  - Maintained navigation flow from campaign planning to final proposal
+- June 20, 2025. Removed Assign Creatives Page:
+  - Completely removed assign-creatives page and all related functionality
+  - Cleaned up App.tsx routes and imports
+  - Simplified campaign workflow by removing creative assignment step
 
 ## User Preferences
 
