@@ -634,7 +634,7 @@ export default function CreativesPage() {
             <div className="mt-6 space-y-6">
               {/* Conflict Items */}
               <div className="space-y-4">
-                {conflictDetails.conflicts.map((conflict, index) => (
+                {conflictDetails.conflicts.map((conflict: any, index) => (
                   <div key={index} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
@@ -673,7 +673,7 @@ export default function CreativesPage() {
                               <span className="text-sm font-medium text-gray-700">Conflicting Creatives</span>
                             </div>
                             <div className="space-y-1">
-                              {conflict.creatives?.map((creative, i) => (
+                              {conflict.creatives?.map((creative: string, i: number) => (
                                 <div key={i} className="text-sm text-gray-900 bg-white px-2 py-1 rounded border">
                                   {creative}
                                 </div>
