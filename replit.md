@@ -193,6 +193,7 @@ The build process creates optimized bundles for both client and server code, wit
     * Content Hub with search functionality and grid layout of available creatives
     * Click-to-select interaction with visual feedback (blue ring and checkmarks)
     * Footer with Cancel/Save actions for creative assignment workflow
+    * Dropdown menu for assigned creatives with Edit, Preview, and Remove Creative options
   - Built comprehensive Edit Creative page with full-screen grid-based scheduling interface:
     * Date range picker with start/end date-time inputs for campaign scheduling
     * Toggle between "All Hours" and "Specific Hours" scheduling modes

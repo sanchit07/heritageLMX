@@ -3,11 +3,20 @@ import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { 
   ArrowLeft,
   Search,
   MoreHorizontal,
-  CheckCircle
+  CheckCircle,
+  Trash2,
+  Edit,
+  Eye
 } from "lucide-react";
 
 // Mock Content Hub creatives - available creatives to assign
@@ -84,6 +93,21 @@ export default function AssignCreativePage() {
     setLocation(`/campaigns/creatives/${campaignId}`);
   };
 
+  const handleRemoveCreative = () => {
+    console.log("Removing assigned creative");
+    // Handle creative removal logic
+  };
+
+  const handleEditCreative = () => {
+    console.log("Editing creative");
+    // Navigate to edit creative page
+  };
+
+  const handlePreviewCreative = () => {
+    console.log("Previewing creative");
+    // Handle creative preview
+  };
+
   return (
     <div className="h-screen bg-gray-50 flex flex-col">
       {/* Header */}
@@ -156,9 +180,30 @@ export default function AssignCreativePage() {
                       Active
                     </Badge>
                   </div>
-                  <Button variant="ghost" size="sm">
-                    <MoreHorizontal className="w-4 h-4" />
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm">
+                        <MoreHorizontal className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={handleEditCreative}>
+                        <Edit className="w-4 h-4 mr-2" />
+                        Edit Creative
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={handlePreviewCreative}>
+                        <Eye className="w-4 h-4 mr-2" />
+                        Preview
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        onClick={handleRemoveCreative}
+                        className="text-red-600 focus:text-red-600"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Remove Creative
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             </div>
