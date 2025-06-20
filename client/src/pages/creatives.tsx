@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { Sidebar } from "@/components/sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,6 +81,7 @@ const mockAssignedCreatives = [
 ];
 
 export default function CreativesPage() {
+  const params = useParams();
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentAlertIndex, setCurrentAlertIndex] = useState(0);
@@ -96,8 +97,7 @@ export default function CreativesPage() {
   };
 
   const handleAssignCreative = () => {
-    // Navigate to assign creative page (to be implemented)
-    console.log("Assign new creative");
+    setLocation(`/campaigns/assign-creative/${params.id}`);
   };
 
   const getStatusBadgeVariant = (status: string) => {

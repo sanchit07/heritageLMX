@@ -11,6 +11,7 @@ import CampaignsPage from "@/pages/campaigns";
 import PlanCampaignPage from "@/pages/plan-campaign";
 import ReviewCampaignPage from "@/pages/review-campaign";
 import CreativesPage from "@/pages/creatives";
+import AssignCreativePage from "@/pages/assign-creative";
 import DeliverySummaryPage from "@/pages/delivery-summary";
 import ProofOfPlayManagement from "@/pages/proof-of-play-management";
 import ProposalPage from "@/pages/proposal";
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/campaigns" component={CampaignsPage} />
       <Route path="/campaigns/review/:id" component={ReviewCampaignPage} />
       <Route path="/campaigns/creatives/:id" component={CreativesPage} />
+      <Route path="/campaigns/assign-creative/:id" component={AssignCreativePage} />
       <Route path="/campaigns/delivery-summary/:id" component={DeliverySummaryPage} />
       <Route path="/campaigns/proof-of-play/:id" component={ProofOfPlayManagement} />
       <Route path="/optimise" component={OptimisePage} />
