@@ -42,7 +42,9 @@ const mockAssignedCreatives = [
     adPlays: "2,340",
     inventories: 8,
     assignedBy: "Sarah Johnson",
-    assignedDate: "Dec 15, 2024"
+    assignedDate: "Dec 15, 2024",
+    cmsStatus: "synced" as "synced" | "failed" | "pending" | null,
+    cmsError: null as string | null
   },
   {
     creativeName: "Brand Awareness Static",
@@ -54,7 +56,9 @@ const mockAssignedCreatives = [
     adPlays: "1,890",
     inventories: 5,
     assignedBy: "Mike Chen",
-    assignedDate: "Dec 18, 2024"
+    assignedDate: "Dec 18, 2024",
+    cmsStatus: "failed" as "synced" | "failed" | "pending" | null,
+    cmsError: "Authentication failed: Invalid Navori credentials"
   },
   {
     creativeName: "Product Launch Animation",
@@ -66,7 +70,9 @@ const mockAssignedCreatives = [
     adPlays: "0",
     inventories: 3,
     assignedBy: "Alex Rodriguez",
-    assignedDate: "Dec 20, 2024"
+    assignedDate: "Dec 20, 2024",
+    cmsStatus: null as "synced" | "failed" | "pending" | null,
+    cmsError: null as string | null
   },
   {
     creativeName: "Holiday Special Promo",
@@ -78,7 +84,9 @@ const mockAssignedCreatives = [
     adPlays: "3,150",
     inventories: 12,
     assignedBy: "Emily Davis",
-    assignedDate: "Dec 22, 2024"
+    assignedDate: "Dec 22, 2024",
+    cmsStatus: "pending" as "synced" | "failed" | "pending" | null,
+    cmsError: null as string | null
   },
   {
     creativeName: "New Year Countdown",
@@ -102,6 +110,27 @@ export default function CreativesPage() {
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [selectedConflict, setSelectedConflict] = useState("");
   const [viewMode, setViewMode] = useState<"details" | "calendar">("details");
+  const [cmsModalOpen, setCmsModalOpen] = useState(false);
+  const [pushProgress, setPushProgress] = useState<{
+    isProcessing: boolean;
+    progress: number;
+    currentStep: string;
+    completedItems: number;
+    totalItems: number;
+    errors: Array<{
+      creativeId: string;
+      creativeName: string;
+      error: string;
+      details: string;
+    }>;
+  }>({
+    isProcessing: false,
+    progress: 0,
+    currentStep: "",
+    completedItems: 0,
+    totalItems: 0,
+    errors: []
+  });
 
   const filteredCreatives = mockAssignedCreatives.filter(creative =>
     creative.creativeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -114,6 +143,70 @@ export default function CreativesPage() {
 
   const handleAssignCreative = () => {
     setLocation(`/campaigns/assign-creative/${params.id}`);
+  };
+
+  const handlePushToCMS = async () => {
+    setCmsModalOpen(true);
+    setPushProgress({
+      isProcessing: true,
+      progress: 0,
+      currentStep: "Initializing push to Navori CMS...",
+      completedItems: 0,
+      totalItems: filteredCreatives.length,
+      errors: []
+    });
+
+    // Simulate pushing each creative to CMS
+    for (let i = 0; i < filteredCreatives.length; i++) {
+      const creative = filteredCreatives[i];
+      
+      setPushProgress(prev => ({
+        ...prev,
+        currentStep: `Pushing ${creative.creativeName} (${creative.creativeId})...`,
+        progress: Math.round((i / filteredCreatives.length) * 100)
+      }));
+
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      // Simulate some failures for demonstration
+      const shouldFail = creative.creativeId === "CRS-2024-002" || Math.random() < 0.2;
+      
+      if (shouldFail) {
+        setPushProgress(prev => ({
+          ...prev,
+          errors: [...prev.errors, {
+            creativeId: creative.creativeId,
+            creativeName: creative.creativeName,
+            error: creative.creativeId === "CRS-2024-002" 
+              ? "Authentication failed" 
+              : Math.random() < 0.5 
+                ? "Network timeout" 
+                : "Invalid schedule format",
+            details: creative.creativeId === "CRS-2024-002"
+              ? "Navori CMS authentication failed. Please check API credentials and permissions."
+              : Math.random() < 0.5
+                ? "Request timed out after 30 seconds. Please check network connectivity."
+                : "Schedule contains invalid time slots. Please verify schedule configuration."
+          }]
+        }));
+      }
+
+      setPushProgress(prev => ({
+        ...prev,
+        completedItems: i + 1,
+        progress: Math.round(((i + 1) / filteredCreatives.length) * 100)
+      }));
+    }
+
+    setPushProgress(prev => ({
+      ...prev,
+      isProcessing: false,
+      currentStep: prev.errors.length > 0 
+        ? `Push completed with ${prev.errors.length} error${prev.errors.length === 1 ? '' : 's'}`
+        : "All creatives successfully pushed to Navori CMS",
+      progress: 100
+    }));
   };
 
   const getStatusBadgeVariant = (status: string) => {
@@ -388,6 +481,16 @@ export default function CreativesPage() {
             >
               Assign Creative
             </Button>
+            <Button 
+              onClick={handlePushToCMS}
+              variant="outline"
+              className="flex items-center gap-2 border-green-300 text-green-700 hover:bg-green-50"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+              </svg>
+              Push to CMS
+            </Button>
           </div>
         </div>
 
@@ -535,12 +638,22 @@ export default function CreativesPage() {
                     </div>
                   </TableCell>
                   <TableCell className="py-4">
-                    <Badge 
-                      variant={getStatusBadgeVariant(creative.status)}
-                      className="capitalize font-medium"
-                    >
-                      {getStatusDisplay(creative.status)}
-                    </Badge>
+                    <div className="flex flex-col gap-1">
+                      <Badge 
+                        variant={getStatusBadgeVariant(creative.status)}
+                        className="capitalize font-medium"
+                      >
+                        {getStatusDisplay(creative.status)}
+                      </Badge>
+                      {creative.cmsStatus && (
+                        <Badge 
+                          variant={creative.cmsStatus === "synced" ? "default" : creative.cmsStatus === "failed" ? "destructive" : "secondary"}
+                          className="text-xs"
+                        >
+                          CMS: {creative.cmsStatus === "synced" ? "Synced" : creative.cmsStatus === "failed" ? "Failed" : "Pending"}
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="py-4">
                     <div className="font-medium text-gray-900">
@@ -1060,6 +1173,102 @@ export default function CreativesPage() {
             >
               Resolve Conflicts
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* CMS Push Progress Modal */}
+      <Dialog open={cmsModalOpen} onOpenChange={setCmsModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+              </svg>
+              Push to Navori CMS
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {/* Progress Bar */}
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Progress</span>
+                <span className="font-medium">{pushProgress.completedItems}/{pushProgress.totalItems} creatives</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div 
+                  className="bg-green-600 h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${pushProgress.progress}%` }}
+                ></div>
+              </div>
+              <div className="text-sm text-gray-600">{pushProgress.progress}% complete</div>
+            </div>
+
+            {/* Current Step */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="flex items-center gap-2">
+                {pushProgress.isProcessing ? (
+                  <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                ) : (
+                  <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+                <span className="text-sm font-medium text-blue-800">{pushProgress.currentStep}</span>
+              </div>
+            </div>
+
+            {/* Errors */}
+            {pushProgress.errors.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-600" />
+                  <span className="font-medium text-red-800">Errors ({pushProgress.errors.length})</span>
+                </div>
+                <div className="max-h-48 overflow-y-auto space-y-2">
+                  {pushProgress.errors.map((error, index) => (
+                    <div key={index} className="bg-red-50 border border-red-200 rounded-lg p-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="font-medium text-red-800 text-sm">
+                            {error.creativeName} ({error.creativeId})
+                          </div>
+                          <div className="text-red-600 text-sm mt-1">
+                            {error.error}
+                          </div>
+                          <div className="text-red-500 text-xs mt-2 bg-red-100 p-2 rounded border">
+                            {error.details}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
+              {!pushProgress.isProcessing && (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() => setCmsModalOpen(false)}
+                  >
+                    Close
+                  </Button>
+                  {pushProgress.errors.length > 0 && (
+                    <Button
+                      onClick={handlePushToCMS}
+                      className="bg-green-600 hover:bg-green-700 text-white"
+                    >
+                      Retry Failed Items
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
