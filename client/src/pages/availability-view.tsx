@@ -690,7 +690,7 @@ export default function AvailabilityView() {
             <div className="text-sm font-medium text-muted-foreground">Availability Status:</div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-green-500 rounded"></div>
+                <div className="w-3 h-3 rounded bg-[#fa0000]"></div>
                 <span className="text-sm">Roadblock</span>
               </div>
               <div className="flex items-center gap-2">
