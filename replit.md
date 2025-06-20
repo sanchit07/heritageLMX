@@ -195,7 +195,7 @@ The build process creates optimized bundles for both client and server code, wit
     * Footer with Cancel/Save actions for creative assignment workflow
     * Dropdown menu for assigned creatives with Edit, Preview, and Remove Creative options
     * Inventory selection dropdown allowing assignment to all inventories or specific locations matching resolution requirements
-    * Enhanced instructions explaining edit creative functionality for configuring delivery timings and weather signals
+    * Clear instructions explaining Content Hub creative selection and edit creative functionality for configuring delivery timings and weather signals
     * Enabled Save button for completing creative assignments with inventory targeting
   - Built comprehensive Edit Creative page with full-screen grid-based scheduling interface:
     * Date range picker with start/end date-time inputs for campaign scheduling
