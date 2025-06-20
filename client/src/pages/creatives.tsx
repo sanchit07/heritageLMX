@@ -92,8 +92,7 @@ export default function CreativesPage() {
   );
 
   const handleEditCreative = (creativeId: string) => {
-    // Navigate to edit creative page (to be implemented)
-    console.log("Edit creative:", creativeId);
+    setLocation(`/campaigns/edit-creative/${params.id}/${creativeId}`);
   };
 
   const handleAssignCreative = () => {
