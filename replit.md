@@ -155,6 +155,17 @@ The build process creates optimized bundles for both client and server code, wit
   - Integrated with existing campaign review workflow through dropdown menu navigation
   - Created professional UI with badges, cards, and status indicators for clear visual hierarchy
   - Added form validation preventing progression until all creative assignments are complete
+- June 19, 2025. Enhanced Optimise Page with SOV Availability Checking:
+  - Implemented real-time SOV availability validation when users modify Share of Voice percentages
+  - Added mock existing bookings data for realistic conflict simulation across inventory schedules
+  - Created comprehensive conflict detection system showing available vs requested SOV percentages
+  - Built detailed availability alerts displaying affected campaigns with booking details and time periods
+  - Integrated three resolution options: adjust SOV to available amount, view detailed availability, or enable roadblock override
+  - Added intelligent conflict management that only shows roadblock option when actual overbooking occurs
+  - Enhanced user guidance with "View → Availability" navigation hints for detailed slot information
+  - Implemented automatic conflict clearing when roadblock mode is enabled for overriding existing bookings
+  - Added toast notifications for SOV conflicts and successful roadblock enabling
+  - Created professional alert UI with color-coded buttons and comprehensive campaign impact information
 
 ## User Preferences
 
