@@ -503,7 +503,7 @@ export default function AvailabilityView() {
             <Button 
               variant="ghost" 
               size="sm" 
-              onClick={() => window.close()}
+              onClick={() => setLocation("/optimise/schedule-based")}
               className="p-1"
             >
               <ArrowLeft className="h-4 w-4" />
