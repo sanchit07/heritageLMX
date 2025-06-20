@@ -152,7 +152,9 @@ export default function AssignCreativePage() {
       {/* Instructions */}
       <div className="bg-white px-6 py-3 border-b border-gray-200">
         <p className="text-sm text-gray-600">
-          Please use the transcoder to upload the right format for each creative requirement as listed below
+          Please use the transcoder to upload the right format for each creative requirement as listed below. 
+          After assigning creatives, you can use <span className="font-medium">"Edit Creative"</span> to configure delivery timings 
+          and weather signals for conditional playback when specific weather conditions are met.
         </p>
       </div>
 
