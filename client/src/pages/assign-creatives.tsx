@@ -103,48 +103,44 @@ export default function AssignCreatives() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <div className="flex-1 overflow-auto">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Assign Creatives</h1>
-              <p className="text-gray-600 mt-1">Manage and edit assigned creatives for this campaign</p>
-            </div>
-            <div className="text-sm text-gray-500">
-              Campaign: Landmark Demo Campaign
-            </div>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Assign Creatives</h1>
+            <p className="text-gray-600 mt-1">Manage and edit assigned creatives for this campaign</p>
+          </div>
+          <div className="text-sm text-gray-500">
+            Campaign: Landmark Demo Campaign
           </div>
         </div>
       </div>
 
       {/* Summary Section */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-4 gap-6">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">8</div>
-              <div className="text-sm text-gray-600">Total Inventories</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">15</div>
-              <div className="text-sm text-gray-600">Total Schedules</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">8,300</div>
-              <div className="text-sm text-gray-600">Planned Ad Plays</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">{mockAssignedCreatives.length}</div>
-              <div className="text-sm text-gray-600">Uploaded Creatives</div>
-            </div>
+        <div className="grid grid-cols-4 gap-6">
+          <div className="text-center">
+            <div className="text-2xl font-bold text-gray-900">8</div>
+            <div className="text-sm text-gray-600">Total Inventories</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-gray-900">15</div>
+            <div className="text-sm text-gray-600">Total Schedules</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-gray-900">8,300</div>
+            <div className="text-sm text-gray-600">Planned Ad Plays</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-gray-900">{mockAssignedCreatives.length}</div>
+            <div className="text-sm text-gray-600">Uploaded Creatives</div>
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-auto p-6 max-w-7xl mx-auto w-full">
+      <div className="p-6">
         {/* Search and Add New Creative */}
         <div className="flex items-center gap-4 mb-6">
           <div className="relative flex-1 max-w-md">
@@ -229,14 +225,6 @@ export default function AssignCreatives() {
                   </div>
                   
                   <div className="flex items-center gap-2 ml-6">
-                    <Button variant="outline" size="sm">
-                      <Play className="w-4 h-4 mr-1" />
-                      Preview
-                    </Button>
-                    <Button variant="outline" size="sm">
-                      <Download className="w-4 h-4 mr-1" />
-                      Download
-                    </Button>
                     <Button 
                       variant="outline" 
                       size="sm"

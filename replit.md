@@ -166,16 +166,16 @@ The build process creates optimized bundles for both client and server code, wit
   - Implemented automatic conflict clearing when roadblock mode is enabled for overriding existing bookings
   - Added toast notifications for SOV conflicts and successful roadblock enabling
   - Created professional alert UI with color-coded buttons and comprehensive campaign impact information
-- June 20, 2025. Restructured Assign Creatives Page Layout:
-  - Created professional header section with page title and description
-  - Added dedicated summary section displaying total inventories, schedules, planned ad plays, and uploaded creatives
-  - Moved validation alerts to header area for better visibility and user experience
-  - Implemented single comprehensive alert system replacing multiple scattered validation messages
-  - Added "View Details" button that opens calendar view dialog for detailed assignment status visualization
-  - Created color-coded calendar view showing under-allocated, over-allocated, properly allocated, and unassigned schedules
-  - Enhanced page hierarchy with clear separation between header, summary, alerts, and content areas
-  - Removed duplicate Card components and streamlined layout for better visual organization
-  - Maintained complete assignment workflow functionality with improved navigation and user guidance
+- June 20, 2025. Simplified Assign Creatives to List View:
+  - Completely redesigned assign-creatives page from complex assignment workflow to simple list view
+  - Shows assigned creatives with name, ID, resolution (WxH), status (pending/approved/rejected), duration, SOV%, inventories count, and assigned date
+  - Removed full-screen layout to maintain left sidebar navigation
+  - Added search functionality and "Assign New Creative" button for new assignments
+  - Implemented comprehensive edit dialog with schedule configuration, signal settings, and approval workflow
+  - Moved Preview and Download functionality inside edit dialog only, removed from main list
+  - Created status management where new creatives start as "pending" and require manual approval through edit interface
+  - Added toast notifications for approval/rejection actions
+  - Maintained navigation flow from campaign planning to final proposal
 
 ## User Preferences
 
