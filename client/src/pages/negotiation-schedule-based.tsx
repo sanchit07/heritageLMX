@@ -1033,7 +1033,6 @@ export default function OptimisePage() {
                   {visibleColumns.discount && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>}
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedules</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bonus</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Roadblock</th>
                   {visibleColumns.sov && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SOV</th>}
                   {visibleColumns.adPlays && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ad Plays</th>}
                   {visibleColumns.scheduleRateCard && <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule Rate Card</th>}
@@ -1168,32 +1167,7 @@ export default function OptimisePage() {
                           </div>
                         </td>
                         
-                        {/* Roadblock - Per Schedule */}
-                        <td className="px-4 py-4">
-                          <div className="flex items-center space-x-2">
-                            {(schedule.bonusType === 'SAB' || schedule.bonusType === 'None') && (
-                              <div className="flex items-center space-x-2">
-                                <Checkbox
-                                  id={`roadblock-${inventoryIndex}-${scheduleIndex}`}
-                                  checked={schedule.isRoadblock || false}
-                                  onCheckedChange={(checked) => handleRoadblockChange(inventoryIndex, scheduleIndex, !!checked)}
-                                />
-                                <Label htmlFor={`roadblock-${inventoryIndex}-${scheduleIndex}`} className="text-xs">
-                                  Roadblock
-                                </Label>
-                              </div>
-                            )}
-                            {schedule.isRoadblock && hasRoadblockOverlap(inventoryIndex, scheduleIndex) && (
-                              <div className="group relative">
-                                <span className="text-red-500 text-sm cursor-help">⚠️</span>
-                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-black text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                                  ⚠️ Roadblock may impact existing bookings for this date range.
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                        
+
                         {/* SOV - Per Schedule */}
                         {visibleColumns.sov && (
                           <td className="px-4 py-4">
