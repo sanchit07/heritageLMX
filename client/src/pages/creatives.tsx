@@ -12,51 +12,67 @@ import {
   ArrowLeft
 } from "lucide-react";
 
-// Mock data for assigned creatives matching the screenshot
+// Assigned creatives data structure
 const mockAssignedCreatives = [
   {
-    fileName: "p_48107204.png",
-    creativeId: "6852b8d7d4d127242541c8b4",
-    status: "Approved (2/2)" as const,
-    rule: "Default",
-    duration: 0,
-    resolution: "576x960",
-    adPlay: 0,
-    startTime: "Jun 17, 2025 12:00 am",
-    endTime: "Sep 1, 2025 11:59 PM"
-  },
-  {
-    fileName: "summer_campaign_video.mp4",
-    creativeId: "7863c9e8e5e238353652d9c5",
-    status: "Pending (1/3)" as const,
-    rule: "Priority",
-    duration: 30,
+    creativeName: "Summer Campaign Video",
+    creativeId: "CRV-2024-001",
     resolution: "1920x1080",
-    adPlay: 1500,
-    startTime: "Jun 20, 2025 06:00 am",
-    endTime: "Aug 15, 2025 10:00 PM"
+    status: "approved" as const,
+    duration: "30s",
+    sovPercentage: "45%",
+    adPlays: "2,340",
+    inventories: 8,
+    assignedBy: "Sarah Johnson",
+    assignedDate: "Dec 15, 2024"
   },
   {
-    fileName: "brand_banner.jpg",
-    creativeId: "9974d0f9f6f349464763e0d6",
-    status: "Rejected (0/1)" as const,
-    rule: "Conditional",
-    duration: 15,
+    creativeName: "Brand Awareness Static",
+    creativeId: "CRS-2024-002", 
     resolution: "1080x1920",
-    adPlay: 800,
-    startTime: "Jun 18, 2025 08:00 am",
-    endTime: "Jul 30, 2025 09:30 PM"
+    status: "pending" as const,
+    duration: "15s",
+    sovPercentage: "30%",
+    adPlays: "1,890",
+    inventories: 5,
+    assignedBy: "Mike Chen",
+    assignedDate: "Dec 18, 2024"
   },
   {
-    fileName: "holiday_promo.mp4",
-    creativeId: "1085e1g0g7g450575874f1e7",
-    status: "Approved (3/3)" as const,
-    rule: "Default",
-    duration: 45,
+    creativeName: "Product Launch Animation",
+    creativeId: "CRA-2024-003",
     resolution: "1920x1080",
-    adPlay: 3200,
-    startTime: "Jun 21, 2025 07:30 am",
-    endTime: "Dec 31, 2025 11:59 PM"
+    status: "rejected" as const,
+    duration: "45s", 
+    sovPercentage: "25%",
+    adPlays: "0",
+    inventories: 3,
+    assignedBy: "Alex Rodriguez",
+    assignedDate: "Dec 20, 2024"
+  },
+  {
+    creativeName: "Holiday Special Promo",
+    creativeId: "CRH-2024-004",
+    resolution: "1080x1920",
+    status: "approved" as const,
+    duration: "20s",
+    sovPercentage: "60%",
+    adPlays: "3,150",
+    inventories: 12,
+    assignedBy: "Emily Davis",
+    assignedDate: "Dec 22, 2024"
+  },
+  {
+    creativeName: "New Year Countdown",
+    creativeId: "CRN-2024-005",
+    resolution: "1920x1080",
+    status: "pending" as const,
+    duration: "60s",
+    sovPercentage: "40%",
+    adPlays: "890",
+    inventories: 6,
+    assignedBy: "David Kim",
+    assignedDate: "Dec 28, 2024"
   }
 ];
 
@@ -65,7 +81,7 @@ export default function CreativesPage() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredCreatives = mockAssignedCreatives.filter(creative =>
-    creative.fileName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    creative.creativeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     creative.creativeId.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -80,10 +96,17 @@ export default function CreativesPage() {
   };
 
   const getStatusBadgeVariant = (status: string) => {
-    if (status.includes("Approved")) return "default";
-    if (status.includes("Pending")) return "secondary";
-    if (status.includes("Rejected")) return "destructive";
+    if (status === "approved") return "default";
+    if (status === "pending") return "secondary";
+    if (status === "rejected") return "destructive";
     return "secondary";
+  };
+
+  const getStatusDisplay = (status: string) => {
+    if (status === "approved") return "Approved";
+    if (status === "pending") return "Pending";
+    if (status === "rejected") return "Rejected";
+    return status;
   };
 
   return (
@@ -136,41 +159,79 @@ export default function CreativesPage() {
         <div className="flex-1 overflow-auto bg-white">
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="font-medium text-gray-900">FILE NAME</TableHead>
-                <TableHead className="font-medium text-gray-900">CREATIVE ID</TableHead>
-                <TableHead className="font-medium text-gray-900">STATUS</TableHead>
-                <TableHead className="font-medium text-gray-900">RULE</TableHead>
-                <TableHead className="font-medium text-gray-900">DURATION</TableHead>
-                <TableHead className="font-medium text-gray-900">RESOLUTION</TableHead>
-                <TableHead className="font-medium text-gray-900">AD PLAY</TableHead>
-                <TableHead className="font-medium text-gray-900">START TIME</TableHead>
-                <TableHead className="font-medium text-gray-900">END TIME</TableHead>
-                <TableHead className="font-medium text-gray-900"></TableHead>
+              <TableRow className="bg-gray-50 border-b">
+                <TableHead className="font-semibold text-gray-800 px-6 py-4">CREATIVE</TableHead>
+                <TableHead className="font-semibold text-gray-800 px-6 py-4">RESOLUTION</TableHead>
+                <TableHead className="font-semibold text-gray-800 px-6 py-4">STATUS</TableHead>
+                <TableHead className="font-semibold text-gray-800 px-6 py-4">DURATION</TableHead>
+                <TableHead className="font-semibold text-gray-800 px-6 py-4">SOV%</TableHead>
+                <TableHead className="font-semibold text-gray-800 px-6 py-4">INVENTORIES</TableHead>
+                <TableHead className="font-semibold text-gray-800 px-6 py-4">ASSIGNED BY</TableHead>
+                <TableHead className="font-semibold text-gray-800 px-6 py-4"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredCreatives.map((creative) => (
-                <TableRow key={creative.creativeId} className="hover:bg-gray-50">
-                  <TableCell className="font-medium text-blue-600">{creative.fileName}</TableCell>
-                  <TableCell className="text-gray-900">{creative.creativeId}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusBadgeVariant(creative.status)}>
-                      {creative.status}
+                <TableRow key={creative.creativeId} className="hover:bg-gray-50 border-b border-gray-100">
+                  <TableCell className="px-6 py-4">
+                    <div className="flex flex-col">
+                      <div className="font-semibold text-gray-900 text-base mb-1">
+                        {creative.creativeName}
+                      </div>
+                      <div className="text-sm text-gray-500 font-mono">
+                        {creative.creativeId}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-6 py-4">
+                    <div className="font-mono text-sm text-gray-700 bg-gray-100 px-2 py-1 rounded inline-block">
+                      {creative.resolution}
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-6 py-4">
+                    <Badge 
+                      variant={getStatusBadgeVariant(creative.status)}
+                      className="capitalize font-medium"
+                    >
+                      {getStatusDisplay(creative.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-gray-900">{creative.rule}</TableCell>
-                  <TableCell className="text-gray-900">{creative.duration}</TableCell>
-                  <TableCell className="text-gray-900">{creative.resolution}</TableCell>
-                  <TableCell className="text-gray-900">{creative.adPlay}</TableCell>
-                  <TableCell className="text-gray-900">{creative.startTime}</TableCell>
-                  <TableCell className="text-gray-900">{creative.endTime}</TableCell>
-                  <TableCell>
+                  <TableCell className="px-6 py-4">
+                    <div className="font-medium text-gray-900">
+                      {creative.duration}
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-6 py-4">
+                    <div className="flex flex-col">
+                      <div className="font-semibold text-blue-600 text-base">
+                        {creative.sovPercentage}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {creative.adPlays} plays
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-6 py-4">
+                    <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 rounded-full font-semibold">
+                      {creative.inventories}
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-6 py-4">
+                    <div className="flex flex-col">
+                      <div className="font-medium text-gray-900 text-sm">
+                        {creative.assignedBy}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {creative.assignedDate}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-6 py-4">
                     <Button 
                       variant="outline" 
                       size="sm"
                       onClick={() => handleEditCreative(creative.creativeId)}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 hover:bg-blue-50 hover:border-blue-300"
                     >
                       <Edit className="w-4 h-4" />
                       Edit
@@ -182,11 +243,15 @@ export default function CreativesPage() {
           </Table>
 
           {filteredCreatives.length === 0 && (
-            <div className="p-12 text-center">
-              <div className="text-gray-500 mb-4">No creatives found</div>
+            <div className="p-16 text-center bg-gray-50 rounded-lg mx-6 my-8">
+              <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Plus className="w-8 h-8 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No creatives assigned yet</h3>
+              <p className="text-gray-500 mb-6">Start by assigning your first creative to this campaign</p>
               <Button 
                 onClick={handleAssignCreative}
-                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3"
               >
                 <Plus className="w-4 h-4" />
                 Assign Your First Creative
