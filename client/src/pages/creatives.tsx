@@ -156,24 +156,24 @@ export default function CreativesPage() {
         </div>
 
         {/* Creatives Table */}
-        <div className="flex-1 overflow-auto bg-white">
+        <div className="flex-1 overflow-auto bg-white px-6">
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50 border-b">
-                <TableHead className="font-semibold text-gray-800 px-6 py-4">CREATIVE</TableHead>
-                <TableHead className="font-semibold text-gray-800 px-6 py-4">RESOLUTION</TableHead>
-                <TableHead className="font-semibold text-gray-800 px-6 py-4">STATUS</TableHead>
-                <TableHead className="font-semibold text-gray-800 px-6 py-4">DURATION</TableHead>
-                <TableHead className="font-semibold text-gray-800 px-6 py-4">SOV%</TableHead>
-                <TableHead className="font-semibold text-gray-800 px-6 py-4">INVENTORIES</TableHead>
-                <TableHead className="font-semibold text-gray-800 px-6 py-4">ASSIGNED BY</TableHead>
-                <TableHead className="font-semibold text-gray-800 px-6 py-4"></TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4 pl-0">CREATIVE</TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4">RESOLUTION</TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4">STATUS</TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4">DURATION</TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4">SOV%</TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4">INVENTORIES</TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4">ASSIGNED BY</TableHead>
+                <TableHead className="font-semibold text-gray-800 py-4 pr-0"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredCreatives.map((creative) => (
                 <TableRow key={creative.creativeId} className="hover:bg-gray-50 border-b border-gray-100">
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4 pl-0">
                     <div className="flex flex-col">
                       <div className="font-semibold text-gray-900 text-base mb-1">
                         {creative.creativeName}
@@ -183,12 +183,12 @@ export default function CreativesPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4">
                     <div className="font-mono text-sm text-gray-700 bg-gray-100 px-2 py-1 rounded inline-block">
                       {creative.resolution}
                     </div>
                   </TableCell>
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4">
                     <Badge 
                       variant={getStatusBadgeVariant(creative.status)}
                       className="capitalize font-medium"
@@ -196,12 +196,12 @@ export default function CreativesPage() {
                       {getStatusDisplay(creative.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4">
                     <div className="font-medium text-gray-900">
                       {creative.duration}
                     </div>
                   </TableCell>
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4">
                     <div className="flex flex-col">
                       <div className="font-semibold text-blue-600 text-base">
                         {creative.sovPercentage}
@@ -211,12 +211,12 @@ export default function CreativesPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4">
                     <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 rounded-full font-semibold">
                       {creative.inventories}
                     </div>
                   </TableCell>
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4">
                     <div className="flex flex-col">
                       <div className="font-medium text-gray-900 text-sm">
                         {creative.assignedBy}
@@ -226,7 +226,7 @@ export default function CreativesPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="px-6 py-4">
+                  <TableCell className="py-4 pr-0">
                     <Button 
                       variant="outline" 
                       size="sm"
