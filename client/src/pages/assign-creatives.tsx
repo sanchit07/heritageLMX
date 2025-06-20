@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { 
   ArrowLeft, 
   ArrowRight, 
@@ -14,7 +15,9 @@ import {
   X, 
   AlertTriangle, 
   CheckCircle, 
-  Info 
+  Info,
+  Calendar,
+  Eye
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -134,6 +137,7 @@ export default function AssignCreatives() {
   
   // State for creative assignments
   const [creativeAssignments, setCreativeAssignments] = useState<CreativeAssignment[]>([]);
+  const [showCalendarView, setShowCalendarView] = useState(false);
 
   // Calculate totals
   const totalInventories = mockInventories.length;
@@ -400,46 +404,48 @@ export default function AssignCreatives() {
             ))}
           </div>
 
-          {/* Validation Status */}
-          <div className="space-y-4 mt-8">
-            {overallValidation.underAllocated > 0 && (
-              <Alert variant="destructive">
+          {/* Single Validation Alert */}
+          {!overallValidation.isAllComplete && (
+            <div className="mt-8">
+              <Alert variant="destructive" className="bg-red-50 border-red-200">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertDescription>
-                  {overallValidation.underAllocated} schedule(s) are under-allocated. 
-                  Please assign more creatives to reach the planned ad plays.
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-medium text-red-800 mb-1">
+                        Creative assignments incomplete
+                      </div>
+                      <div className="text-sm text-red-700">
+                        {overallValidation.underAllocated > 0 && `${overallValidation.underAllocated} under-allocated, `}
+                        {overallValidation.overAllocated > 0 && `${overallValidation.overAllocated} over-allocated, `}
+                        {totalAssignedPlays.toLocaleString()} / {totalPlannedAdPlays.toLocaleString()} ad plays assigned
+                      </div>
+                    </div>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="text-red-700 border-red-300 hover:bg-red-100"
+                      onClick={() => setShowCalendarView(true)}
+                    >
+                      <Eye className="w-4 h-4 mr-1" />
+                      View Details
+                    </Button>
+                  </div>
                 </AlertDescription>
               </Alert>
-            )}
-            
-            {overallValidation.overAllocated > 0 && (
-              <Alert>
-                <Info className="h-4 w-4" />
-                <AlertDescription>
-                  {overallValidation.overAllocated} schedule(s) are over-allocated. 
-                  Consider reducing assignments or updating planned plays.
-                </AlertDescription>
-              </Alert>
-            )}
+            </div>
+          )}
 
-            {totalAssignedPlays !== totalPlannedAdPlays && (
-              <Alert>
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription>
-                  Total assigned ad plays across all creatives: {totalAssignedPlays.toLocaleString()} / {totalPlannedAdPlays.toLocaleString()}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {overallValidation.isAllComplete && (
+          {overallValidation.isAllComplete && (
+            <div className="mt-8">
               <Alert className="border-green-200 bg-green-50">
                 <CheckCircle className="h-4 w-4 text-green-600" />
                 <AlertDescription className="text-green-800">
                   Creative assignments are complete! All schedules have been properly allocated.
                 </AlertDescription>
               </Alert>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Navigation */}
           <div className="flex justify-between mt-8 pt-6 border-t">
@@ -463,6 +469,121 @@ export default function AssignCreatives() {
           </div>
         </div>
       </div>
+
+      {/* Calendar View Dialog */}
+      <Dialog open={showCalendarView} onOpenChange={setShowCalendarView}>
+        <DialogContent className="max-w-6xl h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Creative Assignment Calendar View</DialogTitle>
+          </DialogHeader>
+          
+          <div className="flex-1 overflow-auto">
+            <div className="space-y-6">
+              {/* Legend */}
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-red-200 border-2 border-red-400 rounded"></div>
+                  <span className="text-sm">Under-allocated</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-yellow-200 border-2 border-yellow-400 rounded"></div>
+                  <span className="text-sm">Over-allocated</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-green-200 border-2 border-green-400 rounded"></div>
+                  <span className="text-sm">Properly allocated</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-gray-200 border-2 border-gray-400 rounded"></div>
+                  <span className="text-sm">No assignments</span>
+                </div>
+              </div>
+
+              {/* Calendar Grid */}
+              <div className="space-y-4">
+                {mockInventories.map((inventory) => (
+                  <div key={inventory.id} className="border rounded-lg">
+                    <div className="bg-gray-50 px-4 py-3 border-b">
+                      <h3 className="font-medium">{inventory.name}</h3>
+                      <p className="text-sm text-gray-600">{inventory.location}</p>
+                    </div>
+                    
+                    <div className="p-4">
+                      <div className="space-y-3">
+                        {inventory.schedules.map((schedule) => {
+                          const assignments = getScheduleAssignments(schedule.id);
+                          const totalAssigned = assignments.reduce((acc, a) => acc + a.assignedPlays, 0);
+                          const validation = getScheduleValidation(schedule.id);
+                          
+                          let statusColor = "bg-gray-200 border-gray-400";
+                          let statusText = "No assignments";
+                          
+                          if (totalAssigned > 0) {
+                            if (validation.isComplete) {
+                              statusColor = "bg-green-200 border-green-400";
+                              statusText = "Properly allocated";
+                            } else if (validation.isOverAllocated) {
+                              statusColor = "bg-yellow-200 border-yellow-400";
+                              statusText = "Over-allocated";
+                            } else {
+                              statusColor = "bg-red-200 border-red-400";
+                              statusText = "Under-allocated";
+                            }
+                          }
+                          
+                          return (
+                            <div key={schedule.id} className="flex items-center gap-4">
+                              <div className={`w-4 h-4 border-2 rounded ${statusColor}`}></div>
+                              <div className="flex-1">
+                                <div className="font-medium text-sm">{schedule.period}</div>
+                                <div className="text-xs text-gray-600">
+                                  {schedule.playDays.join(', ')} • {totalAssigned.toLocaleString()} / {schedule.plannedAdPlays.toLocaleString()} plays
+                                </div>
+                              </div>
+                              <Badge variant="outline" className="text-xs">
+                                {statusText}
+                              </Badge>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Summary */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-medium mb-2">Assignment Summary</h4>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div>
+                    <div className="text-gray-600">Total Schedules</div>
+                    <div className="font-medium">{totalSchedules}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Under-allocated</div>
+                    <div className="font-medium text-red-600">{overallValidation.underAllocated}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Over-allocated</div>
+                    <div className="font-medium text-yellow-600">{overallValidation.overAllocated}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Complete</div>
+                    <div className="font-medium text-green-600">{overallValidation.complete}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex justify-end pt-4 border-t">
+            <Button onClick={() => setShowCalendarView(false)}>
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
