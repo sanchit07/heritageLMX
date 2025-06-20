@@ -57,7 +57,7 @@ export function CampaignStats({ campaigns, selectedStatus = "generated", onStatu
                   <Icon className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className={`text-lg font-bold ${isSelected ? 'text-mw-blue' : 'text-text-primary'}`}>
+                  <div className="text-lg font-bold text-[#0d0000]">
                     {count}
                   </div>
                   <div className="text-xs text-[#0a0404]">
