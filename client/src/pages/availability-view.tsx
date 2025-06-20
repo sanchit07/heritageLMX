@@ -559,7 +559,6 @@ export default function AvailabilityView() {
           </div>
         </ScrollArea>
       </div>
-
       {/* Right Panel - Timeline */}
       <div className="flex-1 flex flex-col">
         {/* Timeline Header */}
@@ -632,7 +631,6 @@ export default function AvailabilityView() {
           </div>
         </div>
       </div>
-
       {/* Fixed Footer with Controls and Legends */}
       <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border px-6 py-3 z-20">
         <div className="flex items-center justify-between">
@@ -705,7 +703,7 @@ export default function AvailabilityView() {
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-blue-500 rounded"></div>
-                <span className="text-sm">Maintenance</span>
+                <span className="text-sm">Reserved</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-orange-500 rounded"></div>
@@ -732,7 +730,6 @@ export default function AvailabilityView() {
           </div>
         </div>
       </div>
-
       {/* Campaign Hover Tooltip */}
       {hoveredCampaign && (
         <div 
