@@ -4,9 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Settings, Plus, X, Trash2, Copy, Info } from "lucide-react";
+import { ArrowLeft, Settings, Plus, X, Trash2, Copy, Info, AlertTriangle, Calendar, Eye } from "lucide-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { ViewButton } from "@/components/view-button";
@@ -77,6 +78,88 @@ export default function OptimisePage() {
     2: "20", // Static Billboard Beta
     3: "20"  // Digital Billboard Delta
   });
+
+  // SOV availability checking state
+  const [sovConflicts, setSovConflicts] = useState<Record<string, any>>({});
+  const [showAvailabilityAlert, setShowAvailabilityAlert] = useState(false);
+
+  // Mock existing bookings for availability checking
+  const existingBookings: Record<number, Array<{
+    id: string;
+    campaignName: string;
+    startDate: string;
+    endDate: string;
+    timeSlots: string[];
+    sovPercentage: number;
+  }>> = {
+    0: [ // Digital Billboard Alpha
+      {
+        id: 'existing-1',
+        campaignName: 'Summer Sale Campaign',
+        startDate: '2025-06-20',
+        endDate: '2025-07-10',
+        timeSlots: ['08:00', '09:00', '10:00', '18:00', '19:00', '20:00'],
+        sovPercentage: 75
+      }
+    ],
+    1: [ // Digital Billboard Gamma  
+      {
+        id: 'existing-2',
+        campaignName: 'Brand Awareness Drive',
+        startDate: '2025-06-15',
+        endDate: '2025-07-15',
+        timeSlots: ['12:00', '13:00', '14:00', '15:00', '16:00'],
+        sovPercentage: 85
+      }
+    ]
+  };
+
+  // SOV availability checking function
+  const checkSOVAvailability = (inventoryIndex: number, scheduleIndex: number, requestedSOV: number) => {
+    const inventory = inventoryData[inventoryIndex];
+    if (!inventory) return;
+
+    const bookings = existingBookings[inventoryIndex] || [];
+    const totalExistingSOV = bookings.reduce((acc, booking) => acc + booking.sovPercentage, 0);
+    const availableSOV = 100 - totalExistingSOV;
+    
+    if (requestedSOV > availableSOV) {
+      const conflictData = {
+        inventoryName: inventory.name,
+        inventoryIndex,
+        scheduleIndex,
+        requestedSOV,
+        availableSOV,
+        totalExistingSOV,
+        conflictingCampaigns: bookings,
+        overBookingAmount: requestedSOV - availableSOV
+      };
+
+      setSovConflicts(prev => ({
+        ...prev,
+        [`${inventoryIndex}-${scheduleIndex}`]: conflictData
+      }));
+      setShowAvailabilityAlert(true);
+
+      toast({
+        title: "SOV Availability Conflict",
+        description: `Only ${availableSOV}% SOV available. You requested ${requestedSOV}%.`,
+        variant: "destructive"
+      });
+    } else {
+      // Remove conflict if it exists
+      setSovConflicts(prev => {
+        const newConflicts = { ...prev };
+        delete newConflicts[`${inventoryIndex}-${scheduleIndex}`];
+        return newConflicts;
+      });
+      
+      // Hide alert if no conflicts remain
+      if (Object.keys(sovConflicts).length <= 1) {
+        setShowAvailabilityAlert(false);
+      }
+    }
+  };
 
   // Discount types state - inventory level (not schedule level)
   const [discountTypes, setDiscountTypes] = useState<{ [key: number]: string }>({
@@ -304,6 +387,13 @@ export default function OptimisePage() {
 
   // Handle SOV change for a specific schedule
   const handleSOVChange = (inventoryIndex: number, scheduleIndex: number, sovValue: string) => {
+    const requestedSOV = parseInt(sovValue);
+    
+    // Check SOV availability before making changes
+    if (requestedSOV > 0) {
+      checkSOVAvailability(inventoryIndex, scheduleIndex, requestedSOV);
+    }
+    
     setInventoryData(prev => {
       const newData = [...prev];
       const schedule = newData[inventoryIndex].schedules[scheduleIndex];
@@ -727,6 +817,96 @@ export default function OptimisePage() {
           </div>
         </div>
       </div>
+
+      {/* SOV Availability Alerts */}
+      {Object.keys(sovConflicts).length > 0 && (
+        <div className="bg-red-50 border-b border-red-200 px-6 py-4">
+          <div className="space-y-4">
+            {Object.values(sovConflicts).map((conflict: any, index) => (
+              <Alert key={index} variant="destructive" className="bg-white border-red-300">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  <div className="space-y-3">
+                    <div>
+                      <strong className="text-red-800">SOV Availability Conflict - {conflict.inventoryName}</strong>
+                      <p className="text-sm text-red-700 mt-1">
+                        You requested {conflict.requestedSOV}% SOV, but only {conflict.availableSOV}% is available. 
+                        Current inventory is {conflict.totalExistingSOV}% booked.
+                      </p>
+                    </div>
+                    
+                    {conflict.conflictingCampaigns.length > 0 && (
+                      <div className="bg-red-100 p-3 rounded">
+                        <h4 className="font-medium text-red-800 mb-2">Affected Campaigns:</h4>
+                        {conflict.conflictingCampaigns.map((campaign: any, idx: number) => (
+                          <div key={idx} className="text-sm text-red-700">
+                            • {campaign.campaignName} ({campaign.sovPercentage}% SOV) - {campaign.startDate} to {campaign.endDate}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-3 pt-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="text-red-700 border-red-300 hover:bg-red-100"
+                        onClick={() => {
+                          // Suggest reducing SOV to available amount
+                          handleSOVChange(conflict.inventoryIndex, conflict.scheduleIndex, conflict.availableSOV.toString());
+                        }}
+                      >
+                        Adjust SOV to {conflict.availableSOV}%
+                      </Button>
+                      
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="text-blue-700 border-blue-300 hover:bg-blue-100"
+                        onClick={() => setLocation("/availability-view")}
+                      >
+                        <Eye className="w-4 h-4 mr-1" />
+                        View Availability Details
+                      </Button>
+                      
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="text-orange-700 border-orange-300 hover:bg-orange-100"
+                        onClick={() => {
+                          // Enable roadblock for this schedule
+                          setInventoryData(prev => {
+                            const newData = [...prev];
+                            newData[conflict.inventoryIndex].schedules[conflict.scheduleIndex].isRoadblock = true;
+                            return newData;
+                          });
+                          // Clear the conflict since roadblock overrides availability
+                          setSovConflicts(prev => {
+                            const newConflicts = { ...prev };
+                            delete newConflicts[`${conflict.inventoryIndex}-${conflict.scheduleIndex}`];
+                            return newConflicts;
+                          });
+                          toast({
+                            title: "Roadblock Enabled",
+                            description: "This schedule will override existing bookings. Affected campaigns will be notified.",
+                          });
+                        }}
+                      >
+                        Enable Roadblock Override
+                      </Button>
+                    </div>
+                    
+                    <div className="text-xs text-red-600 mt-2">
+                      <Info className="w-3 h-3 inline mr-1" />
+                      You can click on <strong>View → Availability</strong> to see detailed slot availability and make informed scheduling decisions.
+                    </div>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
