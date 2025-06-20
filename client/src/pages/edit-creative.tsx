@@ -51,11 +51,31 @@ const generateScheduleGrid = () => {
 export default function EditCreativePage() {
   const params = useParams();
   const [, setLocation] = useLocation();
-  const [selectedRule, setSelectedRule] = useState("Active");
-  const [scheduleMode, setScheduleMode] = useState<"all" | "specific">("all");
+  const [selectedSignal, setSelectedSignal] = useState("weather-signal-1");
+  const [selectedRule, setSelectedRule] = useState("");
+  const [scheduleMode, setScheduleMode] = useState<"all" | "specific">("specific");
   const [startDate, setStartDate] = useState("2025-06-17T12:00");
   const [endDate, setEndDate] = useState("2025-09-01T23:59");
   const [selectedSlots, setSelectedSlots] = useState<Set<string>>(new Set());
+
+  // Mock weather signals that user has created
+  const weatherSignals = [
+    { id: "weather-signal-1", name: "Mumbai Weather Signal", type: "weather" },
+    { id: "weather-signal-2", name: "Delhi Weather Signal", type: "weather" },
+    { id: "weather-signal-3", name: "Bangalore Weather Signal", type: "weather" }
+  ];
+
+  // Dynamic rules based on selected signal (weather conditions)
+  const getSignalRules = (signalId: string) => {
+    return [
+      { id: "sunny", name: "Sunny (>25°C)", condition: "sunny, temperature > 25°C" },
+      { id: "rainy", name: "Rainy", condition: "precipitation > 0mm" },
+      { id: "cloudy", name: "Cloudy", condition: "cloud cover > 70%" },
+      { id: "hot", name: "Hot (>35°C)", condition: "temperature > 35°C" },
+      { id: "cold", name: "Cold (<15°C)", condition: "temperature < 15°C" },
+      { id: "humid", name: "Humid (>80%)", condition: "humidity > 80%" }
+    ];
+  };
 
   const campaignId = params.id;
   const creativeId = params.creativeId || "CRV-2024-001";
@@ -187,30 +207,31 @@ export default function EditCreativePage() {
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-gray-900">Configure Signal:</span>
-                <Select value={selectedRule} onValueChange={setSelectedRule}>
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
+                <Select value={selectedSignal} onValueChange={setSelectedSignal}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Select weather signal" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Active">Active</SelectItem>
-                    <SelectItem value="Inactive">Inactive</SelectItem>
-                    <SelectItem value="Scheduled">Scheduled</SelectItem>
-                    <SelectItem value="Priority">Priority</SelectItem>
-                    <SelectItem value="Conditional">Conditional</SelectItem>
+                    {weatherSignals.map((signal) => (
+                      <SelectItem key={signal.id} value={signal.id}>
+                        {signal.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-gray-900">Rule:</span>
-                <Select defaultValue="Default">
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
+                <Select value={selectedRule} onValueChange={setSelectedRule}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Select weather condition" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Default">Default</SelectItem>
-                    <SelectItem value="Priority">Priority</SelectItem>
-                    <SelectItem value="Fallback">Fallback</SelectItem>
-                    <SelectItem value="Override">Override</SelectItem>
+                    {getSignalRules(selectedSignal).map((rule) => (
+                      <SelectItem key={rule.id} value={rule.id}>
+                        {rule.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -254,52 +275,63 @@ export default function EditCreativePage() {
 
             {/* Schedule Grid */}
             {scheduleMode === "specific" && (
-              <div className="bg-gray-50 p-4 rounded-lg overflow-x-auto">
+              <div className="bg-white border border-gray-200 rounded-lg p-4 overflow-x-auto">
                 <div className="min-w-max">
-                  {/* Header Row */}
+                  {/* Title */}
+                  <div className="mb-4">
+                    <h4 className="text-sm font-medium text-gray-900 uppercase tracking-wide">HOUR</h4>
+                  </div>
+                  
+                  {/* Header Row with Hours */}
                   <div className="flex gap-1 mb-2">
-                    <div className="w-16 text-xs font-medium text-gray-600 text-center py-2">DATES</div>
-                    {/* Hour Headers 06-23 then 00-05 */}
-                    {[...Array.from({ length: 18 }, (_, i) => (i + 6).toString().padStart(2, '0')), 
-                      ...Array.from({ length: 6 }, (_, i) => i.toString().padStart(2, '0'))].map((hour) => (
-                      <div key={hour} className="w-8 text-xs font-medium text-gray-600 text-center py-1">
-                        {hour}
+                    <div className="w-16 text-xs font-medium text-gray-900 text-center py-2 bg-gray-100 rounded">DATES</div>
+                    {/* Show hours 06, 07, 08... 23, 00, 01... 05 */}
+                    {[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5].map((hour) => (
+                      <div key={hour} className="w-8 text-xs font-medium text-gray-900 text-center py-1 bg-gray-100 rounded">
+                        {hour.toString().padStart(2, '0')}
                       </div>
                     ))}
-                    <div className="w-12 text-xs font-medium text-gray-600 text-center py-2">DAYS</div>
+                    <div className="w-12 text-xs font-medium text-gray-900 text-center py-2 bg-gray-100 rounded">DAYS</div>
                   </div>
 
                   {/* Schedule Rows */}
                   {dates.map((date, dateIndex) => (
                     <div key={dateIndex} className="flex gap-1 mb-1">
-                      <div className="w-16 text-xs font-medium text-gray-900 text-center py-2 bg-white rounded">
+                      <div className="w-16 text-xs font-medium text-gray-900 text-center py-2 bg-blue-600 text-white rounded">
                         {date.fullDate}
                       </div>
-                      {/* Hour buttons 06-23 then 00-05 */}
-                      {[...Array.from({ length: 18 }, (_, i) => i + 6), 
-                        ...Array.from({ length: 6 }, (_, i) => i)].map((hourNum, hourIndex) => {
+                      {/* Hour buttons following the same order */}
+                      {[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5].map((hourNum) => {
                         const slotKey = `${dateIndex}-${hourNum}`;
                         const isSelected = selectedSlots.has(slotKey);
                         return (
                           <button
                             key={hourNum}
                             onClick={() => handleSlotClick(dateIndex, hourNum)}
-                            className={`w-8 h-8 rounded text-xs font-medium transition-colors ${
+                            className={`w-8 h-8 rounded text-xs font-bold transition-colors border ${
                               isSelected
-                                ? "bg-blue-600 text-white"
-                                : "bg-white text-gray-700 hover:bg-blue-100 border border-gray-200"
+                                ? "bg-blue-600 text-white border-blue-600"
+                                : "bg-white text-blue-600 hover:bg-blue-50 border-blue-600"
                             }`}
                           >
                             {hourNum.toString().padStart(2, '0')}
                           </button>
                         );
                       })}
-                      <div className="w-12 text-xs font-medium text-gray-600 text-center py-2">
+                      <div className="w-12 text-xs font-medium text-gray-900 text-center py-2 bg-blue-600 text-white rounded">
                         {date.day}
                       </div>
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* All Hours Selected Message */}
+            {scheduleMode === "all" && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                <div className="text-blue-800 font-medium mb-2">All Hours Selected</div>
+                <div className="text-blue-600 text-sm">Creative will play during all available hours for the selected date range.</div>
               </div>
             )}
           </div>
