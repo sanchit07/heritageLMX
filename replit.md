@@ -166,10 +166,14 @@ The build process creates optimized bundles for both client and server code, wit
   - Implemented automatic conflict clearing when roadblock mode is enabled for overriding existing bookings
   - Added toast notifications for SOV conflicts and successful roadblock enabling
   - Created professional alert UI with color-coded buttons and comprehensive campaign impact information
-- June 20, 2025. Removed Assign Creatives Page:
-  - Completely removed assign-creatives page and all related functionality
-  - Cleaned up App.tsx routes and imports
-  - Simplified campaign workflow by removing creative assignment step
+- June 20, 2025. Created Dedicated Creatives Page:
+  - Built new creatives page accessible via "Creatives" action in campaigns dropdown menu
+  - Shows list of assigned creatives with name, ID, resolution (WxH), status badges, duration, SOV% with ad plays, inventories count, and assigned by with date
+  - Added search functionality to filter creatives by name or ID
+  - Implemented "Assign Creative" button and "Edit" option for each creative (functionality to be implemented)
+  - Maintains left sidebar navigation with proper back button to campaigns
+  - Empty state encourages users to assign their first creative
+  - Updated campaigns table to navigate to /campaigns/creatives/:id route
 
 ## User Preferences
 

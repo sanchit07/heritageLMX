@@ -68,7 +68,7 @@ export function CampaignsTable({ campaigns, isLoading }: CampaignsTableProps) {
         setLocation('/deals/plan-campaign');
         break;
       case 'creatives':
-        setLocation(`/campaigns/assign-creatives/${campaign.id}`);
+        setLocation(`/campaigns/creatives/${campaign.id}`);
         break;
       case 'delivery-summary':
         setLocation(`/campaigns/delivery-summary/${campaign.id}`);
