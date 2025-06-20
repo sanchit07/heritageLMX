@@ -94,51 +94,35 @@ export default function CreativesPage() {
         {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button 
-                variant="ghost" 
-                size="sm"
-                onClick={() => setLocation("/campaigns")}
-                className="flex items-center gap-2"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Alloy Display 360</h1>
-              </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Alloy Display 360</h1>
             </div>
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="bg-white border-b border-gray-200 px-6">
-          <div className="flex space-x-8">
-            <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
-              Details
-            </button>
-            <button className="py-3 px-1 text-sm font-medium text-blue-600 border-b-2 border-blue-600">
-              Creatives
-            </button>
-            <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
-              Reports
-            </button>
-            <button className="py-3 px-1 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
-              Troubleshoot
-            </button>
-          </div>
-        </div>
+        
 
-        {/* Search and Assign Button */}
+        {/* Search and Buttons */}
         <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200">
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input 
-              placeholder="Search Creatives" 
-              className="pl-10"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => setLocation("/campaigns")}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </Button>
+            <div className="relative max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input 
+                placeholder="Search Creatives" 
+                className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
           </div>
           <Button 
             onClick={handleAssignCreative}
