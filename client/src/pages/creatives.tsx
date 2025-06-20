@@ -104,7 +104,16 @@ export default function CreativesPage() {
 
         {/* Search and Buttons */}
         <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200">
-          <div className="flex items-center gap-4">
+          <div className="relative max-w-md">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input 
+              placeholder="Search Creatives" 
+              className="pl-10"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div className="flex items-center gap-3">
             <Button 
               variant="ghost" 
               size="sm"
@@ -114,22 +123,13 @@ export default function CreativesPage() {
               <ArrowLeft className="w-4 h-4" />
               Back
             </Button>
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input 
-                placeholder="Search Creatives" 
-                className="pl-10"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
+            <Button 
+              onClick={handleAssignCreative}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              Assign Creative
+            </Button>
           </div>
-          <Button 
-            onClick={handleAssignCreative}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Assign Creative
-          </Button>
         </div>
 
         {/* Creatives Table */}
