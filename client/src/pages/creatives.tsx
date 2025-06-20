@@ -101,6 +101,7 @@ export default function CreativesPage() {
   const [currentAlertIndex, setCurrentAlertIndex] = useState(0);
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [selectedConflict, setSelectedConflict] = useState("");
+  const [viewMode, setViewMode] = useState<"details" | "calendar">("details");
 
   const filteredCreatives = mockAssignedCreatives.filter(creative =>
     creative.creativeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -619,22 +620,154 @@ export default function CreativesPage() {
                   {conflictDetails?.description}
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setConflictModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <X className="w-4 h-4" />
-              </Button>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={viewMode === "details" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setViewMode("details")}
+                    className="text-xs"
+                  >
+                    Details View
+                  </Button>
+                  <Button
+                    variant={viewMode === "calendar" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setViewMode("calendar")}
+                    className="text-xs"
+                  >
+                    Calendar View
+                  </Button>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setConflictModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           </DialogHeader>
 
           {conflictDetails && (
             <div className="mt-6 space-y-6">
-              {/* Conflict Items */}
-              <div className="space-y-4">
-                {conflictDetails.conflicts.map((conflict: any, index) => (
+              {/* Calendar View */}
+              {viewMode === "calendar" && (
+                <div className="space-y-4">
+                  {/* Calendar Header */}
+                  <div className="flex items-center justify-between bg-gray-50 p-4 rounded-lg border">
+                    <div className="flex items-center gap-4">
+                      <div className="text-sm font-medium text-gray-700">Schedule - Missing Creatives</div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="outline" size="sm" className="text-xs">
+                          ← Back
+                        </Button>
+                        <span className="text-sm text-gray-600">June 15 - 21, 2025</span>
+                        <div className="flex items-center gap-1">
+                          <Button variant="ghost" size="sm" className="p-1">
+                            <ChevronLeft className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" className="p-1">
+                            <ChevronRight className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-gray-500">Today</span>
+                      <span className="text-xs text-gray-500">Day</span>
+                      <span className="text-xs text-blue-600 font-medium">Week</span>
+                      <span className="text-xs text-gray-500">Work Week</span>
+                      <span className="text-xs text-gray-500">Month</span>
+                      <span className="text-xs text-gray-500">Agenda</span>
+                    </div>
+                  </div>
+
+                  {/* Calendar Grid */}
+                  <div className="border rounded-lg overflow-hidden bg-white">
+                    {/* Days Header */}
+                    <div className="grid grid-cols-8 border-b bg-gray-50">
+                      <div className="p-3 text-xs font-medium text-gray-600 border-r">Time</div>
+                      {['Sun 15', 'Mon 16', 'Tue 17', 'Wed 18', 'Thu 19', 'Fri 20', 'Sat 21'].map((day, index) => (
+                        <div key={day} className={`p-3 text-xs font-medium text-center border-r last:border-r-0 ${
+                          index === 5 ? 'text-blue-600 bg-blue-50' : 'text-gray-600'
+                        }`}>
+                          {day}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Time Slots */}
+                    {Array.from({ length: 12 }, (_, hourIndex) => {
+                      const hour = hourIndex + 12; // 12:00 PM to 11:00 PM
+                      const timeDisplay = hour === 12 ? '12:00 PM' : hour > 12 ? `${hour - 12}:00 PM` : `${hour}:00 AM`;
+                      
+                      return (
+                        <div key={hour} className="grid grid-cols-8 border-b last:border-b-0">
+                          <div className="p-3 text-xs text-gray-500 border-r bg-gray-50">
+                            {timeDisplay}
+                          </div>
+                          {Array.from({ length: 7 }, (_, dayIndex) => {
+                            // Generate conflict status for each time slot
+                            const isConflict = (hourIndex + dayIndex) % 3 === 0;
+                            const isMissing = (hourIndex + dayIndex) % 4 === 1;
+                            const isAssigned = !isConflict && !isMissing && (hourIndex + dayIndex) % 2 === 0;
+                            
+                            return (
+                              <div key={dayIndex} className="p-1 border-r last:border-r-0 min-h-[60px]">
+                                {isConflict && (
+                                  <div className="bg-red-100 border border-red-200 rounded p-1 mb-1 text-xs">
+                                    <div className="text-red-700 font-medium">Group_481</div>
+                                    <div className="text-red-600">07:00-08:00</div>
+                                    <div className="text-red-500">CONFLICT</div>
+                                  </div>
+                                )}
+                                {isMissing && (
+                                  <div className="bg-gray-100 border border-gray-300 border-dashed rounded p-1 mb-1 text-xs">
+                                    <div className="text-gray-600 font-medium">Group_481</div>
+                                    <div className="text-gray-500">07:00-08:00</div>
+                                    <div className="text-gray-400">MISSING</div>
+                                  </div>
+                                )}
+                                {isAssigned && (
+                                  <div className="bg-green-100 border border-green-200 rounded p-1 mb-1 text-xs">
+                                    <div className="text-green-700 font-medium">Group_481</div>
+                                    <div className="text-green-600">07:00-08:00</div>
+                                    <div className="text-green-500">ASSIGNED</div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Calendar Legend */}
+                  <div className="flex items-center gap-6 bg-gray-50 p-4 rounded-lg border">
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 bg-green-100 border border-green-200 rounded"></div>
+                      <span className="text-xs text-gray-600">Assigned Creative</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 bg-gray-100 border border-gray-300 border-dashed rounded"></div>
+                      <span className="text-xs text-gray-600">Missing Creative</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 bg-red-100 border border-red-200 rounded"></div>
+                      <span className="text-xs text-gray-600">Schedule Conflict</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Details View */}
+              {viewMode === "details" && (
+                <div className="space-y-4">
+                  {conflictDetails.conflicts.map((conflict: any, index) => (
                   <div key={index} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
@@ -896,7 +1029,8 @@ export default function CreativesPage() {
                     </div>
                   </div>
                 ))}
-              </div>
+                </div>
+              )}
 
               {/* Action Buttons */}
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
