@@ -60,7 +60,7 @@ export function CampaignStats({ campaigns, selectedStatus = "generated", onStatu
                   <div className={`text-lg font-bold ${isSelected ? 'text-mw-blue' : 'text-text-primary'}`}>
                     {count}
                   </div>
-                  <div className={`text-xs ${isSelected ? 'text-mw-blue' : 'text-text-secondary'}`}>
+                  <div className="text-xs text-[#0a0404]">
                     {card.label}
                   </div>
                 </div>
