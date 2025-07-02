@@ -33,14 +33,14 @@ const navigationItems = [
 
   { 
     icon: Settings, 
-    label: "Configure", 
+    label: "Configuration", 
     path: "/configure",
     subItems: [
       { label: "Brands", path: "/configure/brands" },
       { label: "Player Mgmt.", path: "/configure/player-mgmt" },
       { label: "SSP Fee", path: "/configure/ssp-fee" },
       { label: "Online Configure", path: "/configure/online-configure" },
-      { label: "Selling Term", path: "/configure/selling-term" },
+      { label: "Selling Terms", path: "/configure/selling-term" },
       { label: "Order Form", path: "/configure/order-form" },
       { label: "Proposal", path: "/configure/proposal" },
       { label: "Terms, conditions", path: "/configure/terms-conditions" }
@@ -51,7 +51,7 @@ const navigationItems = [
 export function Sidebar() {
   const [location] = useLocation();
   const [expandedItems, setExpandedItems] = useState<string[]>(
-    location.startsWith("/configure") ? ["Deals", "Configure"] : ["Deals"]
+    location.startsWith("/configure") ? ["Deals", "Configuration"] : ["Deals"]
   );
 
   const toggleExpanded = (label: string) => {

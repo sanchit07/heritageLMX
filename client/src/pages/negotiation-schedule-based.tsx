@@ -51,6 +51,18 @@ export default function OptimisePage() {
   const [campaignDiscount, setCampaignDiscount] = useState("");
   const [paymentTerms, setPaymentTerms] = useState("Payment to be cleared within 45 days of the invoice prepared date");
   const [isEditingPaymentTerms, setIsEditingPaymentTerms] = useState(false);
+
+  // Simulated configuration settings (would normally come from Configuration API/context)
+  const bonusConfiguration = {
+    sab: {
+      enabled: true,
+      name: "SAB" // Could be customized like "Charity Bonus"
+    },
+    gb: {
+      enabled: true,
+      name: "GB" // Could be customized like "Make-Good Bonus"
+    }
+  };
   
   // Column visibility settings
   const [visibleColumns, setVisibleColumns] = useState({

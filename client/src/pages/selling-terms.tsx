@@ -1,106 +1,45 @@
 import { useState } from "react";
 import { Sidebar } from "@/components/sidebar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Trash2, ChevronDown } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { InfoIcon } from "lucide-react";
 
-interface CustomFee {
-  id: string;
-  feeName: string;
-  percentage: number;
-  chargedOn: string;
-  invoiced: boolean;
-}
-
-interface SOVOption {
-  value: string;
-  label: string;
-  checked: boolean;
+interface BonusConfig {
+  sab: {
+    enabled: boolean;
+    name: string;
+  };
+  gb: {
+    enabled: boolean;
+    name: string;
+  };
 }
 
 export default function SellingTermsPage() {
-  const [activeTab, setActiveTab] = useState("rate-card-terms");
-  const [customFees, setCustomFees] = useState<CustomFee[]>([
-    { id: "1", feeName: "Media Fee 1", percentage: 10, chargedOn: "Media Cost", invoiced: true },
-    { id: "2", feeName: "VAT", percentage: 5, chargedOn: "Sub Total", invoiced: true },
-    { id: "3", feeName: "SSCL", percentage: 15.30, chargedOn: "Net Total", invoiced: true },
-    { id: "4", feeName: "Discount", percentage: -12, chargedOn: "Net Total", invoiced: true },
-  ]);
+  const [activeTab, setActiveTab] = useState("proposal-configuration");
+  const [bonusConfig, setBonusConfig] = useState<BonusConfig>({
+    sab: {
+      enabled: true,
+      name: "SAB"
+    },
+    gb: {
+      enabled: true,
+      name: "GB"
+    }
+  });
 
-  const [sovOptions, setSovOptions] = useState<SOVOption[]>([
-    { value: "2.5", label: "2.5%", checked: true },
-    { value: "5", label: "5%", checked: false },
-    { value: "15", label: "15%", checked: true },
-    { value: "20", label: "20%", checked: false },
-    { value: "25", label: "25%", checked: false },
-    { value: "50", label: "50%", checked: false },
-    { value: "75", label: "75%", checked: false },
-    { value: "100", label: "100%", checked: false },
-  ]);
-
-  const [rateCardType, setRateCardType] = useState("SOV");
-  const [selectedInventory, setSelectedInventory] = useState("Los Angeles Time Square Digi");
-  const [selectedSOV, setSelectedSOV] = useState("10%");
-  const [showPreview, setShowPreview] = useState(false);
-
-  // Calculate preview totals
-  const mediaCost = 100.00;
-  const calculateTotals = () => {
-    let runningTotal = mediaCost;
-    const calculations: Array<{
-      name: string;
-      percentage: number;
-      amount: number;
-    }> = [];
-
-    customFees.forEach(fee => {
-      const amount = (runningTotal * fee.percentage) / 100;
-      calculations.push({
-        name: fee.feeName,
-        percentage: fee.percentage,
-        amount: amount
-      });
-      runningTotal += amount;
-    });
-
-    return { calculations, grandTotal: runningTotal };
-  };
-
-  const { calculations, grandTotal } = calculateTotals();
-
-  const addCustomFee = () => {
-    const newFee: CustomFee = {
-      id: Date.now().toString(),
-      feeName: "New Fee",
-      percentage: 0,
-      chargedOn: "Media Cost",
-      invoiced: false
-    };
-    setCustomFees([...customFees, newFee]);
-  };
-
-  const updateCustomFee = (id: string, field: keyof CustomFee, value: any) => {
-    setCustomFees(fees => 
-      fees.map(fee => 
-        fee.id === id ? { ...fee, [field]: value } : fee
-      )
-    );
-  };
-
-  const deleteCustomFee = (id: string) => {
-    setCustomFees(fees => fees.filter(fee => fee.id !== id));
-  };
-
-  const updateSOVOption = (value: string, checked: boolean) => {
-    setSovOptions(options =>
-      options.map(option =>
-        option.value === value ? { ...option, checked } : option
-      )
-    );
+  const updateBonusConfig = (type: 'sab' | 'gb', field: 'enabled' | 'name', value: boolean | string) => {
+    setBonusConfig(prev => ({
+      ...prev,
+      [type]: {
+        ...prev[type],
+        [field]: value
+      }
+    }));
   };
 
   return (
@@ -112,10 +51,10 @@ export default function SellingTermsPage() {
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-red-600">Selling Term</h1>
+              <h1 className="text-2xl font-bold text-red-600">Selling Terms</h1>
             </div>
             <div className="text-sm text-gray-500">
-              Configure &gt; <span className="text-red-600">Selling Term</span>
+              Configuration &gt; <span className="text-red-600">Selling Terms</span>
             </div>
           </div>
         </div>
@@ -153,93 +92,28 @@ export default function SellingTermsPage() {
             >
               Proposal Configuration
             </button>
+            <button
+              onClick={() => setActiveTab("bonus-workflow")}
+              className={`px-6 py-3 text-sm font-medium border-b-2 ${
+                activeTab === "bonus-workflow"
+                  ? "border-blue-600 text-blue-600 bg-blue-50"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              Bonus Workflow
+            </button>
           </div>
         </div>
 
         {/* Main Content */}
         <div className="flex-1 overflow-auto p-6">
           {activeTab === "selling-terms" && (
-            <div className="space-y-6">
+            <div className="max-w-4xl">
               <Card>
                 <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold mb-4">Selling Terms</h3>
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Choose Media Operator
-                      </label>
-                      <Select defaultValue="ad-interact">
-                        <SelectTrigger className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="ad-interact">AD Interact International Sdn Bhd</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-6">
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-3">Digital Billboard</h4>
-                        <div className="space-y-3">
-                          <div>
-                            <label className="block text-sm text-gray-600 mb-1">
-                              Minimum Number of Hours for Sale
-                            </label>
-                            <Input placeholder="Enter Number" />
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-3">Classic Billboard</h4>
-                        <div className="space-y-3">
-                          <div>
-                            <label className="block text-sm text-gray-600 mb-1">
-                              Minimum Number of Days for Sale
-                            </label>
-                            <Input placeholder="Enter Number" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end">
-                      <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
-                        Update
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold mb-4">Customized Selling Terms</h3>
-                  <div className="grid grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Billboard Type
-                      </label>
-                      <Select defaultValue="classic-transit-train">
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="classic-transit-train">Classic - Transit - Train</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Minimum Number of Days for Sale
-                      </label>
-                      <Input placeholder="Enter Number" />
-                    </div>
-                  </div>
-                  <div className="flex justify-end mt-4">
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
-                      Update
-                    </Button>
+                  <div className="text-center py-12">
+                    <p className="text-gray-500 text-lg">No data available</p>
+                    <p className="text-gray-400 text-sm mt-2">This section is currently empty</p>
                   </div>
                 </CardContent>
               </Card>
@@ -247,264 +121,12 @@ export default function SellingTermsPage() {
           )}
 
           {activeTab === "rate-card-terms" && (
-            <div className="space-y-6">
-              {/* Rate Card Terms */}
+            <div className="max-w-4xl">
               <Card>
                 <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold mb-4">Rate Card Terms</h3>
-                  <div className="grid grid-cols-3 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Creative Duration
-                      </label>
-                      <Select defaultValue="10-sec">
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="10-sec">10 Sec.</SelectItem>
-                          <SelectItem value="15-sec">15 Sec.</SelectItem>
-                          <SelectItem value="30-sec">30 Sec.</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-gray-500 mt-1">Maximum 4 Duration</p>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Rate Card Type
-                      </label>
-                      <Select value={rateCardType} onValueChange={setRateCardType}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="SOV">SOV</SelectItem>
-                          <SelectItem value="Day Part Groups">Day Part Groups</SelectItem>
-                          <SelectItem value="Hourly">Hourly</SelectItem>
-                          <SelectItem value="Weekly">Weekly</SelectItem>
-                          <SelectItem value="Daily">Daily</SelectItem>
-                          <SelectItem value="Discount">Discount</SelectItem>
-                          <SelectItem value="Monthly">Monthly</SelectItem>
-                          <SelectItem value="Spot">Spot</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Discount Type
-                      </label>
-                      <Select defaultValue="percentage-base">
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="percentage-base">Percentage Base</SelectItem>
-                          <SelectItem value="fixed-amount">Fixed Amount</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="flex justify-end mt-4">
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
-                      Update
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* SOV Configuration */}
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold mb-4">SOV Configuration</h3>
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="relative">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Select Inventory
-                      </label>
-                      <Select value={selectedInventory} onValueChange={setSelectedInventory}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Los Angeles Time Square Digi">Los Angeles Time Square Digi</SelectItem>
-                          <SelectItem value="Inventory 11">Inventory 11</SelectItem>
-                          <SelectItem value="Inventory 14">Inventory 14</SelectItem>
-                          <SelectItem value="Inventory 51">Inventory 51</SelectItem>
-                          <SelectItem value="Inventory 3">Inventory 3</SelectItem>
-                          <SelectItem value="Inventory 4">Inventory 4</SelectItem>
-                          <SelectItem value="Inventory 5">Inventory 5</SelectItem>
-                          <SelectItem value="Inventory 6">Inventory 6</SelectItem>
-                          <SelectItem value="Inventory 7">Inventory 7</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="relative">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Select SOV
-                      </label>
-                      <Select value={selectedSOV} onValueChange={setSelectedSOV}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="10%">10%</SelectItem>
-                          <SelectItem value="15%">15%</SelectItem>
-                          <SelectItem value="20%">20%</SelectItem>
-                          <SelectItem value="25%">25%</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-gray-500 mt-1">Maximum 4 SOV</p>
-                      
-                      {/* SOV Options Grid */}
-                      <div className="mt-4 p-4 bg-gray-50 rounded border">
-                        <p className="text-xs text-gray-600 mb-3">
-                          By default the inventory will follow 10% SOV i.e. one spot every loop
-                        </p>
-                        <div className="grid grid-cols-2 gap-2">
-                          {sovOptions.map((option) => (
-                            <div key={option.value} className="flex items-center space-x-2">
-                              <Checkbox
-                                checked={option.checked}
-                                onCheckedChange={(checked) => updateSOVOption(option.value, !!checked)}
-                              />
-                              <label className="text-sm">{option.label}</label>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex justify-end mt-4">
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
-                      Update
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Custom Fees */}
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold">Custom Fees</h3>
-                    <Button 
-                      onClick={addCustomFee}
-                      className="bg-red-600 hover:bg-red-700 text-white px-6"
-                    >
-                      Add
-                    </Button>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead>
-                        <tr className="border-b bg-gray-50">
-                          <th className="text-left p-3 font-medium text-gray-700">Fee Name</th>
-                          <th className="text-left p-3 font-medium text-gray-700">Percentage</th>
-                          <th className="text-left p-3 font-medium text-gray-700">Charged on</th>
-                          <th className="text-left p-3 font-medium text-gray-700">Invoiced (?)</th>
-                          <th className="text-left p-3 font-medium text-gray-700">Action</th>
-                          <th className="text-left p-3 font-medium text-gray-700">Preview</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {customFees.map((fee) => (
-                          <tr key={fee.id} className="border-b">
-                            <td className="p-3">
-                              <Input
-                                value={fee.feeName}
-                                onChange={(e) => updateCustomFee(fee.id, 'feeName', e.target.value)}
-                                className="w-full"
-                              />
-                            </td>
-                            <td className="p-3">
-                              <Input
-                                type="number"
-                                value={fee.percentage}
-                                onChange={(e) => updateCustomFee(fee.id, 'percentage', parseFloat(e.target.value) || 0)}
-                                className="w-20"
-                              />
-                            </td>
-                            <td className="p-3">
-                              <Select
-                                value={fee.chargedOn}
-                                onValueChange={(value) => updateCustomFee(fee.id, 'chargedOn', value)}
-                              >
-                                <SelectTrigger className="w-32">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="Media Cost">Media Cost</SelectItem>
-                                  <SelectItem value="Sub Total">Sub Total</SelectItem>
-                                  <SelectItem value="Net Total">Net Total</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </td>
-                            <td className="p-3">
-                              <Checkbox
-                                checked={fee.invoiced}
-                                onCheckedChange={(checked) => updateCustomFee(fee.id, 'invoiced', !!checked)}
-                              />
-                            </td>
-                            <td className="p-3">
-                              <Button
-                                onClick={() => deleteCustomFee(fee.id)}
-                                variant="ghost"
-                                size="sm"
-                                className="text-red-600 hover:text-red-800"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </td>
-                            <td className="p-3">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setShowPreview(!showPreview)}
-                              >
-                                <ChevronDown className="h-4 w-4" />
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Preview Calculation */}
-                  {showPreview && (
-                    <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-                      <h4 className="font-medium text-blue-900 mb-3">Preview</h4>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span>Media Cost</span>
-                          <span>USD {mediaCost.toFixed(2)}</span>
-                        </div>
-                        {calculations.map((calc, index) => (
-                          <div key={index} className="flex justify-between">
-                            <span>{calc.name} ({calc.percentage}%)</span>
-                            <span>USD {calc.amount.toFixed(2)}</span>
-                          </div>
-                        ))}
-                        <hr className="my-2" />
-                        <div className="flex justify-between font-medium">
-                          <span>Grand Total</span>
-                          <span>USD {grandTotal.toFixed(2)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <p className="text-xs text-gray-500 mt-4">
-                    Fees created above will be applied on your proposals and programmatic campaigns. 
-                    You can change them on campaign level if required. Custom Fees created with negative values, 
-                    example: (-5) will be deducted from respective mapped unit.
-                  </p>
-
-                  <div className="flex justify-end mt-4">
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
-                      Update
-                    </Button>
+                  <div className="text-center py-12">
+                    <p className="text-gray-500 text-lg">No data available</p>
+                    <p className="text-gray-400 text-sm mt-2">This section is currently empty</p>
                   </div>
                 </CardContent>
               </Card>
@@ -512,11 +134,177 @@ export default function SellingTermsPage() {
           )}
 
           {activeTab === "proposal-configuration" && (
-            <div className="space-y-6">
+            <div className="max-w-4xl">
               <Card>
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold mb-4">Proposal Configuration</h3>
-                  <p className="text-gray-600">Proposal configuration settings will be implemented here.</p>
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold">Proposal Configuration</CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-6">
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="proposal-validity" className="text-sm font-medium text-gray-700">
+                        Proposal Validity (Days)
+                      </Label>
+                      <Input 
+                        id="proposal-validity"
+                        type="number" 
+                        defaultValue="7" 
+                        className="mt-1 max-w-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="direct-deals-validity" className="text-sm font-medium text-gray-700">
+                        Direct Deals Validity (Days)
+                      </Label>
+                      <Input 
+                        id="direct-deals-validity"
+                        type="number" 
+                        defaultValue="0" 
+                        className="mt-1 max-w-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="negotiation-expiry" className="text-sm font-medium text-gray-700">
+                        Negotiation Expiry (Days)
+                      </Label>
+                      <Input 
+                        id="negotiation-expiry"
+                        type="number" 
+                        defaultValue="14" 
+                        className="mt-1 max-w-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-4">
+                    <Button className="bg-red-600 hover:bg-red-700 text-white px-8">
+                      Save
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === "bonus-workflow" && (
+            <div className="max-w-4xl">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold">Bonus Workflow Configuration</CardTitle>
+                  <p className="text-sm text-gray-600">Configure bonus types and their settings for campaign scheduling</p>
+                </CardHeader>
+                <CardContent className="p-6 space-y-8">
+                  {/* SAB Configuration */}
+                  <div className="border rounded-lg p-6 bg-gray-50">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <h3 className="text-lg font-medium text-gray-900">Space Available Bonus (SAB)</h3>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <InfoIcon className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs">
+                              <p className="text-sm">
+                                This schedule will play only if the inventory slot is not occupied by higher-priority content (e.g., direct or programmatic bookings). SAB slots are not guaranteed, not reserved, and are billed only if delivered. Ideal for offering extra value or filling unused inventory without reservation.
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                      <Switch
+                        checked={bonusConfig.sab.enabled}
+                        onCheckedChange={(checked) => updateBonusConfig('sab', 'enabled', checked)}
+                      />
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="sab-name" className="text-sm font-medium text-gray-700">
+                          Custom Terminology
+                        </Label>
+                        <Input
+                          id="sab-name"
+                          value={bonusConfig.sab.name}
+                          onChange={(e) => updateBonusConfig('sab', 'name', e.target.value)}
+                          placeholder="e.g., Charity Bonus, Community Bonus"
+                          className="mt-1 max-w-sm"
+                          disabled={!bonusConfig.sab.enabled}
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Customize the display name for this bonus type
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* GB Configuration */}
+                  <div className="border rounded-lg p-6 bg-gray-50">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <h3 className="text-lg font-medium text-gray-900">Guaranteed Bonus (GB)</h3>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <InfoIcon className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs">
+                              <p className="text-sm">
+                                This schedule is treated as guaranteed delivery, even if offered at zero cost or a discounted rate. GB slots are reserved, tracked, included in campaign reporting, and always appear in invoicing and Proof of Play logs. Use GB to fulfill make-goods or negotiated bonus obligations.
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                      <Switch
+                        checked={bonusConfig.gb.enabled}
+                        onCheckedChange={(checked) => updateBonusConfig('gb', 'enabled', checked)}
+                      />
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="gb-name" className="text-sm font-medium text-gray-700">
+                          Custom Terminology
+                        </Label>
+                        <Input
+                          id="gb-name"
+                          value={bonusConfig.gb.name}
+                          onChange={(e) => updateBonusConfig('gb', 'name', e.target.value)}
+                          placeholder="e.g., Make-Good Bonus, Guaranteed Extra"
+                          className="mt-1 max-w-sm"
+                          disabled={!bonusConfig.gb.enabled}
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Customize the display name for this bonus type
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Status Summary */}
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h4 className="font-medium text-blue-900 mb-2">Configuration Summary</h4>
+                    <div className="space-y-1 text-sm">
+                      <p className="text-blue-800">
+                        <span className="font-medium">{bonusConfig.sab.name}:</span> {bonusConfig.sab.enabled ? 'Enabled' : 'Disabled'}
+                      </p>
+                      <p className="text-blue-800">
+                        <span className="font-medium">{bonusConfig.gb.name}:</span> {bonusConfig.gb.enabled ? 'Enabled' : 'Disabled'}
+                      </p>
+                      <p className="text-blue-700 mt-2 text-xs">
+                        These settings will affect the available options in the Optimise page Bonus Workflow dropdown.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-4">
+                    <Button className="bg-red-600 hover:bg-red-700 text-white px-8">
+                      Save Configuration
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </div>
