@@ -758,29 +758,35 @@ export default function AvailabilityView() {
                 <span className="text-gray-500 block">Duration:</span>
                 <span className="font-medium">{hoveredCampaign.details.duration}</span>
               </div>
+              {hoveredCampaign.details.agencyName && (
+                <div>
+                  <span className="text-gray-500 block">Agency Name:</span>
+                  <span className="font-medium">{hoveredCampaign.details.agencyName}</span>
+                </div>
+              )}
               <div>
-                <span className="text-gray-500 block">Advertiser:</span>
-                <span className="font-medium">{hoveredCampaign.details.advertiser}</span>
+                <span className="text-gray-500 block">Brand Name:</span>
+                <span className="font-medium">{hoveredCampaign.details.brandName || hoveredCampaign.details.advertiser}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Contract Number:</span>
-                <span className="font-medium">{hoveredCampaign.details.contractNumber}</span>
+                <span className="text-gray-500 block">Deal Id:</span>
+                <span className="font-medium">{hoveredCampaign.details.dealId || hoveredCampaign.details.contractNumber}</span>
               </div>
               <div>
                 <span className="text-gray-500 block">Campaign Status:</span>
                 <span className="font-medium">{hoveredCampaign.details.campaignStatus}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Purchase Type:</span>
-                <span className="font-medium">{hoveredCampaign.details.purchaseType}</span>
+                <span className="text-gray-500 block">Planned By:</span>
+                <span className="font-medium">{hoveredCampaign.details.plannedBy || hoveredCampaign.details.accountExecutive}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Account Executive:</span>
-                <span className="font-medium">{hoveredCampaign.details.accountExecutive}</span>
+                <span className="text-gray-500 block">Spot Duration:</span>
+                <span className="font-medium">{hoveredCampaign.details.spotDuration || hoveredCampaign.details.spotLength}</span>
               </div>
               <div>
-                <span className="text-gray-500 block">Spot Length:</span>
-                <span className="font-medium">{hoveredCampaign.details.spotLength}</span>
+                <span className="text-gray-500 block">Total Ad Plays:</span>
+                <span className="font-medium">{hoveredCampaign.details.totalAdPlays || hoveredCampaign.details.saturation}</span>
               </div>
               {hoveredCampaign.details.holdUntil && (
                 <div>
@@ -788,25 +794,12 @@ export default function AvailabilityView() {
                   <span className="font-medium">{hoveredCampaign.details.holdUntil}</span>
                 </div>
               )}
-              <div>
-                <span className="text-gray-500 block">Saturation:</span>
-                <span className="font-medium">{hoveredCampaign.details.saturation}</span>
-              </div>
-              <div>
-                <span className="text-gray-500 block">Day Part:</span>
-                <span className="font-medium">{hoveredCampaign.details.dayPart}</span>
-              </div>
               {hoveredCampaign.bonusType && (
                 <div>
                   <span className="text-gray-500 block">Bonus Type:</span>
                   <span className="font-medium">{hoveredCampaign.bonusType}</span>
                 </div>
               )}
-            </div>
-
-            {/* Media Preview Placeholder */}
-            <div className="mt-3 p-2 bg-black rounded text-center">
-              <span className="text-white text-xs">No media</span>
             </div>
           </div>
         </div>
