@@ -222,6 +222,17 @@ The build process creates optimized bundles for both client and server code, wit
   - Enhanced creatives data model with cmsStatus and cmsError fields for tracking sync state
   - Implemented scrollable error display for handling multiple push failures
   - Added professional modal design with progress indicators and actionable error messages
+- January 2, 2025. Enhanced Configuration System with Selling Terms and Bonus Workflow:
+  - Updated sidebar navigation from "Configure" to "Configuration" with comprehensive sub-menu structure
+  - Built complete Selling Terms page with tabbed interface including Selling Terms, Rate Card Terms, Proposal Configuration, and Bonus Workflow tabs
+  - Implemented Bonus Workflow Configuration with SAB (Space Available Bonus) and GB (Guaranteed Bonus) settings
+  - Added enable/disable toggles for each bonus type with custom terminology support (e.g., "Charity Bonus" instead of "SAB")
+  - Enhanced Optimise page to dynamically respect bonus configuration settings from Selling Terms
+  - Integrated configuration-aware bonus dropdown showing only enabled bonus types with custom names
+  - Added contextual tooltips that adapt to custom bonus terminology in scheduling interface
+  - Built Proposal Configuration section with validity settings for proposals, direct deals, and negotiation expiry
+  - Created comprehensive Configuration Summary showing current enabled/disabled status
+  - Established configuration system foundation for other Configuration sub-sections (Brands, Player Management, SSP Fee, etc.)
 
 ## User Preferences
 

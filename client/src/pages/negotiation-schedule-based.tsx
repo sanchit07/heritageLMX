@@ -56,11 +56,11 @@ export default function OptimisePage() {
   const bonusConfiguration = {
     sab: {
       enabled: true,
-      name: "SAB" // Could be customized like "Charity Bonus"
+      name: "Charity Bonus" // Custom terminology from Configuration
     },
     gb: {
       enabled: true,
-      name: "GB" // Could be customized like "Make-Good Bonus"
+      name: "Make-Good Bonus" // Custom terminology from Configuration
     }
   };
   
@@ -1164,15 +1164,19 @@ export default function OptimisePage() {
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="None">None</SelectItem>
-                                <SelectItem value="SAB">SAB</SelectItem>
-                                <SelectItem value="GB">GB</SelectItem>
+                                {bonusConfiguration.sab.enabled && (
+                                  <SelectItem value="SAB">{bonusConfiguration.sab.name}</SelectItem>
+                                )}
+                                {bonusConfiguration.gb.enabled && (
+                                  <SelectItem value="GB">{bonusConfiguration.gb.name}</SelectItem>
+                                )}
                               </SelectContent>
                             </Select>
-                            {schedule.bonusType === 'SAB' && (
+                            {schedule.bonusType === 'SAB' && bonusConfiguration.sab.enabled && (
                               <div className="group relative">
                                 <Info className="w-4 h-4 text-blue-500 cursor-help" />
                                 <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-black text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                                  Ensure the inventory is not overlapping with another campaign. Use Availability View to validate.
+                                  {bonusConfiguration.sab.name} slots are not guaranteed and only play if inventory is available. Use Availability View to validate.
                                 </div>
                               </div>
                             )}
