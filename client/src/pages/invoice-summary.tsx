@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { ArrowLeft, Plus, Trash2, FileText, Split, CalendarIcon, X } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
-import { format, addMonths, startOfMonth, endOfMonth } from "date-fns";
+import { format, addMonths, startOfMonth, endOfMonth, addDays } from "date-fns";
 import { Link, useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
@@ -134,7 +134,7 @@ export default function InvoiceSummaryPage() {
 
   // Split invoice state
   const [showSplitInvoice, setShowSplitInvoice] = useState(false);
-  const [splitType, setSplitType] = useState<'monthly' | 'custom'>('monthly');
+  const [splitType, setSplitType] = useState<'monthly' | 'custom' | '28days'>('monthly');
   const [invoiceSplits, setInvoiceSplits] = useState<InvoiceSplit[]>([]);
   const [savedSplits, setSavedSplits] = useState<InvoiceSplit[]>([]);
   const [baseInvoiceId] = useState("INV-202406-001");
@@ -204,6 +204,43 @@ export default function InvoiceSummaryPage() {
     setInvoiceSplits(splits);
   };
 
+  const generate28DaySplits = () => {
+    const campaignStart = new Date(Math.min(...selectedCampaigns.map(c => new Date(c.startDate).getTime())));
+    const campaignEnd = new Date(Math.max(...selectedCampaigns.map(c => new Date(c.endDate).getTime())));
+    
+    const splits: InvoiceSplit[] = [];
+    let currentDate = new Date(campaignStart);
+    let splitIndex = 0;
+    
+    while (currentDate <= campaignEnd) {
+      const periodEnd = addDays(currentDate, 27); // 28 days (starting from day 0)
+      const endDate = periodEnd > campaignEnd ? campaignEnd : periodEnd;
+      
+      const split: InvoiceSplit = {
+        id: Date.now().toString() + splitIndex,
+        invoiceId: `${baseInvoiceId}-${String.fromCharCode(65 + splitIndex)}`,
+        startDate: new Date(currentDate),
+        endDate: endDate,
+        amount: 0, // Will be calculated below
+        notes: `28-day period ${splitIndex + 1}: ${format(currentDate, 'MMM dd')} - ${format(endDate, 'MMM dd, yyyy')}`
+      };
+      
+      splits.push(split);
+      currentDate = addDays(currentDate, 28);
+      splitIndex++;
+    }
+    
+    // Distribute amount evenly
+    const amountPerSplit = Math.round(grandTotal / splits.length);
+    splits.forEach((split, index) => {
+      split.amount = index === splits.length - 1 
+        ? grandTotal - (amountPerSplit * (splits.length - 1)) // Last split gets remainder
+        : amountPerSplit;
+    });
+    
+    setInvoiceSplits(splits);
+  };
+
   const addCustomSplit = () => {
     const splitIndex = invoiceSplits.length;
     const newSplit: InvoiceSplit = {
@@ -230,6 +267,8 @@ export default function InvoiceSummaryPage() {
   const initializeSplitInvoice = () => {
     if (splitType === 'monthly') {
       generateMonthlySplits();
+    } else if (splitType === '28days') {
+      generate28DaySplits();
     } else {
       setInvoiceSplits([]);
     }
@@ -664,12 +703,13 @@ export default function InvoiceSummaryPage() {
                 {/* Split Type Selection */}
                 <div>
                   <Label className="text-sm font-medium">Split Type</Label>
-                  <Select value={splitType} onValueChange={(value: 'monthly' | 'custom') => setSplitType(value)}>
+                  <Select value={splitType} onValueChange={(value: 'monthly' | 'custom' | '28days') => setSplitType(value)}>
                     <SelectTrigger className="mt-1">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="monthly">Monthly</SelectItem>
+                      <SelectItem value="28days">28 Days</SelectItem>
                       <SelectItem value="custom">Custom Range</SelectItem>
                     </SelectContent>
                   </Select>
@@ -682,6 +722,16 @@ export default function InvoiceSummaryPage() {
                     className="w-full bg-red-600 hover:bg-red-700 text-white"
                   >
                     Generate Monthly Splits
+                  </Button>
+                )}
+
+                {/* Generate 28-Day Splits Button */}
+                {splitType === '28days' && invoiceSplits.length === 0 && (
+                  <Button 
+                    onClick={generate28DaySplits}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    Generate 28-Day Splits
                   </Button>
                 )}
 
