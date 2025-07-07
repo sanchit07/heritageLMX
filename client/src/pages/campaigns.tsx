@@ -29,8 +29,6 @@ export default function CampaignsPage() {
       matchesFilter = campaign.status === "completed";
     } else if (filterBy === "Roadblock") {
       matchesFilter = campaign.isRoadblock === true;
-    } else if (filterBy === "Non-Roadblock") {
-      matchesFilter = campaign.isRoadblock !== true;
     }
     
     return matchesSearch && matchesStatus && matchesFilter;
@@ -104,7 +102,6 @@ export default function CampaignsPage() {
                   <SelectItem value="Active">Active</SelectItem>
                   <SelectItem value="Completed">Completed</SelectItem>
                   <SelectItem value="Roadblock">Roadblock</SelectItem>
-                  <SelectItem value="Non-Roadblock">Non-Roadblock</SelectItem>
                 </SelectContent>
               </Select>
             </div>
