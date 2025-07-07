@@ -22,6 +22,7 @@ export const campaigns = pgTable("campaigns", {
   createdDate: text("created_date").notNull(),
   status: text("status").notNull().default("active"),
   budget: integer("budget").default(0),
+  isRoadblock: boolean("is_roadblock").default(false),
 });
 
 export const billboards = pgTable("billboards", {
