@@ -20,7 +20,20 @@ export default function CampaignsPage() {
   const filteredCampaigns = campaigns?.filter(campaign => {
     const matchesSearch = campaign.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = selectedStatus === "all" || campaign.status === selectedStatus;
-    return matchesSearch && matchesStatus;
+    
+    // Filter by campaign type and roadblock status
+    let matchesFilter = true;
+    if (filterBy === "Active") {
+      matchesFilter = campaign.status === "active";
+    } else if (filterBy === "Completed") {
+      matchesFilter = campaign.status === "completed";
+    } else if (filterBy === "Roadblock") {
+      matchesFilter = campaign.isRoadblock === true;
+    } else if (filterBy === "Non-Roadblock") {
+      matchesFilter = campaign.isRoadblock !== true;
+    }
+    
+    return matchesSearch && matchesStatus && matchesFilter;
   }) || [];
 
   return (
@@ -90,6 +103,8 @@ export default function CampaignsPage() {
                   <SelectItem value="All">All</SelectItem>
                   <SelectItem value="Active">Active</SelectItem>
                   <SelectItem value="Completed">Completed</SelectItem>
+                  <SelectItem value="Roadblock">Roadblock</SelectItem>
+                  <SelectItem value="Non-Roadblock">Non-Roadblock</SelectItem>
                 </SelectContent>
               </Select>
             </div>

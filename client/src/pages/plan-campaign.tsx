@@ -25,6 +25,7 @@ import {
   ChevronLeft, 
   ChevronRight 
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { ScheduleDialog } from "@/components/schedule-dialog";
 import { FilterDialog } from "@/components/filter-dialog";
@@ -55,6 +56,7 @@ interface CampaignData {
   category: string;
   subCategory: string;
   targetAudience: string[];
+  isRoadblock: boolean;
 }
 
 interface SelectedSite {
@@ -109,7 +111,8 @@ export default function PlanCampaignPage() {
     agency: "DOMINOS",
     category: "Food & Drink",
     subCategory: "Italian Cuisine",
-    targetAudience: []
+    targetAudience: [],
+    isRoadblock: false
   });
 
   // Mock existing bookings data for SOV conflict detection
@@ -561,6 +564,7 @@ export default function PlanCampaignPage() {
       startDate: campaignData.startDate,
       endDate: campaignData.endDate,
       createdBy: "Current User",
+      isRoadblock: campaignData.isRoadblock,
       createdDate: new Date().toISOString().split('T')[0],
       status: "Draft"
     };
@@ -729,6 +733,29 @@ export default function PlanCampaignPage() {
                             <SelectItem value="Coffee & Tea">Coffee & Tea</SelectItem>
                           </SelectContent>
                         </Select>
+                      </div>
+
+                      {/* Roadblock Toggle */}
+                      <div className="mt-6 p-4 bg-gray-50 rounded-lg border">
+                        <div className="flex items-center justify-between">
+                          <div className="flex flex-col">
+                            <Label className="text-base font-medium">Roadblock Campaign</Label>
+                            <p className="text-sm text-gray-600 mt-1">
+                              Enable for synchronized ad play across multiple inventories at the same time
+                            </p>
+                          </div>
+                          <Switch
+                            checked={campaignData.isRoadblock}
+                            onCheckedChange={(checked) => updateCampaignField("isRoadblock", checked)}
+                          />
+                        </div>
+                        {campaignData.isRoadblock && (
+                          <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded">
+                            <div className="text-sm text-blue-700">
+                              🚧 Roadblock mode enabled. You'll be able to group inventories for synchronized scheduling in the next steps.
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       

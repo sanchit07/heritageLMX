@@ -89,6 +89,7 @@ export function CampaignsTable({ campaigns, isLoading }: CampaignsTableProps) {
           <TableRow className="bg-gray-50">
             <TableHead className="text-gray-600 font-medium px-4 py-3">Campaign Name</TableHead>
             <TableHead className="text-gray-600 font-medium px-4 py-3">Deal Type</TableHead>
+            <TableHead className="text-gray-600 font-medium px-4 py-3">Type</TableHead>
             <TableHead className="text-gray-600 font-medium px-4 py-3">Inventories</TableHead>
             <TableHead className="text-gray-600 font-medium px-4 py-3">Client</TableHead>
             <TableHead className="text-gray-600 font-medium px-4 py-3">Booking Source</TableHead>
@@ -104,6 +105,15 @@ export function CampaignsTable({ campaigns, isLoading }: CampaignsTableProps) {
             <TableRow key={campaign.id} className="hover:bg-gray-50 border-b">
               <TableCell className="text-mw-blue font-medium px-4 py-3">{campaign.name}</TableCell>
               <TableCell className="text-gray-700 px-4 py-3">{campaign.dealType}</TableCell>
+              <TableCell className="px-4 py-3">
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  campaign.isRoadblock 
+                    ? 'bg-orange-100 text-orange-800' 
+                    : 'bg-green-100 text-green-800'
+                }`}>
+                  {campaign.isRoadblock ? '🚧 Roadblock' : 'Standard'}
+                </span>
+              </TableCell>
               <TableCell className="px-4 py-3">
                 <span className="text-mw-red font-medium">{campaign.inventories} inventories</span>
               </TableCell>

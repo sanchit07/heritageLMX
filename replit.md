@@ -264,6 +264,17 @@ The build process creates optimized bundles for both client and server code, wit
   - Added dynamic inventory mapping with realistic billboard names for each type category
   - Built responsive form layout with proper spacing and visual hierarchy matching application design
   - Integrated proper form reset functionality clearing selections after successful updates
+- January 7, 2025. Added Roadblock Campaign Functionality:
+  - Updated campaign schema to include isRoadblock boolean field for roadblock campaign identification
+  - Added Roadblock toggle in Step 1 of Plan Campaign page with descriptive text and visual switch control
+  - Enhanced CampaignData interface to include isRoadblock property for proper type safety
+  - Implemented campaign submission to include roadblock status in payload when creating campaigns
+  - Added Roadblock and Non-Roadblock filters to All Campaigns page Filter By dropdown
+  - Enhanced campaigns filtering logic to properly handle roadblock status alongside existing filters
+  - Added Type column to campaigns table displaying colored badges (🚧 Roadblock vs Standard)
+  - Updated sample campaign data to include mix of roadblock and standard campaigns for testing
+  - Integrated roadblock visual indicators with orange badges for roadblock campaigns
+  - Enhanced campaign creation workflow to properly capture and display roadblock preferences
 
 ## User Preferences
 

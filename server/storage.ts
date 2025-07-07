@@ -255,6 +255,7 @@ export class MemStorage implements IStorage {
         createdDate: "2025-06-03",
         status: "generated",
         budget: 660000,
+        isRoadblock: false,
       },
       {
         id: this.currentCampaignId++,
@@ -270,6 +271,7 @@ export class MemStorage implements IStorage {
         createdDate: "2025-06-01",
         status: "negotiation",
         budget: 450000,
+        isRoadblock: true,
       },
       {
         id: this.currentCampaignId++,
@@ -285,6 +287,7 @@ export class MemStorage implements IStorage {
         createdDate: "2025-05-20",
         status: "booked",
         budget: 280000,
+        isRoadblock: false,
       },
       {
         id: this.currentCampaignId++,
@@ -300,6 +303,7 @@ export class MemStorage implements IStorage {
         createdDate: "2025-05-15",
         status: "live",
         budget: 720000,
+        isRoadblock: true,
       },
       {
         id: this.currentCampaignId++,
@@ -315,6 +319,7 @@ export class MemStorage implements IStorage {
         createdDate: "2025-02-10",
         status: "completed",
         budget: 320000,
+        isRoadblock: false,
       }
     ];
     
