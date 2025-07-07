@@ -94,29 +94,32 @@ export function Sidebar() {
             return (
               <div key={item.label}>
                 <div className="flex items-center">
-                  <Link href={item.path} className="flex-1">
-                    <div
-                      className={`flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${
-                        itemIsActive && !hasSubItems
-                          ? "bg-mw-red text-white"
-                          : "text-gray-600 hover:bg-gray-50"
-                      }`}
+                  {hasSubItems ? (
+                    <button
+                      onClick={() => toggleExpanded(item.label)}
+                      className="flex-1 flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors text-gray-600 hover:bg-gray-50"
                     >
                       <Icon className="w-4 h-4 mr-3" />
                       <span className="flex-1">{item.label}</span>
-                    </div>
-                  </Link>
-                  {hasSubItems && (
-                    <button
-                      onClick={() => toggleExpanded(item.label)}
-                      className="p-1 text-gray-400 hover:text-gray-600"
-                    >
                       {isExpanded ? (
                         <ChevronDown className="w-4 h-4" />
                       ) : (
                         <ChevronRight className="w-4 h-4" />
                       )}
                     </button>
+                  ) : (
+                    <Link href={item.path} className="flex-1">
+                      <div
+                        className={`flex items-center px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${
+                          itemIsActive
+                            ? "bg-mw-red text-white"
+                            : "text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 mr-3" />
+                        <span className="flex-1">{item.label}</span>
+                      </div>
+                    </Link>
                   )}
                 </div>
                 

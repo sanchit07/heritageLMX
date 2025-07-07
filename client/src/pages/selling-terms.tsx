@@ -5,8 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { InfoIcon } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { InfoIcon, Plus, Trash2, ChevronUp } from "lucide-react";
 
 interface BonusConfig {
   sab: {
@@ -19,8 +21,26 @@ interface BonusConfig {
   };
 }
 
+interface RateCardTerms {
+  creativeDuration: string;
+  defaultDuration: string;
+  rateCardType: string[];
+  customRateCardTerms: {
+    inventoryType: string;
+    selectInventory: string;
+    rateCardType: string;
+  };
+  customFees: {
+    id: string;
+    name: string;
+    percentage: string;
+    chargedOn: string;
+    invoice: boolean;
+  }[];
+}
+
 export default function SellingTermsPage() {
-  const [activeTab, setActiveTab] = useState("proposal-configuration");
+  const [activeTab, setActiveTab] = useState("rate-card-terms");
   const [bonusConfig, setBonusConfig] = useState<BonusConfig>({
     sab: {
       enabled: true,
@@ -32,6 +52,28 @@ export default function SellingTermsPage() {
     }
   });
 
+  const [rateCardTerms, setRateCardTerms] = useState<RateCardTerms>({
+    creativeDuration: "10 Sec",
+    defaultDuration: "10 Sec",
+    rateCardType: ["Monthly", "Weekly", "Daily", "Hourly"],
+    customRateCardTerms: {
+      inventoryType: "",
+      selectInventory: "",
+      rateCardType: ""
+    },
+    customFees: [
+      {
+        id: "1",
+        name: "Media Fee",
+        percentage: "5",
+        chargedOn: "Media Cost",
+        invoice: true
+      }
+    ]
+  });
+
+  const [showPreview, setShowPreview] = useState(false);
+
   const updateBonusConfig = (type: 'sab' | 'gb', field: 'enabled' | 'name', value: boolean | string) => {
     setBonusConfig(prev => ({
       ...prev,
@@ -39,6 +81,45 @@ export default function SellingTermsPage() {
         ...prev[type],
         [field]: value
       }
+    }));
+  };
+
+  const addCustomFee = () => {
+    const newFee = {
+      id: Date.now().toString(),
+      name: "",
+      percentage: "",
+      chargedOn: "",
+      invoice: false
+    };
+    setRateCardTerms(prev => ({
+      ...prev,
+      customFees: [...prev.customFees, newFee]
+    }));
+  };
+
+  const removeCustomFee = (id: string) => {
+    setRateCardTerms(prev => ({
+      ...prev,
+      customFees: prev.customFees.filter(fee => fee.id !== id)
+    }));
+  };
+
+  const updateCustomFee = (id: string, field: string, value: string | boolean) => {
+    setRateCardTerms(prev => ({
+      ...prev,
+      customFees: prev.customFees.map(fee => 
+        fee.id === id ? { ...fee, [field]: value } : fee
+      )
+    }));
+  };
+
+  const toggleRateCardType = (type: string) => {
+    setRateCardTerms(prev => ({
+      ...prev,
+      rateCardType: prev.rateCardType.includes(type)
+        ? prev.rateCardType.filter(t => t !== type)
+        : [...prev.rateCardType, type]
     }));
   };
 
@@ -121,15 +202,326 @@ export default function SellingTermsPage() {
           )}
 
           {activeTab === "rate-card-terms" && (
-            <div className="max-w-4xl">
+            <div className="max-w-4xl space-y-6">
+              {/* Rate Card Terms Section */}
               <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg text-gray-800">Rate Card Terms</CardTitle>
+                </CardHeader>
                 <CardContent className="p-6">
-                  <div className="text-center py-12">
-                    <p className="text-gray-500 text-lg">No data available</p>
-                    <p className="text-gray-400 text-sm mt-2">This section is currently empty</p>
+                  <div className="grid grid-cols-3 gap-6">
+                    {/* Creative Duration */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Creative Duration</Label>
+                      <Select value={rateCardTerms.creativeDuration} onValueChange={(value) => 
+                        setRateCardTerms(prev => ({ ...prev, creativeDuration: value }))
+                      }>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="10 Sec">10 Sec</SelectItem>
+                          <SelectItem value="15 Sec">15 Sec</SelectItem>
+                          <SelectItem value="30 Sec">30 Sec</SelectItem>
+                          <SelectItem value="60 Sec">60 Sec</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Default Duration */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Default duration</Label>
+                      <Select value={rateCardTerms.defaultDuration} onValueChange={(value) => 
+                        setRateCardTerms(prev => ({ ...prev, defaultDuration: value }))
+                      }>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="10 Sec">10 Sec</SelectItem>
+                          <SelectItem value="15 Sec">15 Sec</SelectItem>
+                          <SelectItem value="30 Sec">30 Sec</SelectItem>
+                          <SelectItem value="60 Sec">60 Sec</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Rate Card Type */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Rate Card Type</Label>
+                      <Select>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="% CheckOut" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <div className="p-2 space-y-2">
+                            <div className="flex items-center space-x-2">
+                              <Checkbox
+                                id="select-all"
+                                checked={rateCardTerms.rateCardType.length === 6}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    setRateCardTerms(prev => ({ 
+                                      ...prev, 
+                                      rateCardType: ["Monthly", "Weekly", "Daily", "Hourly", "Day Part Groups", "Discount"]
+                                    }));
+                                  } else {
+                                    setRateCardTerms(prev => ({ ...prev, rateCardType: [] }));
+                                  }
+                                }}
+                              />
+                              <Label htmlFor="select-all" className="text-sm font-medium">Select All</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Checkbox
+                                id="unselect-all"
+                                checked={rateCardTerms.rateCardType.length === 0}
+                                onCheckedChange={() => {
+                                  setRateCardTerms(prev => ({ ...prev, rateCardType: [] }));
+                                }}
+                              />
+                              <Label htmlFor="unselect-all" className="text-sm">Unselect All</Label>
+                            </div>
+                            <hr className="my-2" />
+                            {["Monthly", "Weekly", "Daily", "Hourly", "Day Part Groups", "Discount"].map((type) => (
+                              <div key={type} className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={type}
+                                  checked={rateCardTerms.rateCardType.includes(type)}
+                                  onCheckedChange={() => toggleRateCardType(type)}
+                                />
+                                <Label htmlFor={type} className="text-sm">{type}</Label>
+                              </div>
+                            ))}
+                          </div>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 flex justify-end">
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
+                      Update
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Customized Rate Card Terms */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg text-gray-800">Customized Rate Card Terms</CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="grid grid-cols-3 gap-6">
+                    {/* Inventory Type */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Inventory Type</Label>
+                      <Select value={rateCardTerms.customRateCardTerms.inventoryType} onValueChange={(value) => 
+                        setRateCardTerms(prev => ({ 
+                          ...prev, 
+                          customRateCardTerms: { ...prev.customRateCardTerms, inventoryType: value }
+                        }))
+                      }>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Choose an inventory type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="digital">Digital</SelectItem>
+                          <SelectItem value="classic">Classic</SelectItem>
+                          <SelectItem value="transit">Transit</SelectItem>
+                          <SelectItem value="retail">Retail</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Select Inventory */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Select Inventory</Label>
+                      <Select value={rateCardTerms.customRateCardTerms.selectInventory} onValueChange={(value) => 
+                        setRateCardTerms(prev => ({ 
+                          ...prev, 
+                          customRateCardTerms: { ...prev.customRateCardTerms, selectInventory: value }
+                        }))
+                      }>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Choose an inventory" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="inventory1">Inventory 1</SelectItem>
+                          <SelectItem value="inventory2">Inventory 2</SelectItem>
+                          <SelectItem value="inventory3">Inventory 3</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Rate Card Type */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Rate Card Type</Label>
+                      <Select value={rateCardTerms.customRateCardTerms.rateCardType} onValueChange={(value) => 
+                        setRateCardTerms(prev => ({ 
+                          ...prev, 
+                          customRateCardTerms: { ...prev.customRateCardTerms, rateCardType: value }
+                        }))
+                      }>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select Type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="monthly">Monthly</SelectItem>
+                          <SelectItem value="weekly">Weekly</SelectItem>
+                          <SelectItem value="daily">Daily</SelectItem>
+                          <SelectItem value="hourly">Hourly</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 flex justify-end">
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
+                      Update
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Custom Fees */}
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle className="text-lg text-gray-800">Custom Fees</CardTitle>
+                  <Button onClick={addCustomFee} className="bg-red-600 hover:bg-red-700 text-white">
+                    Add
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    {/* Table Header */}
+                    <div className="grid grid-cols-6 gap-4 pb-2 border-b border-gray-200">
+                      <div className="text-sm font-medium text-gray-700">Name</div>
+                      <div className="text-sm font-medium text-gray-700">Percentage</div>
+                      <div className="text-sm font-medium text-gray-700">Charged on</div>
+                      <div className="text-sm font-medium text-gray-700">Invoice(?)</div>
+                      <div className="text-sm font-medium text-gray-700">Action</div>
+                      <div className="text-sm font-medium text-gray-700">Preview</div>
+                    </div>
+
+                    {/* Custom Fee Rows */}
+                    {rateCardTerms.customFees.map((fee, index) => (
+                      <div key={fee.id} className="grid grid-cols-6 gap-4 items-center py-2 border-b border-gray-100">
+                        <Input
+                          value={fee.name}
+                          onChange={(e) => updateCustomFee(fee.id, "name", e.target.value)}
+                          placeholder="Fee name"
+                          className="w-full"
+                        />
+                        <div className="flex items-center space-x-1">
+                          <Input
+                            value={fee.percentage}
+                            onChange={(e) => updateCustomFee(fee.id, "percentage", e.target.value)}
+                            placeholder="5"
+                            className="w-16"
+                          />
+                          <span className="text-sm text-gray-500">%</span>
+                        </div>
+                        <Select value={fee.chargedOn} onValueChange={(value) => updateCustomFee(fee.id, "chargedOn", value)}>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Media Cost">Media Cost</SelectItem>
+                            <SelectItem value="Total Cost">Total Cost</SelectItem>
+                            <SelectItem value="Net Amount">Net Amount</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`invoice-${fee.id}`}
+                            checked={fee.invoice}
+                            onCheckedChange={(checked) => updateCustomFee(fee.id, "invoice", checked)}
+                          />
+                          <Label htmlFor={`invoice-${fee.id}`} className="text-sm">Invoice</Label>
+                        </div>
+                        <Button
+                          onClick={() => removeCustomFee(fee.id)}
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                        <div className="flex items-center space-x-2">
+                          <Button
+                            onClick={() => setShowPreview(!showPreview)}
+                            variant="ghost"
+                            size="sm"
+                            className="text-gray-600"
+                          >
+                            <ChevronUp className={`w-4 h-4 transition-transform ${showPreview ? 'rotate-180' : ''}`} />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Preview Section */}
+                  {showPreview && (
+                    <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                      <h4 className="font-medium text-gray-800 mb-3">Preview</h4>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>Media Cost</span>
+                          <span>MYR 100.00</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Media Fee (5%)</span>
+                          <span>MYR 5</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Sub-Total</span>
+                          <span>MYR 105</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Grand Total</span>
+                          <span>MYR 105</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Platform Fee (%)</span>
+                          <span>MYR 15.75</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Net Total</span>
+                          <span>MYR 120.75</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>SST 8</span>
+                          <span>MYR 7.245</span>
+                        </div>
+                        <hr className="my-2" />
+                        <div className="flex justify-between font-medium">
+                          <span>Grand Total</span>
+                          <span>MYR 127.995</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-6 flex justify-end">
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8">
+                      Save
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Footer Note */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p className="text-xs text-gray-600">
+                  Fees created above will be applied on your proposals and programmatic campaigns. You can change them on campaign level if required.
+                </p>
+                <p className="text-xs text-gray-600 mt-1">
+                  custom_fees_created_with_negative_values_respected_but_expected_mapped_unit
+                </p>
+              </div>
             </div>
           )}
 
