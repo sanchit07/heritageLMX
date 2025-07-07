@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Checkbox } from "@/components/ui/checkbox";
-import { InfoIcon, Plus, Trash2, ChevronUp } from "lucide-react";
+import { InfoIcon, Plus, Trash2, ChevronUp, Download, Search, Check } from "lucide-react";
 
 interface BonusConfig {
   sab: {
@@ -39,8 +39,22 @@ interface RateCardTerms {
   }[];
 }
 
+interface SOVConfiguration {
+  selectedBillboardType: string;
+  selectedInventories: string[];
+  selectedSOVPercentage: string;
+  searchTerm: string;
+  configurations: {
+    id: string;
+    billboardType: string;
+    inventories: string[];
+    sovPercentage: string;
+    createdAt: Date;
+  }[];
+}
+
 export default function SellingTermsPage() {
-  const [activeTab, setActiveTab] = useState("rate-card-terms");
+  const [activeTab, setActiveTab] = useState("sov-configuration");
   const [bonusConfig, setBonusConfig] = useState<BonusConfig>({
     sab: {
       enabled: true,
@@ -72,7 +86,31 @@ export default function SellingTermsPage() {
     ]
   });
 
+  const [sovConfig, setSOVConfig] = useState<SOVConfiguration>({
+    selectedBillboardType: "",
+    selectedInventories: [],
+    selectedSOVPercentage: "",
+    searchTerm: "",
+    configurations: [
+      {
+        id: "1",
+        billboardType: "Digital",
+        inventories: ["Digital Billboard 001", "Digital Billboard 002"],
+        sovPercentage: "10%",
+        createdAt: new Date("2025-01-06")
+      },
+      {
+        id: "2",
+        billboardType: "Classic",
+        inventories: ["Classic Billboard 101"],
+        sovPercentage: "5%",
+        createdAt: new Date("2025-01-05")
+      }
+    ]
+  });
+
   const [showPreview, setShowPreview] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   const updateBonusConfig = (type: 'sab' | 'gb', field: 'enabled' | 'name', value: boolean | string) => {
     setBonusConfig(prev => ({
@@ -121,6 +159,76 @@ export default function SellingTermsPage() {
         ? prev.rateCardType.filter(t => t !== type)
         : [...prev.rateCardType, type]
     }));
+  };
+
+  // SOV Configuration Helper Functions
+  const billboardTypes = ["Digital", "Classic", "Transit", "Retail", "Audio", "Street Furniture"];
+  const sovPercentages = ["2.5%", "5%", "10%", "20%", "25%", "30%", "40%", "50%"];
+  
+  const getInventoriesByType = (type: string) => {
+    const inventoryMap: Record<string, string[]> = {
+      "Digital": ["Digital Billboard 001", "Digital Billboard 002", "Digital Billboard 003", "Digital LED Screen 101", "Digital Display 201"],
+      "Classic": ["Classic Billboard 101", "Classic Billboard 102", "Classic Billboard 103", "Static Poster 301", "Traditional Board 401"],
+      "Transit": ["Transit Stop 001", "Transit Stop 002", "Bus Shelter 101", "Metro Station 201", "Airport Display 301"],
+      "Retail": ["Mall Display 001", "Shopping Center 101", "Store Window 201", "Retail Screen 301", "Point of Sale 401"],
+      "Audio": ["Radio Spot 001", "Audio Streaming 101", "Podcast Ad 201", "Store Audio 301", "Transit Audio 401"],
+      "Street Furniture": ["Bus Stop 001", "Bench Display 101", "Kiosk Screen 201", "Phone Booth 301", "Street Sign 401"]
+    };
+    return inventoryMap[type] || [];
+  };
+
+  const filteredInventories = getInventoriesByType(sovConfig.selectedBillboardType).filter(inventory =>
+    inventory.toLowerCase().includes(sovConfig.searchTerm.toLowerCase())
+  );
+
+  const toggleInventorySelection = (inventory: string) => {
+    setSOVConfig(prev => ({
+      ...prev,
+      selectedInventories: prev.selectedInventories.includes(inventory)
+        ? prev.selectedInventories.filter(i => i !== inventory)
+        : [...prev.selectedInventories, inventory]
+    }));
+  };
+
+  const handleSOVUpdate = () => {
+    if (sovConfig.selectedBillboardType && sovConfig.selectedInventories.length > 0 && sovConfig.selectedSOVPercentage) {
+      const newConfig = {
+        id: Date.now().toString(),
+        billboardType: sovConfig.selectedBillboardType,
+        inventories: [...sovConfig.selectedInventories],
+        sovPercentage: sovConfig.selectedSOVPercentage,
+        createdAt: new Date()
+      };
+      
+      setSOVConfig(prev => ({
+        ...prev,
+        configurations: [...prev.configurations, newConfig],
+        selectedBillboardType: "",
+        selectedInventories: [],
+        selectedSOVPercentage: "",
+        searchTerm: ""
+      }));
+      
+      setShowSuccessMessage(true);
+      setTimeout(() => setShowSuccessMessage(false), 3000);
+    }
+  };
+
+  const downloadSOVSummary = () => {
+    const csvContent = [
+      "Billboard Type,Inventories,SOV Percentage,Created Date",
+      ...sovConfig.configurations.map(config => 
+        `${config.billboardType},"${config.inventories.join(', ')}",${config.sovPercentage},${config.createdAt.toLocaleDateString()}`
+      )
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sov-configuration-summary.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
   };
 
   return (
@@ -172,6 +280,16 @@ export default function SellingTermsPage() {
               }`}
             >
               Proposal Configuration
+            </button>
+            <button
+              onClick={() => setActiveTab("sov-configuration")}
+              className={`px-6 py-3 text-sm font-medium border-b-2 ${
+                activeTab === "sov-configuration"
+                  ? "border-blue-600 text-blue-600 bg-blue-50"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              SOV Configuration
             </button>
             <button
               onClick={() => setActiveTab("bonus-workflow")}
@@ -522,6 +640,179 @@ export default function SellingTermsPage() {
                   custom_fees_created_with_negative_values_respected_but_expected_mapped_unit
                 </p>
               </div>
+            </div>
+          )}
+
+          {activeTab === "sov-configuration" && (
+            <div className="max-w-4xl space-y-6">
+              {/* Success Message */}
+              {showSuccessMessage && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-center space-x-3">
+                  <Check className="w-5 h-5 text-green-600" />
+                  <span className="text-green-800 font-medium">SOV Configuration updated successfully!</span>
+                </div>
+              )}
+
+              {/* SOV Configuration Form */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg text-gray-800">SOV Configuration</CardTitle>
+                  <p className="text-sm text-gray-600">Configure Share of Voice (SOV) percentages for different billboard types and inventories.</p>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="space-y-6">
+                    {/* Billboard Type Selection */}
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-gray-700">Select Billboard Type</Label>
+                      <Select value={sovConfig.selectedBillboardType} onValueChange={(value) => 
+                        setSOVConfig(prev => ({ ...prev, selectedBillboardType: value, selectedInventories: [], searchTerm: "" }))
+                      }>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Choose a billboard type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {billboardTypes.map((type) => (
+                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Inventory Selection */}
+                    {sovConfig.selectedBillboardType && (
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label className="text-sm font-medium text-gray-700">Select Inventories</Label>
+                          <div className="relative">
+                            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                            <Input
+                              placeholder="Search inventories..."
+                              value={sovConfig.searchTerm}
+                              onChange={(e) => setSOVConfig(prev => ({ ...prev, searchTerm: e.target.value }))}
+                              className="pl-10"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="border rounded-lg p-4 max-h-48 overflow-y-auto bg-gray-50">
+                          <div className="space-y-2">
+                            {filteredInventories.length > 0 ? (
+                              filteredInventories.map((inventory) => (
+                                <div key={inventory} className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={inventory}
+                                    checked={sovConfig.selectedInventories.includes(inventory)}
+                                    onCheckedChange={() => toggleInventorySelection(inventory)}
+                                  />
+                                  <Label htmlFor={inventory} className="text-sm cursor-pointer">
+                                    {inventory}
+                                  </Label>
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-sm text-gray-500">No inventories found</p>
+                            )}
+                          </div>
+                        </div>
+                        
+                        {sovConfig.selectedInventories.length > 0 && (
+                          <div className="text-sm text-blue-600">
+                            {sovConfig.selectedInventories.length} inventory(ies) selected
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* SOV Percentage Selection */}
+                    {sovConfig.selectedInventories.length > 0 && (
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium text-gray-700">Select SOV Percentage</Label>
+                        <Select value={sovConfig.selectedSOVPercentage} onValueChange={(value) => 
+                          setSOVConfig(prev => ({ ...prev, selectedSOVPercentage: value }))
+                        }>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Choose SOV percentage" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {sovPercentages.map((percentage) => (
+                              <SelectItem key={percentage} value={percentage}>{percentage}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="mt-6 flex justify-end">
+                    <Button 
+                      onClick={handleSOVUpdate}
+                      disabled={!sovConfig.selectedBillboardType || sovConfig.selectedInventories.length === 0 || !sovConfig.selectedSOVPercentage}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-8"
+                    >
+                      Update
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* SOV Configuration Summary */}
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-lg text-gray-800">SOV Configuration Summary</CardTitle>
+                    <p className="text-sm text-gray-600 mt-1">Overview of all billboard SOV configurations</p>
+                  </div>
+                  <Button 
+                    onClick={downloadSOVSummary}
+                    variant="outline"
+                    className="flex items-center space-x-2"
+                    disabled={sovConfig.configurations.length === 0}
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download</span>
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-6">
+                  {sovConfig.configurations.length > 0 ? (
+                    <div className="space-y-4">
+                      {/* Table Header */}
+                      <div className="grid grid-cols-4 gap-4 pb-2 border-b border-gray-200 font-medium text-sm text-gray-700">
+                        <div>Billboard Type</div>
+                        <div>Inventories</div>
+                        <div>SOV Percentage</div>
+                        <div>Created Date</div>
+                      </div>
+
+                      {/* Table Rows */}
+                      {sovConfig.configurations.map((config) => (
+                        <div key={config.id} className="grid grid-cols-4 gap-4 py-3 border-b border-gray-100 text-sm">
+                          <div className="font-medium text-gray-900">{config.billboardType}</div>
+                          <div className="text-gray-600">
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                              {config.inventories.length} inventories
+                            </span>
+                            <div className="mt-1 text-xs text-gray-500">
+                              {config.inventories.slice(0, 2).join(", ")}
+                              {config.inventories.length > 2 && ` +${config.inventories.length - 2} more`}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-sm bg-green-100 text-green-800 font-medium">
+                              {config.sovPercentage}
+                            </span>
+                          </div>
+                          <div className="text-gray-600">{config.createdAt.toLocaleDateString()}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-gray-500 text-lg">No SOV configurations yet</p>
+                      <p className="text-gray-400 text-sm mt-2">Configure your first SOV setting above</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           )}
 
