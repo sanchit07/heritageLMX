@@ -695,11 +695,11 @@ export default function FinalInvoicePage() {
                   
                   <div className="mt-4 p-4 bg-blue-50 rounded-lg">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-blue-800 font-medium">Parent Invoice Total:</span>
+                      <span className="text-blue-800 font-medium">Original Invoice Total:</span>
                       <span className="text-blue-900 font-bold">MYR {invoiceData.totals.grandTotal.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-sm mt-1">
-                      <span className="text-blue-700">Child Invoices Total:</span>
+                      <span className="text-blue-700">Split Invoices Total:</span>
                       <span className="text-blue-800 font-medium">MYR {childInvoices.reduce((total, child) => total + child.amount, 0).toLocaleString()}</span>
                     </div>
                   </div>

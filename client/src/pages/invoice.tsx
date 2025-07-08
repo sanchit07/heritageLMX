@@ -539,7 +539,7 @@ export default function InvoicePage() {
                           )}
                           {invoice.childInvoices && invoice.childInvoices.length > 0 && (
                             <Badge variant="outline" className="text-xs bg-green-100 text-green-800 border-green-200">
-                              Parent
+                              Original
                             </Badge>
                           )}
                         </div>
