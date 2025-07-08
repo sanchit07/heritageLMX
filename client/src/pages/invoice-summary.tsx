@@ -114,6 +114,10 @@ export default function InvoiceSummaryPage() {
   // Get selected campaigns from URL params or mock selection
   const selectedCampaignIds = ["CAM-002", "CAM-004", "CAM-006"]; // Mock selected campaigns
   const selectedCampaigns = mockCampaigns.filter(c => selectedCampaignIds.includes(c.id));
+  
+  // Invoice date management
+  const [dueDate, setDueDate] = useState<Date>(addDays(new Date(), 30));
+  const [paymentTerms, setPaymentTerms] = useState<string>("Net 30");
 
   const [customFees, setCustomFees] = useState<CustomFee[]>([
     {
@@ -138,6 +142,31 @@ export default function InvoiceSummaryPage() {
   const [invoiceSplits, setInvoiceSplits] = useState<InvoiceSplit[]>([]);
   const [savedSplits, setSavedSplits] = useState<InvoiceSplit[]>([]);
   const [baseInvoiceId] = useState("INV-202406-001");
+
+  // Calculate due date based on payment terms
+  const calculateDueDate = (createdDate: Date, terms: string) => {
+    switch (terms) {
+      case "Due on Receipt":
+        return createdDate;
+      case "Net 15":
+        return addDays(createdDate, 15);
+      case "Net 30":
+        return addDays(createdDate, 30);
+      case "Net 45":
+        return addDays(createdDate, 45);
+      case "Net 60":
+        return addDays(createdDate, 60);
+      default:
+        return addDays(createdDate, 30);
+    }
+  };
+
+  // Update due date when payment terms change
+  const handlePaymentTermsChange = (terms: string) => {
+    setPaymentTerms(terms);
+    const newDueDate = calculateDueDate(new Date(), terms);
+    setDueDate(newDueDate);
+  };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -362,6 +391,63 @@ export default function InvoiceSummaryPage() {
 
         <div className="flex-1 overflow-auto">
           <div className="p-6 space-y-6">
+            {/* Invoice Terms Section */}
+            <div className="bg-white rounded-lg border border-gray-200">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">Invoice Terms</h2>
+                <p className="text-sm text-gray-600 mt-1">Set payment terms and due date</p>
+              </div>
+              
+              <div className="p-6">
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">Payment Terms</Label>
+                    <Select value={paymentTerms} onValueChange={handlePaymentTermsChange}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Due on Receipt">Due on Receipt</SelectItem>
+                        <SelectItem value="Net 15">Net 15</SelectItem>
+                        <SelectItem value="Net 30">Net 30</SelectItem>
+                        <SelectItem value="Net 45">Net 45</SelectItem>
+                        <SelectItem value="Net 60">Net 60</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700">Due Date</Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-full mt-1 justify-start text-left font-normal"
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {dueDate ? format(dueDate, "MMM dd, yyyy") : "Pick a date"}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <CalendarComponent
+                          mode="single"
+                          selected={dueDate}
+                          onSelect={(date) => date && setDueDate(date)}
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+                
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                  <div className="text-sm text-blue-800">
+                    <strong>Current Terms:</strong> {paymentTerms} • <strong>Due Date:</strong> {format(dueDate, "MMM dd, yyyy")}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Campaign Details */}
             <div className="bg-white rounded-lg border border-gray-200">
               <div className="px-6 py-4 border-b border-gray-200">

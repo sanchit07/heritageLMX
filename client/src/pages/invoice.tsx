@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 
 interface Invoice {
   id: string;
-  status: "draft" | "finalised" | "sent" | "paid" | "overdue" | "cancelled" | "archived";
+  status: "draft" | "finalised" | "sent" | "paid" | "partially_paid" | "overdue" | "cancelled" | "archived";
   buyer: string;
   brand: string;
   createdBy: string;
@@ -27,9 +27,9 @@ interface Invoice {
   campaigns: number;
   totalAmount: number;
   campaignType: "traditional" | "programmatic" | "hybrid";
-  parentId?: string;
-  isChild?: boolean;
-  childInvoices?: string[];
+  originalId?: string;
+  isSplit?: boolean;
+  splitInvoices?: string[];
 }
 
 // Utility function to format dates as MMM DD, YYYY
@@ -71,12 +71,12 @@ const isInvoiceOverdue = (invoice: Invoice) => {
   return isAfter(today, dueDate);
 };
 
-// Mock data for invoices including parent-child relationships
+// Mock data for invoices including original-split relationships
 const mockInvoices: Invoice[] = [
-  // Parent invoice with splits
+  // Original invoice with splits
   {
     id: "INV-202406-001",
-    status: "draft",
+    status: "partially_paid",
     buyer: "Samsung Electronics",
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
@@ -86,12 +86,12 @@ const mockInvoices: Invoice[] = [
     campaigns: 3,
     totalAmount: 924870,
     campaignType: "programmatic",
-    childInvoices: ["INV-202406-001-A", "INV-202406-001-B", "INV-202406-001-C", "INV-202406-001-D", "INV-202406-001-E"]
+    splitInvoices: ["INV-202406-001-A", "INV-202406-001-B", "INV-202406-001-C", "INV-202406-001-D", "INV-202406-001-E"]
   },
-  // Child invoices
+  // Split invoices
   {
     id: "INV-202406-001-A",
-    status: "draft",
+    status: "paid",
     buyer: "Samsung Electronics",
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
@@ -101,23 +101,23 @@ const mockInvoices: Invoice[] = [
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
-    parentId: "INV-202406-001",
-    isChild: true
+    originalId: "INV-202406-001",
+    isSplit: true
   },
   {
     id: "INV-202406-001-B",
-    status: "draft",
+    status: "paid",
     buyer: "Samsung Electronics",
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
     createdDate: "2025-06-17",
-    dueDate: "2025-07-17",
+    dueDate: "2025-08-16",
     paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
-    parentId: "INV-202406-001",
-    isChild: true
+    originalId: "INV-202406-001",
+    isSplit: true
   },
   {
     id: "INV-202406-001-C",
@@ -126,13 +126,13 @@ const mockInvoices: Invoice[] = [
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
     createdDate: "2025-06-17",
-    dueDate: "2025-07-17",
+    dueDate: "2025-09-16",
     paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
-    parentId: "INV-202406-001",
-    isChild: true
+    originalId: "INV-202406-001",
+    isSplit: true
   },
   {
     id: "INV-202406-001-D",
@@ -146,8 +146,8 @@ const mockInvoices: Invoice[] = [
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
-    parentId: "INV-202406-001",
-    isChild: true
+    originalId: "INV-202406-001",
+    isSplit: true
   },
   {
     id: "INV-202406-001-E",
@@ -161,8 +161,8 @@ const mockInvoices: Invoice[] = [
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
-    parentId: "INV-202406-001",
-    isChild: true
+    originalId: "INV-202406-001",
+    isSplit: true
   },
   // Regular invoices
   {
@@ -256,7 +256,7 @@ export default function InvoicePage() {
     to: Date | undefined;
   }>({ from: undefined, to: undefined });
   const [showFilterPanel, setShowFilterPanel] = useState(false);
-  const [collapsedParents, setCollapsedParents] = useState<Set<string>>(new Set());
+  const [collapsedOriginals, setCollapsedOriginals] = useState<Set<string>>(new Set());
   const [showStatusDialog, setShowStatusDialog] = useState(false);
   const [selectedInvoiceForStatus, setSelectedInvoiceForStatus] = useState<Invoice | null>(null);
   const { toast } = useToast();
@@ -318,7 +318,7 @@ export default function InvoicePage() {
 
   // Apply collapse logic - hide child invoices when parent is collapsed
   const filteredInvoices = baseFilteredInvoices.filter(invoice => {
-    if (invoice.isChild && invoice.parentId && collapsedParents.has(invoice.parentId)) {
+    if (invoice.isSplit && invoice.originalId && collapsedOriginals.has(invoice.originalId)) {
       return false;
     }
     return true;
@@ -328,6 +328,8 @@ export default function InvoicePage() {
     switch (status) {
       case "paid":
         return "default";
+      case "partially_paid":
+        return "secondary";
       case "sent":
         return "secondary";
       case "finalised":
@@ -345,14 +347,14 @@ export default function InvoicePage() {
     }
   };
 
-  // Toggle collapse/expand for parent invoices
-  const toggleParentCollapse = (parentId: string) => {
-    setCollapsedParents(prev => {
+  // Toggle collapse/expand for original invoices
+  const toggleOriginalCollapse = (originalId: string) => {
+    setCollapsedOriginals(prev => {
       const newSet = new Set(prev);
-      if (newSet.has(parentId)) {
-        newSet.delete(parentId);
+      if (newSet.has(originalId)) {
+        newSet.delete(originalId);
       } else {
-        newSet.add(parentId);
+        newSet.add(originalId);
       }
       return newSet;
     });
@@ -592,18 +594,18 @@ export default function InvoicePage() {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {filteredInvoices.map((invoice) => (
-                    <tr key={invoice.id} className={`hover:bg-gray-50 ${invoice.isChild ? 'bg-blue-50/30' : ''}`}>
+                    <tr key={invoice.id} className={`hover:bg-gray-50 ${invoice.isSplit ? 'bg-blue-50/30' : ''}`}>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className={`flex items-center gap-2 ${invoice.isChild ? 'ml-6' : ''}`}>
-                          {invoice.isChild && (
+                        <div className={`flex items-center gap-2 ${invoice.isSplit ? 'ml-6' : ''}`}>
+                          {invoice.isSplit && (
                             <div className="w-4 h-4 border-l-2 border-b-2 border-gray-300 flex-shrink-0"></div>
                           )}
-                          {invoice.childInvoices && invoice.childInvoices.length > 0 && (
+                          {invoice.splitInvoices && invoice.splitInvoices.length > 0 && (
                             <button
-                              onClick={() => toggleParentCollapse(invoice.id)}
+                              onClick={() => toggleOriginalCollapse(invoice.id)}
                               className="w-5 h-5 flex items-center justify-center hover:bg-gray-100 rounded transition-colors"
                             >
-                              {collapsedParents.has(invoice.id) ? (
+                              {collapsedOriginals.has(invoice.id) ? (
                                 <FolderOpen className="w-4 h-4 text-gray-600" />
                               ) : (
                                 <Folder className="w-4 h-4 text-gray-600" />
@@ -612,13 +614,13 @@ export default function InvoicePage() {
                           )}
                           <div>
                             <div className="text-sm font-medium text-gray-900">{invoice.id}</div>
-                            {invoice.isChild && invoice.parentId && (
-                              <div className="text-xs text-blue-600">Split of {invoice.parentId}</div>
+                            {invoice.isSplit && invoice.originalId && (
+                              <div className="text-xs text-blue-600">Split of {invoice.originalId}</div>
                             )}
-                            {invoice.childInvoices && invoice.childInvoices.length > 0 && (
+                            {invoice.splitInvoices && invoice.splitInvoices.length > 0 && (
                               <div className="text-xs text-gray-500">
-                                {invoice.childInvoices.length} split invoices
-                                {collapsedParents.has(invoice.id) ? ' (collapsed)' : ' (expanded)'}
+                                {invoice.splitInvoices.length} split invoices
+                                {collapsedOriginals.has(invoice.id) ? ' (collapsed)' : ' (expanded)'}
                               </div>
                             )}
                           </div>
@@ -627,14 +629,14 @@ export default function InvoicePage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <Badge variant={getStatusBadgeVariant(invoice.status)}>
-                            {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
+                            {invoice.status === "partially_paid" ? "Partially Paid" : invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
                           </Badge>
-                          {invoice.isChild && (
+                          {invoice.isSplit && (
                             <Badge variant="outline" className="text-xs bg-blue-100 text-blue-800 border-blue-200">
                               Split
                             </Badge>
                           )}
-                          {invoice.childInvoices && invoice.childInvoices.length > 0 && (
+                          {invoice.splitInvoices && invoice.splitInvoices.length > 0 && (
                             <Badge variant="outline" className="text-xs bg-green-100 text-green-800 border-green-200">
                               Original
                             </Badge>
@@ -758,7 +760,7 @@ export default function InvoicePage() {
                     Status
                   </label>
                   <div className="space-y-2">
-                    {["draft", "sent", "paid", "overdue", "cancelled"].map((status) => (
+                    {["draft", "sent", "paid", "partially_paid", "overdue", "cancelled"].map((status) => (
                       <div key={status} className="flex items-center space-x-2">
                         <Checkbox
                           id={`status-${status}`}
@@ -772,7 +774,7 @@ export default function InvoicePage() {
                           }}
                         />
                         <Label htmlFor={`status-${status}`} className="text-sm capitalize">
-                          {status}
+                          {status === "partially_paid" ? "Partially Paid" : status}
                         </Label>
                       </div>
                     ))}
@@ -976,7 +978,7 @@ export default function InvoicePage() {
                   Select New Status
                 </label>
                 <div className="grid grid-cols-2 gap-2">
-                  {(["draft", "finalised", "sent", "paid", "overdue", "cancelled", "archived"] as Invoice['status'][]).map((status) => (
+                  {(["draft", "finalised", "sent", "paid", "partially_paid", "overdue", "cancelled", "archived"] as Invoice['status'][]).map((status) => (
                     <Button
                       key={status}
                       variant={selectedInvoiceForStatus.status === status ? "default" : "outline"}
@@ -985,7 +987,7 @@ export default function InvoicePage() {
                       onClick={() => updateInvoiceStatus(status)}
                       className="justify-start capitalize"
                     >
-                      {status}
+                      {status === "partially_paid" ? "Partially Paid" : status}
                     </Button>
                   ))}
                 </div>

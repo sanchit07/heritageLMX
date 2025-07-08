@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, Download, Eye, EyeOff, FileText, ChevronDown, ChevronRight, Clock, User, Edit3 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sidebar } from "@/components/sidebar";
 import { format } from "date-fns";
 import { Link } from "wouter";
@@ -561,14 +562,36 @@ export default function FinalInvoicePage() {
               </div>
 
               {/* Preview Toggle */}
-              <Button
-                variant="outline"
-                onClick={() => setShowPreview(!showPreview)}
-                className="flex items-center gap-2"
-              >
-                {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                {showPreview ? 'Hide Preview' : 'Show Preview'}
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <Eye className="w-4 h-4" />
+                    Preview Options
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={() => setShowPreview(!showPreview)}>
+                    {showPreview ? <EyeOff className="w-4 h-4 mr-2" /> : <Eye className="w-4 h-4 mr-2" />}
+                    {showPreview ? 'Hide Preview' : 'Show Original Invoice'}
+                  </DropdownMenuItem>
+                  {childInvoices.length > 0 && (
+                    <>
+                      <DropdownMenuSeparator />
+                      {childInvoices.map((child) => (
+                        <DropdownMenuItem key={child.id} onClick={() => {
+                          // Show preview for specific split invoice
+                          setShowPreview(true);
+                          // In a real implementation, you would set which invoice to preview
+                          alert(`Showing preview for ${child.id}`);
+                        }}>
+                          <FileText className="w-4 h-4 mr-2" />
+                          Preview {child.id}
+                        </DropdownMenuItem>
+                      ))}
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
 
             {/* Download PDF */}
@@ -621,12 +644,12 @@ export default function FinalInvoicePage() {
               </div>
             )}
 
-            {/* Child Invoices Management */}
+            {/* Split Invoices Management */}
             {childInvoices.length > 0 && !showPreview && (
               <div className="bg-white rounded-lg border border-gray-200 mb-6">
                 <div className="px-6 py-4 border-b border-gray-200">
-                  <h2 className="text-lg font-semibold text-gray-900">Child Invoices</h2>
-                  <p className="text-sm text-gray-600 mt-1">This invoice has been split into {childInvoices.length} child invoices</p>
+                  <h2 className="text-lg font-semibold text-gray-900">Split Invoices</h2>
+                  <p className="text-sm text-gray-600 mt-1">This invoice has been split into {childInvoices.length} split invoices</p>
                 </div>
                 
                 <div className="p-6">
@@ -637,7 +660,7 @@ export default function FinalInvoicePage() {
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
                               <div className="text-sm font-medium text-red-600">{child.id}</div>
-                              <div className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">Child Invoice</div>
+                              <div className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">Split Invoice</div>
                               <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(child.status)}`}>
                                 {child.status.charAt(0).toUpperCase() + child.status.slice(1)}
                               </span>
@@ -661,6 +684,7 @@ export default function FinalInvoicePage() {
                                   <SelectItem value="finalised">Finalised</SelectItem>
                                   <SelectItem value="sent">Sent</SelectItem>
                                   <SelectItem value="paid">Paid</SelectItem>
+                                  <SelectItem value="partially_paid">Partially Paid</SelectItem>
                                   <SelectItem value="overdue">Overdue</SelectItem>
                                   <SelectItem value="cancelled">Cancelled</SelectItem>
                                   <SelectItem value="archived">Archived</SelectItem>
