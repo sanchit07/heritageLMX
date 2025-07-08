@@ -263,6 +263,7 @@ export default function FinalInvoicePage() {
       case 'finalised': return 'bg-blue-100 text-blue-800';
       case 'sent': return 'bg-yellow-100 text-yellow-800';
       case 'paid': return 'bg-green-100 text-green-800';
+      case 'partially_paid': return 'bg-orange-100 text-orange-800';
       case 'overdue': return 'bg-red-100 text-red-800';
       case 'cancelled': return 'bg-red-100 text-red-800';
       case 'archived': return 'bg-gray-100 text-gray-600';
@@ -273,6 +274,13 @@ export default function FinalInvoicePage() {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return format(date, "MMM dd, yyyy");
+  };
+
+  const formatStatus = (status: string) => {
+    if (status === 'partially_paid') {
+      return 'Partially Paid';
+    }
+    return status.charAt(0).toUpperCase() + status.slice(1);
   };
 
   // Helper function to add change history entry
@@ -405,7 +413,7 @@ export default function FinalInvoicePage() {
             <p><span className="font-medium">Due Date:</span> {formatDate(invoiceData.dueDate)}</p>
             <div className="mt-2">
               <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoiceData.status)}`}>
-                {invoiceData.status.charAt(0).toUpperCase() + invoiceData.status.slice(1)}
+                {formatStatus(invoiceData.status)}
               </span>
             </div>
           </div>
@@ -524,7 +532,7 @@ export default function FinalInvoicePage() {
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-bold text-gray-900">Final Invoice</h1>
             <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(invoiceData.status)}`}>
-              {invoiceData.status.charAt(0).toUpperCase() + invoiceData.status.slice(1)}
+              {formatStatus(invoiceData.status)}
             </span>
           </div>
           <Link href="/invoice/summary">
@@ -554,6 +562,7 @@ export default function FinalInvoicePage() {
                     <SelectItem value="finalised">Finalised</SelectItem>
                     <SelectItem value="sent">Sent</SelectItem>
                     <SelectItem value="paid">Paid</SelectItem>
+                    <SelectItem value="partially_paid">Partially Paid</SelectItem>
                     <SelectItem value="overdue">Overdue</SelectItem>
                     <SelectItem value="cancelled">Cancelled</SelectItem>
                     <SelectItem value="archived">Archived</SelectItem>
