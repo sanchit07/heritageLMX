@@ -28,6 +28,7 @@ interface Campaign {
   dsp?: string;
   buyer?: string;
   agency?: string;
+  invoiceCount?: number; // Number of invoices this campaign has been included in
 }
 
 // Mock campaign data
@@ -45,7 +46,8 @@ const mockCampaigns: Campaign[] = [
     cpm: 15.5,
     cps: 0.85,
     buyer: "MediaCorp",
-    agency: "WPP Group"
+    agency: "WPP Group",
+    invoiceCount: 2
   },
   {
     id: "CAM-002", 
@@ -62,7 +64,8 @@ const mockCampaigns: Campaign[] = [
     cps: 0.92,
     dsp: "The Trade Desk",
     buyer: "GroupM",
-    agency: "Publicis"
+    agency: "Publicis",
+    invoiceCount: 1
   },
   {
     id: "CAM-003",
@@ -77,7 +80,8 @@ const mockCampaigns: Campaign[] = [
     cpm: 18.2,
     cps: 1.12,
     buyer: "Omnicom",
-    agency: "Havas"
+    agency: "Havas",
+    invoiceCount: 0
   },
   {
     id: "CAM-004",
@@ -94,7 +98,8 @@ const mockCampaigns: Campaign[] = [
     cps: 0.98,
     dsp: "Adobe Advertising Cloud",
     buyer: "Dentsu",
-    agency: "IPG"
+    agency: "IPG",
+    invoiceCount: 3
   },
   {
     id: "CAM-005",
@@ -109,7 +114,8 @@ const mockCampaigns: Campaign[] = [
     cpm: 22.1,
     cps: 1.45,
     buyer: "Zenith Media",
-    agency: "Ogilvy"
+    agency: "Ogilvy",
+    invoiceCount: 0
   },
   {
     id: "CAM-006",
@@ -126,7 +132,8 @@ const mockCampaigns: Campaign[] = [
     cps: 0.89,
     dsp: "Google DV360",
     buyer: "Mindshare",
-    agency: "GroupM"
+    agency: "GroupM",
+    invoiceCount: 1
   },
   {
     id: "CAM-007",
@@ -143,7 +150,8 @@ const mockCampaigns: Campaign[] = [
     cps: 0.67,
     dsp: "Amazon DSP",
     buyer: "Havas Media",
-    agency: "Havas"
+    agency: "Havas",
+    invoiceCount: 0
   },
   {
     id: "CAM-008",
@@ -160,7 +168,8 @@ const mockCampaigns: Campaign[] = [
     cps: 1.89,
     dsp: "Microsoft Advertising",
     buyer: "Wavemaker",
-    agency: "GroupM"
+    agency: "GroupM",
+    invoiceCount: 4
   }
 ];
 
@@ -512,8 +521,17 @@ export default function CreateInvoicePage() {
                         />
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">{campaign.name}</div>
-                        <div className="text-xs text-gray-500">{campaign.id}</div>
+                        <div className="flex items-center gap-2">
+                          <div>
+                            <div className="text-sm font-medium text-gray-900">{campaign.name}</div>
+                            <div className="text-xs text-gray-500">{campaign.id}</div>
+                          </div>
+                          {campaign.invoiceCount && campaign.invoiceCount > 0 && (
+                            <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-xs">
+                              {campaign.invoiceCount} invoice{campaign.invoiceCount > 1 ? 's' : ''}
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="text-sm text-gray-900 capitalize">{campaign.type}</span>
