@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Search, Filter, Plus, Calendar, X, CalendarIcon, MoreHorizontal, Trash2, Archive, History, Edit, Folder, FolderOpen, ChevronDown, ChevronRight, Settings } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
-import { format } from "date-fns";
+import { format, addDays, isAfter } from "date-fns";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
@@ -22,6 +22,8 @@ interface Invoice {
   brand: string;
   createdBy: string;
   createdDate: string;
+  dueDate: string;
+  paymentTerms: "Net 15" | "Net 30" | "Net 45" | "Net 60" | "Due on Receipt";
   campaigns: number;
   totalAmount: number;
   campaignType: "traditional" | "programmatic" | "hybrid";
@@ -40,6 +42,35 @@ const formatDate = (dateString: string) => {
   });
 };
 
+// Utility function to calculate due date based on payment terms
+const calculateDueDate = (createdDate: string, paymentTerms: Invoice['paymentTerms']) => {
+  const created = new Date(createdDate);
+  switch (paymentTerms) {
+    case "Due on Receipt":
+      return created;
+    case "Net 15":
+      return addDays(created, 15);
+    case "Net 30":
+      return addDays(created, 30);
+    case "Net 45":
+      return addDays(created, 45);
+    case "Net 60":
+      return addDays(created, 60);
+    default:
+      return addDays(created, 30);
+  }
+};
+
+// Utility function to check if invoice is overdue
+const isInvoiceOverdue = (invoice: Invoice) => {
+  if (invoice.status === "paid" || invoice.status === "cancelled" || invoice.status === "archived" || invoice.status === "draft") {
+    return false;
+  }
+  const dueDate = new Date(invoice.dueDate);
+  const today = new Date();
+  return isAfter(today, dueDate);
+};
+
 // Mock data for invoices including parent-child relationships
 const mockInvoices: Invoice[] = [
   // Parent invoice with splits
@@ -50,6 +81,8 @@ const mockInvoices: Invoice[] = [
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
     createdDate: "2025-06-17",
+    dueDate: "2025-07-17",
+    paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 924870,
     campaignType: "programmatic",
@@ -63,6 +96,8 @@ const mockInvoices: Invoice[] = [
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
     createdDate: "2025-06-17",
+    dueDate: "2025-07-17",
+    paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
@@ -76,6 +111,8 @@ const mockInvoices: Invoice[] = [
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
     createdDate: "2025-06-17",
+    dueDate: "2025-07-17",
+    paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
@@ -89,6 +126,8 @@ const mockInvoices: Invoice[] = [
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
     createdDate: "2025-06-17",
+    dueDate: "2025-07-17",
+    paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
@@ -101,7 +140,9 @@ const mockInvoices: Invoice[] = [
     buyer: "Samsung Electronics",
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
-    createdDate: "2025-06-17",
+    createdDate: "2024-12-01",
+    dueDate: "2024-12-31",
+    paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
@@ -115,6 +156,8 @@ const mockInvoices: Invoice[] = [
     brand: "Samsung",
     createdBy: "MediaWorks Admin",
     createdDate: "2025-06-17",
+    dueDate: "2025-07-17",
+    paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 184974,
     campaignType: "programmatic",
@@ -129,6 +172,8 @@ const mockInvoices: Invoice[] = [
     brand: "Nike Malaysia",
     createdBy: "John Smith",
     createdDate: "2024-01-15",
+    dueDate: "2024-02-14",
+    paymentTerms: "Net 30",
     campaigns: 3,
     totalAmount: 125000,
     campaignType: "traditional"
@@ -139,7 +184,9 @@ const mockInvoices: Invoice[] = [
     buyer: "XYZ Digital Solutions",
     brand: "Samsung Electronics",
     createdBy: "Sarah Johnson",
-    createdDate: "2024-01-20",
+    createdDate: "2024-11-20",
+    dueDate: "2024-12-20",
+    paymentTerms: "Net 30",
     campaigns: 2,
     totalAmount: 85000,
     campaignType: "programmatic"
@@ -151,17 +198,21 @@ const mockInvoices: Invoice[] = [
     brand: "McDonald's Malaysia",
     createdBy: "Mike Chen",
     createdDate: "2024-01-25",
+    dueDate: "2024-02-24",
+    paymentTerms: "Net 30",
     campaigns: 5,
     totalAmount: 200000,
     campaignType: "hybrid"
   },
   {
     id: "INV-2024-004",
-    status: "overdue",
+    status: "sent",
     buyer: "Creative Agency Ltd",
     brand: "Coca-Cola Malaysia",
     createdBy: "Lisa Wong",
-    createdDate: "2024-01-10",
+    createdDate: "2024-11-10",
+    dueDate: "2024-11-25",
+    paymentTerms: "Net 15",
     campaigns: 1,
     totalAmount: 45000,
     campaignType: "traditional"
@@ -173,6 +224,8 @@ const mockInvoices: Invoice[] = [
     brand: "Toyota Malaysia",
     createdBy: "David Lee",
     createdDate: "2024-01-30",
+    dueDate: "2024-02-29",
+    paymentTerms: "Net 30",
     campaigns: 4,
     totalAmount: 150000,
     campaignType: "programmatic"
@@ -184,6 +237,8 @@ const mockInvoices: Invoice[] = [
     brand: "Pepsi Malaysia",
     createdBy: "Anna Rodriguez",
     createdDate: "2024-02-01",
+    dueDate: "2024-03-02",
+    paymentTerms: "Net 30",
     campaigns: 2,
     totalAmount: 75000,
     campaignType: "traditional"
@@ -206,12 +261,20 @@ export default function InvoicePage() {
   const [selectedInvoiceForStatus, setSelectedInvoiceForStatus] = useState<Invoice | null>(null);
   const { toast } = useToast();
 
+  // Apply automatic overdue detection to invoices with "sent" or "finalised" status
+  const invoicesWithOverdueCheck = mockInvoices.map(invoice => {
+    if (isInvoiceOverdue(invoice) && (invoice.status === "sent" || invoice.status === "finalised")) {
+      return { ...invoice, status: "overdue" as const };
+    }
+    return invoice;
+  });
+
   // Get unique values for filter options
-  const uniqueBrands = Array.from(new Set(mockInvoices.map(invoice => invoice.brand)));
-  const uniqueCampaignTypes = Array.from(new Set(mockInvoices.map(invoice => invoice.campaignType)));
+  const uniqueBrands = Array.from(new Set(invoicesWithOverdueCheck.map(invoice => invoice.brand)));
+  const uniqueCampaignTypes = Array.from(new Set(invoicesWithOverdueCheck.map(invoice => invoice.campaignType)));
 
   // Filter invoices based on search and filters, then apply collapse logic
-  const baseFilteredInvoices = mockInvoices.filter(invoice => {
+  const baseFilteredInvoices = invoicesWithOverdueCheck.filter(invoice => {
     const matchesSearch = 
       invoice.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       invoice.buyer.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -514,6 +577,9 @@ export default function InvoicePage() {
                       Created By
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Due Date
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Campaigns
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -584,6 +650,13 @@ export default function InvoicePage() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">{invoice.createdBy}</div>
                         <div className="text-xs text-gray-500">{formatDate(invoice.createdDate)}</div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-900">{formatDate(invoice.dueDate)}</div>
+                        <div className="text-xs text-gray-500">{invoice.paymentTerms}</div>
+                        {isInvoiceOverdue(invoice) && (invoice.status === "sent" || invoice.status === "finalised") && (
+                          <div className="text-xs text-red-600 font-medium">⚠️ Overdue</div>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">{invoice.campaigns}</div>
@@ -888,6 +961,14 @@ export default function InvoicePage() {
                 <div className="text-sm text-gray-600">
                   Amount: MYR {selectedInvoiceForStatus.totalAmount.toLocaleString()}
                 </div>
+                <div className="text-sm text-gray-600">
+                  Due Date: {formatDate(selectedInvoiceForStatus.dueDate)} ({selectedInvoiceForStatus.paymentTerms})
+                </div>
+                {isInvoiceOverdue(selectedInvoiceForStatus) && (
+                  <div className="text-sm text-red-600 font-medium">
+                    ⚠️ This invoice is overdue
+                  </div>
+                )}
               </div>
 
               <div className="space-y-3">
