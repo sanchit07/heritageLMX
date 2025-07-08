@@ -6,12 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Search, Filter, Plus, Calendar, X, CalendarIcon, MoreHorizontal, Trash2, Archive, History, Edit, Folder, FolderOpen, ChevronDown, ChevronRight } from "lucide-react";
+import { Search, Filter, Plus, Calendar, X, CalendarIcon, MoreHorizontal, Trash2, Archive, History, Edit, Folder, FolderOpen, ChevronDown, ChevronRight, Settings } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { format } from "date-fns";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 interface Invoice {
   id: string;
@@ -200,6 +202,9 @@ export default function InvoicePage() {
   }>({ from: undefined, to: undefined });
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [collapsedParents, setCollapsedParents] = useState<Set<string>>(new Set());
+  const [showStatusDialog, setShowStatusDialog] = useState(false);
+  const [selectedInvoiceForStatus, setSelectedInvoiceForStatus] = useState<Invoice | null>(null);
+  const { toast } = useToast();
 
   // Get unique values for filter options
   const uniqueBrands = Array.from(new Set(mockInvoices.map(invoice => invoice.brand)));
@@ -322,6 +327,32 @@ export default function InvoicePage() {
   const handleEditInvoice = (invoiceId: string) => {
     // Navigate to invoice summary page for editing
     window.location.href = `/invoice/summary?id=${invoiceId}`;
+  };
+
+  const handleChangeStatus = (invoice: Invoice) => {
+    setSelectedInvoiceForStatus(invoice);
+    setShowStatusDialog(true);
+  };
+
+  const updateInvoiceStatus = (newStatus: Invoice['status']) => {
+    if (selectedInvoiceForStatus) {
+      const invoiceIndex = mockInvoices.findIndex(inv => inv.id === selectedInvoiceForStatus.id);
+      if (invoiceIndex !== -1) {
+        const oldStatus = mockInvoices[invoiceIndex].status;
+        mockInvoices[invoiceIndex].status = newStatus;
+        
+        toast({
+          title: "Status Updated",
+          description: `Invoice ${selectedInvoiceForStatus.id} status changed from ${oldStatus} to ${newStatus}`,
+        });
+        
+        setShowStatusDialog(false);
+        setSelectedInvoiceForStatus(null);
+        
+        // Force re-render by updating the search term (triggers filter recalculation)
+        setSearchTerm(prev => prev);
+      }
+    }
   };
 
   return (
@@ -578,6 +609,14 @@ export default function InvoicePage() {
                               Edit Invoice
                             </DropdownMenuItem>
                             <DropdownMenuItem
+                              onClick={() => handleChangeStatus(invoice)}
+                              className="flex items-center gap-2"
+                            >
+                              <Settings className="h-4 w-4" />
+                              Change Status
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
                               onClick={() => handleViewHistory(invoice.id)}
                               className="flex items-center gap-2"
                             >
@@ -824,6 +863,65 @@ export default function InvoicePage() {
           </div>
         </div>
       )}
+
+      {/* Status Change Dialog */}
+      <Dialog open={showStatusDialog} onOpenChange={setShowStatusDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Change Invoice Status</DialogTitle>
+          </DialogHeader>
+          
+          {selectedInvoiceForStatus && (
+            <div className="space-y-4">
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <div className="text-sm font-medium text-gray-900">
+                  Invoice: {selectedInvoiceForStatus.id}
+                </div>
+                <div className="text-sm text-gray-600 mt-1">
+                  Current Status: <Badge variant={getStatusBadgeVariant(selectedInvoiceForStatus.status)} className="ml-1 capitalize">
+                    {selectedInvoiceForStatus.status}
+                  </Badge>
+                </div>
+                <div className="text-sm text-gray-600">
+                  Buyer: {selectedInvoiceForStatus.buyer}
+                </div>
+                <div className="text-sm text-gray-600">
+                  Amount: MYR {selectedInvoiceForStatus.totalAmount.toLocaleString()}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-700">
+                  Select New Status
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["draft", "finalised", "sent", "paid", "overdue", "cancelled", "archived"] as Invoice['status'][]).map((status) => (
+                    <Button
+                      key={status}
+                      variant={selectedInvoiceForStatus.status === status ? "default" : "outline"}
+                      size="sm"
+                      disabled={selectedInvoiceForStatus.status === status}
+                      onClick={() => updateInvoiceStatus(status)}
+                      className="justify-start capitalize"
+                    >
+                      {status}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowStatusDialog(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
