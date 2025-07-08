@@ -17,6 +17,7 @@ interface Campaign {
   name: string;
   type: "traditional" | "programmatic";
   dealType?: "Programmatic Guaranteed" | "Preferred Deal" | "Private Auction" | "Evergreen PMP" | "Open Auction";
+  company: string;
   brand: string;
   startDate: string;
   endDate: string;
@@ -37,6 +38,7 @@ const mockCampaigns: Campaign[] = [
     id: "CAM-001",
     name: "Summer Fashion Campaign",
     type: "traditional",
+    company: "Nike Inc.",
     brand: "Nike",
     startDate: "2025-06-01",
     endDate: "2025-08-31",
@@ -54,6 +56,7 @@ const mockCampaigns: Campaign[] = [
     name: "Tech Product Launch",
     type: "programmatic",
     dealType: "Programmatic Guaranteed",
+    company: "Samsung Electronics",
     brand: "Samsung",
     startDate: "2025-05-15",
     endDate: "2025-07-15",
@@ -71,6 +74,7 @@ const mockCampaigns: Campaign[] = [
     id: "CAM-003",
     name: "Holiday Shopping Drive",
     type: "traditional",
+    company: "The Coca-Cola Company",
     brand: "Coca-Cola",
     startDate: "2025-11-01",
     endDate: "2025-12-31",
@@ -88,6 +92,7 @@ const mockCampaigns: Campaign[] = [
     name: "Spring Automotive Show",
     type: "programmatic",
     dealType: "Private Auction",
+    company: "Toyota Motor Corporation",
     brand: "Toyota",
     startDate: "2025-03-01",
     endDate: "2025-05-31",
@@ -105,6 +110,7 @@ const mockCampaigns: Campaign[] = [
     id: "CAM-005",
     name: "Back to School Campaign",
     type: "traditional",
+    company: "Apple Inc.",
     brand: "Apple",
     startDate: "2025-08-01",
     endDate: "2025-09-30",
@@ -122,6 +128,7 @@ const mockCampaigns: Campaign[] = [
     name: "Gaming Console Launch",
     type: "programmatic",
     dealType: "Preferred Deal",
+    company: "Sony Corporation",
     brand: "Sony",
     startDate: "2025-04-01",
     endDate: "2025-06-30",
@@ -140,6 +147,7 @@ const mockCampaigns: Campaign[] = [
     name: "Energy Drink Promotion",
     type: "programmatic", 
     dealType: "Open Auction",
+    company: "Red Bull GmbH",
     brand: "Red Bull",
     startDate: "2025-07-01",
     endDate: "2025-09-15",
@@ -158,6 +166,7 @@ const mockCampaigns: Campaign[] = [
     name: "Luxury Watch Campaign",
     type: "programmatic",
     dealType: "Evergreen PMP",
+    company: "Rolex SA",
     brand: "Rolex",
     startDate: "2025-01-01",
     endDate: "2025-12-31",
@@ -180,6 +189,7 @@ export default function CreateInvoicePage() {
   const [showModifyTable, setShowModifyTable] = useState(false);
 
   // Filter states
+  const [companyFilter, setCompanyFilter] = useState<string[]>([]);
   const [typeFilter, setTypeFilter] = useState<string[]>([]);
   const [dealTypeFilter, setDealTypeFilter] = useState<string[]>([]);
   const [dspFilter, setDspFilter] = useState<string[]>([]);
@@ -203,6 +213,7 @@ export default function CreateInvoicePage() {
   });
 
   // Get unique values for filters
+  const uniqueCompanies = Array.from(new Set(mockCampaigns.map(c => c.company)));
   const uniqueTypes = Array.from(new Set(mockCampaigns.map(c => c.type)));
   const uniqueDealTypes = Array.from(new Set(mockCampaigns.map(c => c.dealType).filter(Boolean))) as string[];
   const uniqueDsps = Array.from(new Set(mockCampaigns.map(c => c.dsp).filter(Boolean))) as string[];
@@ -215,8 +226,10 @@ export default function CreateInvoicePage() {
     const matchesSearch = 
       campaign.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       campaign.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      campaign.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
       campaign.id.toLowerCase().includes(searchTerm.toLowerCase());
 
+    const matchesCompany = companyFilter.length === 0 || companyFilter.includes(campaign.company);
     const matchesType = typeFilter.length === 0 || typeFilter.includes(campaign.type);
     const matchesDealType = dealTypeFilter.length === 0 || (campaign.dealType && dealTypeFilter.includes(campaign.dealType));
     const matchesDsp = dspFilter.length === 0 || (campaign.dsp && dspFilter.includes(campaign.dsp));
@@ -233,7 +246,7 @@ export default function CreateInvoicePage() {
                    (campaignEnd >= customDateRange.from && campaignEnd <= customDateRange.to);
     }
 
-    return matchesSearch && matchesType && matchesDealType && matchesDsp && matchesBuyer && matchesBrand && matchesAgency && matchesDate;
+    return matchesSearch && matchesCompany && matchesType && matchesDealType && matchesDsp && matchesBuyer && matchesBrand && matchesAgency && matchesDate;
   });
 
   const handleCampaignSelect = (campaignId: string) => {
@@ -273,6 +286,7 @@ export default function CreateInvoicePage() {
   };
 
   const clearAllFilters = () => {
+    setCompanyFilter([]);
     setTypeFilter([]);
     setDealTypeFilter([]);
     setDspFilter([]);
@@ -610,7 +624,8 @@ export default function CreateInvoicePage() {
         <div className="fixed inset-0 z-50 bg-black bg-opacity-50">
           <div className="absolute right-0 top-0 h-full w-80 bg-white shadow-xl">
             <div className="flex flex-col h-full">
-              <div className="flex items-center justify-between p-4 border-b">
+              {/* Fixed Header */}
+              <div className="flex items-center justify-between p-4 border-b bg-white sticky top-0 z-10">
                 <h2 className="text-lg font-semibold">Filter Campaigns</h2>
                 <Button 
                   variant="ghost" 
@@ -621,7 +636,17 @@ export default function CreateInvoicePage() {
                 </Button>
               </div>
               
+              {/* Scrollable Content */}
               <div className="flex-1 p-4 space-y-4 overflow-y-auto">
+                {/* Company Filter */}
+                <MultiSelectDropdown
+                  label="Company"
+                  options={uniqueCompanies}
+                  selectedValues={companyFilter}
+                  onSelectionChange={setCompanyFilter}
+                  placeholder="Select companies..."
+                />
+
                 {/* Campaign Type Filter */}
                 <MultiSelectDropdown
                   label="Campaign Type"
@@ -738,7 +763,8 @@ export default function CreateInvoicePage() {
                 </div>
               </div>
 
-              <div className="border-t p-4 flex justify-between gap-3">
+              {/* Fixed Footer */}
+              <div className="border-t p-4 flex justify-between gap-3 bg-white sticky bottom-0 z-10">
                 <Button variant="outline" onClick={clearAllFilters} className="flex-1">
                   Clear All
                 </Button>
