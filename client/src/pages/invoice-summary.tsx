@@ -47,6 +47,8 @@ interface InvoiceSplit {
   endDate: Date;
   amount: number;
   notes: string;
+  dueDate: Date;
+  paymentTerms: string;
 }
 
 // Mock campaign data - same as create-invoice
@@ -213,7 +215,9 @@ export default function InvoiceSummaryPage() {
         startDate: currentDate,
         endDate: endDate,
         amount: 0,
-        notes: `Monthly invoice for ${format(currentDate, "MMMM yyyy")}`
+        notes: `Monthly invoice for ${format(currentDate, "MMMM yyyy")}`,
+        dueDate: addDays(endDate, 30), // Default to 30 days after end date
+        paymentTerms: "Net 30"
       };
       
       splits.push(split);
@@ -251,7 +255,9 @@ export default function InvoiceSummaryPage() {
         startDate: new Date(currentDate),
         endDate: endDate,
         amount: 0, // Will be calculated below
-        notes: `28-day period ${splitIndex + 1}: ${format(currentDate, 'MMM dd')} - ${format(endDate, 'MMM dd, yyyy')}`
+        notes: `28-day period ${splitIndex + 1}: ${format(currentDate, 'MMM dd')} - ${format(endDate, 'MMM dd, yyyy')}`,
+        dueDate: addDays(endDate, 30), // Default to 30 days after end date
+        paymentTerms: "Net 30"
       };
       
       splits.push(split);
@@ -278,7 +284,9 @@ export default function InvoiceSummaryPage() {
       startDate: new Date(),
       endDate: new Date(),
       amount: 0,
-      notes: ''
+      notes: '',
+      dueDate: addDays(new Date(), 30), // Default to 30 days from today
+      paymentTerms: "Net 30"
     };
     setInvoiceSplits([...invoiceSplits, newSplit]);
   };
@@ -914,6 +922,48 @@ export default function InvoiceSummaryPage() {
                           />
                         </div>
 
+                        {/* Due Date and Payment Terms */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs">Due Date</Label>
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button variant="outline" className="w-full justify-start text-left font-normal text-xs">
+                                  <CalendarIcon className="mr-2 h-3 w-3" />
+                                  {split.dueDate ? format(split.dueDate, "MMM dd, yyyy") : "Select date"}
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-auto p-0">
+                                <CalendarComponent
+                                  mode="single"
+                                  selected={split.dueDate || undefined}
+                                  onSelect={(date) => date && updateSplit(split.id, 'dueDate', date)}
+                                  initialFocus
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          </div>
+                          
+                          <div>
+                            <Label className="text-xs">Payment Terms</Label>
+                            <Select 
+                              value={split.paymentTerms || "Net 30"} 
+                              onValueChange={(value) => updateSplit(split.id, 'paymentTerms', value)}
+                            >
+                              <SelectTrigger className="w-full text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Due on Receipt">Due on Receipt</SelectItem>
+                                <SelectItem value="Net 15">Net 15</SelectItem>
+                                <SelectItem value="Net 30">Net 30</SelectItem>
+                                <SelectItem value="Net 45">Net 45</SelectItem>
+                                <SelectItem value="Net 60">Net 60</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+
                         {/* Notes */}
                         <div>
                           <Label className="text-xs">Notes</Label>
@@ -970,6 +1020,11 @@ export default function InvoiceSummaryPage() {
                             <div className="text-xs text-gray-500">
                               {format(split.startDate, "MMM dd")} - {format(split.endDate, "MMM dd, yyyy")}
                             </div>
+                            {split.dueDate && (
+                              <div className="text-xs text-blue-600">
+                                Due: {format(split.dueDate, "MMM dd, yyyy")} ({split.paymentTerms || "Net 30"})
+                              </div>
+                            )}
                           </div>
                           <div className="font-medium">MYR {split.amount.toLocaleString()}</div>
                         </div>
