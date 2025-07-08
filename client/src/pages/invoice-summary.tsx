@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { ArrowLeft, Plus, Trash2, FileText, Split, CalendarIcon, X } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, FileText, Split, CalendarIcon, X, Edit } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { format, addMonths, startOfMonth, endOfMonth, addDays } from "date-fns";
 import { Link, useLocation } from "wouter";
@@ -362,10 +362,10 @@ export default function InvoiceSummaryPage() {
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-bold text-gray-900">Invoice Summary</h1>
           </div>
-          <Link href="/invoice/create">
+          <Link href="/invoice">
             <Button variant="outline" className="flex items-center gap-2">
               <ArrowLeft className="w-4 h-4" />
-              Back to Campaign Selection
+              Back to Invoices
             </Button>
           </Link>
         </div>
@@ -458,8 +458,17 @@ export default function InvoiceSummaryPage() {
 
             {/* Campaign Details */}
             <div className="bg-white rounded-lg border border-gray-200">
-              <div className="px-6 py-4 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Campaign Breakdown</h2>
+              <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900">Campaign Breakdown</h2>
+                  <p className="text-sm text-gray-600 mt-1">{selectedCampaigns.length} campaigns selected</p>
+                </div>
+                <Link href="/invoice/create">
+                  <Button variant="outline" size="sm" className="flex items-center gap-2">
+                    <Edit className="w-4 h-4" />
+                    Edit Selection
+                  </Button>
+                </Link>
               </div>
               
               <div className="overflow-x-auto">
