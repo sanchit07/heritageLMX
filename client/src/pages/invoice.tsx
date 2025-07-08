@@ -516,11 +516,11 @@ export default function InvoicePage() {
                           <div>
                             <div className="text-sm font-medium text-gray-900">{invoice.id}</div>
                             {invoice.isChild && invoice.parentId && (
-                              <div className="text-xs text-blue-600">Child of {invoice.parentId}</div>
+                              <div className="text-xs text-blue-600">Split of {invoice.parentId}</div>
                             )}
                             {invoice.childInvoices && invoice.childInvoices.length > 0 && (
                               <div className="text-xs text-gray-500">
-                                {invoice.childInvoices.length} child invoices
+                                {invoice.childInvoices.length} split invoices
                                 {collapsedParents.has(invoice.id) ? ' (collapsed)' : ' (expanded)'}
                               </div>
                             )}
@@ -534,7 +534,7 @@ export default function InvoicePage() {
                           </Badge>
                           {invoice.isChild && (
                             <Badge variant="outline" className="text-xs bg-blue-100 text-blue-800 border-blue-200">
-                              Child
+                              Split
                             </Badge>
                           )}
                           {invoice.childInvoices && invoice.childInvoices.length > 0 && (

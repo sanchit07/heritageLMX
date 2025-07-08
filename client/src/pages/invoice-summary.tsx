@@ -636,7 +636,7 @@ export default function InvoiceSummaryPage() {
                       <span className="text-blue-900 font-bold">MYR {grandTotal.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-sm mt-1">
-                      <span className="text-blue-700">Child Invoices Total:</span>
+                      <span className="text-blue-700">Split Invoices Total:</span>
                       <span className="text-blue-800 font-medium">MYR {savedSplits.reduce((total, split) => total + split.amount, 0).toLocaleString()}</span>
                     </div>
                   </div>

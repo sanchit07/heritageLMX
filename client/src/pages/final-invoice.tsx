@@ -316,10 +316,10 @@ export default function FinalInvoicePage() {
       ));
       addChangeHistoryEntry(
         'updated',
-        'child_invoice_status',
+        'split_invoice_status',
         `${childId}: ${oldStatus.charAt(0).toUpperCase() + oldStatus.slice(1)}`,
         `${childId}: ${status.charAt(0).toUpperCase() + status.slice(1)}`,
-        `Child invoice ${childId} status changed from ${oldStatus.charAt(0).toUpperCase() + oldStatus.slice(1)} to ${status.charAt(0).toUpperCase() + status.slice(1)}`
+        `Split invoice ${childId} status changed from ${oldStatus.charAt(0).toUpperCase() + oldStatus.slice(1)} to ${status.charAt(0).toUpperCase() + status.slice(1)}`
       );
     }
   };
@@ -671,9 +671,9 @@ export default function FinalInvoicePage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => {
-                                  // Simulate PDF download for child invoice
+                                  // Simulate PDF download for split invoice
                                   const element = document.createElement('a');
-                                  const content = `Child Invoice ${child.id} - ${invoiceData.clientInfo.name}`;
+                                  const content = `Split Invoice ${child.id} - ${invoiceData.clientInfo.name}`;
                                   const file = new Blob([content], { type: 'text/plain' });
                                   element.href = URL.createObjectURL(file);
                                   element.download = `${child.id}_${invoiceData.clientInfo.name.replace(/\s+/g, '_')}.pdf`;
