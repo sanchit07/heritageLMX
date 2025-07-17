@@ -1,0 +1,417 @@
+/* Invoice Feature Styles */
+
+/* Status Badge Colors */
+.status-draft {
+  @apply bg-gray-100 text-gray-800;
+}
+
+.status-finalised {
+  @apply bg-blue-100 text-blue-800;
+}
+
+.status-sent {
+  @apply bg-yellow-100 text-yellow-800;
+}
+
+.status-paid {
+  @apply bg-green-100 text-green-800;
+}
+
+.status-partially-paid {
+  @apply bg-orange-100 text-orange-800;
+}
+
+.status-overdue {
+  @apply bg-red-100 text-red-800;
+}
+
+.status-cancelled {
+  @apply bg-red-100 text-red-800;
+}
+
+.status-archived {
+  @apply bg-gray-100 text-gray-600;
+}
+
+/* Invoice Table Styles */
+.invoice-table {
+  @apply w-full border-collapse;
+}
+
+.invoice-table th {
+  @apply border-b border-gray-200 bg-gray-50 px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider;
+}
+
+.invoice-table td {
+  @apply border-b border-gray-200 px-6 py-4 whitespace-nowrap text-sm;
+}
+
+.invoice-table tbody tr:hover {
+  @apply bg-gray-50;
+}
+
+/* Split Invoice Relationships */
+.split-invoice-connector {
+  position: relative;
+}
+
+.split-invoice-connector::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  width: 15px;
+  height: 1px;
+  background-color: #d1d5db;
+}
+
+.split-invoice-connector::after {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background-color: #d1d5db;
+}
+
+.split-invoice-connector:last-child::after {
+  height: 50%;
+}
+
+/* Filter Panel Animations */
+.filter-panel-enter {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.filter-panel-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 300ms, transform 300ms;
+}
+
+.filter-panel-exit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.filter-panel-exit-active {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 300ms, transform 300ms;
+}
+
+/* Invoice Preview Styles */
+.invoice-preview {
+  @apply bg-white border border-gray-200 rounded-lg shadow-sm;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.5;
+}
+
+.invoice-header {
+  @apply border-b border-gray-200 p-6;
+}
+
+.invoice-logo {
+  @apply text-2xl font-bold text-red-600;
+}
+
+.invoice-details {
+  @apply grid grid-cols-2 gap-6 p-6;
+}
+
+.invoice-table-container {
+  @apply overflow-x-auto;
+}
+
+.invoice-items-table {
+  @apply w-full border-collapse;
+}
+
+.invoice-items-table th {
+  @apply border-b-2 border-gray-300 py-3 px-4 text-left text-sm font-semibold text-gray-700;
+}
+
+.invoice-items-table td {
+  @apply border-b border-gray-200 py-3 px-4 text-sm;
+}
+
+.invoice-totals {
+  @apply border-t border-gray-200 p-6;
+}
+
+.invoice-total-line {
+  @apply flex justify-between items-center py-2;
+}
+
+.invoice-total-line.grand-total {
+  @apply border-t border-gray-300 pt-4 mt-2 text-lg font-bold;
+}
+
+/* Split Invoice Panel */
+.split-panel {
+  @apply fixed inset-0 z-50 bg-black bg-opacity-50;
+}
+
+.split-panel-content {
+  @apply absolute right-0 top-0 h-full w-96 bg-white shadow-xl;
+}
+
+.split-panel-header {
+  @apply flex items-center justify-between p-4 border-b;
+}
+
+.split-panel-body {
+  @apply flex-1 p-4 space-y-6 overflow-y-auto;
+}
+
+.split-panel-footer {
+  @apply border-t p-4 flex justify-between gap-3;
+}
+
+/* Split Item Styles */
+.split-item {
+  @apply border rounded-lg p-4 space-y-3;
+}
+
+.split-item-header {
+  @apply flex items-center justify-between;
+}
+
+.split-item-id {
+  @apply text-sm font-medium text-red-600;
+}
+
+.split-item-controls {
+  @apply grid grid-cols-2 gap-3;
+}
+
+.split-item-notes {
+  @apply w-full;
+}
+
+/* Custom Fee Styles */
+.custom-fee-row {
+  @apply grid grid-cols-12 gap-4 items-end;
+}
+
+.custom-fee-name {
+  @apply col-span-3;
+}
+
+.custom-fee-type {
+  @apply col-span-2;
+}
+
+.custom-fee-value {
+  @apply col-span-2;
+}
+
+.custom-fee-applies-to {
+  @apply col-span-3;
+}
+
+.custom-fee-amount {
+  @apply col-span-1;
+}
+
+.custom-fee-actions {
+  @apply col-span-1;
+}
+
+/* Status Change Modal */
+.status-change-modal {
+  @apply max-w-md mx-auto;
+}
+
+.status-option {
+  @apply flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer;
+}
+
+.status-option.selected {
+  @apply bg-blue-50 border border-blue-200;
+}
+
+.status-option.disabled {
+  @apply opacity-50 cursor-not-allowed hover:bg-transparent;
+}
+
+/* Change History Timeline */
+.change-history-timeline {
+  @apply space-y-4;
+}
+
+.change-history-item {
+  @apply flex items-start space-x-3;
+}
+
+.change-history-icon {
+  @apply flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white text-xs;
+}
+
+.change-history-icon.created {
+  @apply bg-green-500;
+}
+
+.change-history-icon.updated {
+  @apply bg-blue-500;
+}
+
+.change-history-icon.deleted {
+  @apply bg-red-500;
+}
+
+.change-history-icon.status-changed {
+  @apply bg-yellow-500;
+}
+
+.change-history-content {
+  @apply flex-1 min-w-0;
+}
+
+.change-history-time {
+  @apply text-xs text-gray-500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .split-panel-content {
+    @apply w-full;
+  }
+  
+  .invoice-details {
+    @apply grid-cols-1;
+  }
+  
+  .custom-fee-row {
+    @apply grid-cols-1 gap-2;
+  }
+  
+  .custom-fee-name,
+  .custom-fee-type,
+  .custom-fee-value,
+  .custom-fee-applies-to,
+  .custom-fee-amount,
+  .custom-fee-actions {
+    @apply col-span-1;
+  }
+}
+
+/* Loading States */
+.loading-skeleton {
+  @apply animate-pulse bg-gray-200 rounded;
+}
+
+.loading-table-row {
+  @apply space-y-3;
+}
+
+.loading-table-cell {
+  @apply h-4 bg-gray-200 rounded;
+}
+
+/* Success/Error States */
+.success-message {
+  @apply bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg;
+}
+
+.error-message {
+  @apply bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg;
+}
+
+.warning-message {
+  @apply bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg;
+}
+
+.info-message {
+  @apply bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-lg;
+}
+
+/* Button Variants */
+.btn-danger {
+  @apply bg-red-600 hover:bg-red-700 text-white;
+}
+
+.btn-success {
+  @apply bg-green-600 hover:bg-green-700 text-white;
+}
+
+.btn-warning {
+  @apply bg-yellow-600 hover:bg-yellow-700 text-white;
+}
+
+.btn-info {
+  @apply bg-blue-600 hover:bg-blue-700 text-white;
+}
+
+/* Utility Classes */
+.text-currency {
+  @apply font-mono font-medium;
+}
+
+.text-invoice-id {
+  @apply font-mono text-sm;
+}
+
+.badge-small {
+  @apply px-2 py-1 text-xs font-medium rounded-full;
+}
+
+.badge-large {
+  @apply px-3 py-2 text-sm font-medium rounded-full;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(20px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes slideDown {
+  from { 
+    opacity: 0; 
+    transform: translateY(-20px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.animate-slide-down {
+  animation: slideDown 0.3s ease-out;
+}
+
+/* Focus States */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+}
+
+/* Hover Effects */
+.hover-lift {
+  @apply transition-transform duration-200 hover:-translate-y-1;
+}
+
+.hover-shadow {
+  @apply transition-shadow duration-200 hover:shadow-lg;
+}

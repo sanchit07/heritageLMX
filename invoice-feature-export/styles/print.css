@@ -1,0 +1,439 @@
+/* Print Styles for Invoice PDF Export */
+
+@media print {
+  /* Hide non-printable elements */
+  .no-print,
+  .btn,
+  .button,
+  .sidebar,
+  .navigation,
+  .toolbar,
+  .filter-panel,
+  .action-buttons {
+    display: none !important;
+  }
+
+  /* Reset page styles */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-family: 'Arial', 'Helvetica', sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.4 !important;
+    color: #000 !important;
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Page setup */
+  @page {
+    size: A4;
+    margin: 1in;
+    @top-left {
+      content: "Invoice";
+    }
+    @top-right {
+      content: counter(page) " / " counter(pages);
+    }
+  }
+
+  /* Invoice container */
+  .invoice-preview {
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* Invoice header */
+  .invoice-header {
+    border-bottom: 2px solid #000 !important;
+    padding-bottom: 20pt !important;
+    margin-bottom: 20pt !important;
+  }
+
+  .invoice-logo {
+    font-size: 24pt !important;
+    font-weight: bold !important;
+    color: #dc2626 !important;
+    margin-bottom: 10pt !important;
+  }
+
+  .invoice-number {
+    font-size: 18pt !important;
+    font-weight: bold !important;
+    color: #000 !important;
+  }
+
+  /* Invoice details section */
+  .invoice-details {
+    display: table !important;
+    width: 100% !important;
+    margin-bottom: 30pt !important;
+  }
+
+  .invoice-details-left,
+  .invoice-details-right {
+    display: table-cell !important;
+    width: 50% !important;
+    vertical-align: top !important;
+    padding-right: 20pt !important;
+  }
+
+  .invoice-details-right {
+    padding-right: 0 !important;
+    padding-left: 20pt !important;
+  }
+
+  .detail-section {
+    margin-bottom: 20pt !important;
+  }
+
+  .detail-label {
+    font-weight: bold !important;
+    font-size: 11pt !important;
+    color: #666 !important;
+    margin-bottom: 5pt !important;
+  }
+
+  .detail-value {
+    font-size: 12pt !important;
+    color: #000 !important;
+    margin-bottom: 3pt !important;
+  }
+
+  /* Invoice items table */
+  .invoice-items-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-bottom: 30pt !important;
+    page-break-inside: auto !important;
+  }
+
+  .invoice-items-table thead {
+    display: table-header-group !important;
+  }
+
+  .invoice-items-table tbody {
+    display: table-row-group !important;
+  }
+
+  .invoice-items-table th {
+    background-color: #f5f5f5 !important;
+    border: 1px solid #000 !important;
+    padding: 8pt 6pt !important;
+    font-weight: bold !important;
+    font-size: 10pt !important;
+    text-align: left !important;
+  }
+
+  .invoice-items-table td {
+    border: 1px solid #ccc !important;
+    padding: 6pt !important;
+    font-size: 10pt !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-items-table tr {
+    page-break-inside: avoid !important;
+  }
+
+  /* Amount columns alignment */
+  .amount-column {
+    text-align: right !important;
+    font-family: 'Courier New', monospace !important;
+  }
+
+  /* Invoice totals section */
+  .invoice-totals {
+    width: 100% !important;
+    border-top: 2px solid #000 !important;
+    padding-top: 15pt !important;
+    margin-top: 20pt !important;
+  }
+
+  .totals-section {
+    float: right !important;
+    width: 300pt !important;
+    clear: both !important;
+  }
+
+  .total-line {
+    display: table !important;
+    width: 100% !important;
+    margin-bottom: 5pt !important;
+  }
+
+  .total-label {
+    display: table-cell !important;
+    text-align: left !important;
+    font-size: 11pt !important;
+    padding-right: 20pt !important;
+  }
+
+  .total-value {
+    display: table-cell !important;
+    text-align: right !important;
+    font-size: 11pt !important;
+    font-family: 'Courier New', monospace !important;
+  }
+
+  .grand-total {
+    border-top: 1px solid #000 !important;
+    padding-top: 8pt !important;
+    margin-top: 8pt !important;
+    font-weight: bold !important;
+    font-size: 13pt !important;
+  }
+
+  .grand-total .total-label,
+  .grand-total .total-value {
+    font-weight: bold !important;
+    font-size: 13pt !important;
+  }
+
+  /* Payment terms and notes */
+  .payment-terms {
+    margin-top: 30pt !important;
+    page-break-inside: avoid !important;
+  }
+
+  .payment-terms-title {
+    font-weight: bold !important;
+    font-size: 12pt !important;
+    margin-bottom: 10pt !important;
+    color: #000 !important;
+  }
+
+  .payment-terms-content {
+    font-size: 10pt !important;
+    line-height: 1.5 !important;
+    color: #333 !important;
+  }
+
+  /* Footer */
+  .invoice-footer {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 50pt !important;
+    border-top: 1px solid #ccc !important;
+    padding-top: 10pt !important;
+    text-align: center !important;
+    font-size: 9pt !important;
+    color: #666 !important;
+  }
+
+  /* Status badge for print */
+  .status-badge {
+    display: inline-block !important;
+    padding: 3pt 8pt !important;
+    border: 1px solid #000 !important;
+    border-radius: 0 !important;
+    font-size: 9pt !important;
+    font-weight: bold !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Page breaks */
+  .page-break {
+    page-break-after: always !important;
+  }
+
+  .page-break-before {
+    page-break-before: always !important;
+  }
+
+  .no-page-break {
+    page-break-inside: avoid !important;
+  }
+
+  /* Split invoice specific styles */
+  .split-invoice-summary {
+    margin-top: 30pt !important;
+    page-break-inside: avoid !important;
+  }
+
+  .split-invoice-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 15pt !important;
+  }
+
+  .split-invoice-table th,
+  .split-invoice-table td {
+    border: 1px solid #ccc !important;
+    padding: 6pt !important;
+    font-size: 10pt !important;
+  }
+
+  .split-invoice-table th {
+    background-color: #f5f5f5 !important;
+    font-weight: bold !important;
+  }
+
+  /* Hide interactive elements */
+  input[type="checkbox"],
+  input[type="radio"],
+  select,
+  textarea,
+  button,
+  .dropdown,
+  .modal,
+  .tooltip,
+  .popover {
+    display: none !important;
+  }
+
+  /* Ensure text is readable */
+  .text-white,
+  .text-light {
+    color: #000 !important;
+  }
+
+  .bg-dark,
+  .bg-primary,
+  .bg-secondary {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Company branding */
+  .company-logo {
+    max-height: 60pt !important;
+    width: auto !important;
+  }
+
+  .company-info {
+    font-size: 10pt !important;
+    line-height: 1.3 !important;
+    color: #666 !important;
+  }
+
+  /* Currency formatting */
+  .currency {
+    font-family: 'Courier New', monospace !important;
+    font-weight: normal !important;
+  }
+
+  /* Emphasis styles for print */
+  .print-emphasis {
+    font-weight: bold !important;
+    color: #000 !important;
+  }
+
+  .print-muted {
+    color: #666 !important;
+  }
+
+  .print-small {
+    font-size: 9pt !important;
+  }
+
+  /* Custom fee breakdown */
+  .fee-breakdown {
+    margin-top: 20pt !important;
+    page-break-inside: avoid !important;
+  }
+
+  .fee-breakdown-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10pt !important;
+  }
+
+  .fee-breakdown-table td {
+    border-bottom: 1px solid #eee !important;
+    padding: 4pt 0 !important;
+  }
+
+  /* Watermark for draft invoices */
+  .draft-watermark {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
+    font-size: 72pt !important;
+    color: rgba(220, 38, 38, 0.1) !important;
+    font-weight: bold !important;
+    z-index: -1 !important;
+    pointer-events: none !important;
+  }
+
+  /* QR code for digital payments */
+  .payment-qr {
+    float: right !important;
+    margin: 20pt 0 !important;
+  }
+
+  .payment-qr img {
+    max-width: 80pt !important;
+    height: auto !important;
+  }
+}
+
+/* High contrast mode support */
+@media print and (prefers-contrast: high) {
+  * {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  
+  .invoice-items-table th {
+    background: #000 !important;
+    color: #fff !important;
+  }
+  
+  .invoice-items-table td {
+    border-color: #000 !important;
+  }
+}
+
+/* Print-specific utility classes */
+@media print {
+  .print-only {
+    display: block !important;
+  }
+  
+  .screen-only {
+    display: none !important;
+  }
+  
+  .print-text-small {
+    font-size: 9pt !important;
+  }
+  
+  .print-text-large {
+    font-size: 14pt !important;
+  }
+  
+  .print-bold {
+    font-weight: bold !important;
+  }
+  
+  .print-center {
+    text-align: center !important;
+  }
+  
+  .print-right {
+    text-align: right !important;
+  }
+  
+  .print-margin-top {
+    margin-top: 20pt !important;
+  }
+  
+  .print-margin-bottom {
+    margin-bottom: 20pt !important;
+  }
+}
