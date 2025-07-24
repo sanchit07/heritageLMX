@@ -151,6 +151,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Publisher dashboard routes
+  const publisherRouter = await import("./routes/publisher");
+  app.use("/api/publisher", publisherRouter.default);
+
   const httpServer = createServer(app);
   // Proof of Play Management API Endpoints
   

@@ -25,6 +25,7 @@ import CreateInvoicePage from "@/pages/create-invoice";
 import InvoiceSummaryPage from "@/pages/invoice-summary";
 import FinalInvoicePage from "@/pages/final-invoice";
 import PlaceholderPage from "@/pages/placeholder";
+import PublisherDashboard from "@/pages/publisher-dashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -61,6 +62,7 @@ function Router() {
       <Route path="/configure/selling-term" component={SellingTermsPage} />
       <Route path="/configure/:section" component={() => <PlaceholderPage title="Configuration" />} />
       <Route path="/configuration" component={() => <PlaceholderPage title="Configuration" />} />
+      <Route path="/publisher" component={PublisherDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
