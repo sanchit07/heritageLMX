@@ -57,6 +57,8 @@ interface CampaignData {
   subCategory: string;
   targetAudience: string[];
   isRoadblock: boolean;
+  roadblockDurationMinutes: number;
+  roadblockMaxDuration: number;
 }
 
 interface SelectedSite {
@@ -80,6 +82,9 @@ interface SiteSchedule {
   totalSpots: number;
   isRoadblock?: boolean;
   roadblockGroupId?: string;
+  roadblockDurationMinutes?: number; // Duration for this roadblock schedule
+  roadblockStartTime?: string; // HH:MM format
+  roadblockEndTime?: string; // HH:MM format
 }
 
 export default function PlanCampaignPage() {
@@ -112,7 +117,9 @@ export default function PlanCampaignPage() {
     category: "Food & Drink",
     subCategory: "Italian Cuisine",
     targetAudience: [],
-    isRoadblock: false
+    isRoadblock: false,
+    roadblockDurationMinutes: 60, // Default 1 hour
+    roadblockMaxDuration: 480 // 8 hours max
   });
 
   // Mock existing bookings data for SOV conflict detection
@@ -750,9 +757,71 @@ export default function PlanCampaignPage() {
                           />
                         </div>
                         {campaignData.isRoadblock && (
-                          <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded">
-                            <div className="text-sm text-blue-700">
-                              🚧 Roadblock mode enabled. You'll be able to group inventories for synchronized scheduling in the next steps.
+                          <div className="mt-4 space-y-4">
+                            <div className="p-3 bg-blue-50 border border-blue-200 rounded">
+                              <div className="text-sm text-blue-700">
+                                🚧 Roadblock mode enabled. Configure duration constraints below.
+                              </div>
+                            </div>
+                            
+                            {/* Duration Configuration */}
+                            <div className="space-y-3">
+                              <Label className="text-sm font-medium">Roadblock Duration per Day</Label>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <Label className="text-xs text-gray-600">Duration (1 min - 8 hours)</Label>
+                                  <div className="flex items-center space-x-2 mt-1">
+                                    <Input
+                                      type="number"
+                                      min="1"
+                                      max="480"
+                                      value={campaignData.roadblockDurationMinutes}
+                                      onChange={(e) => {
+                                        const minutes = Math.max(1, Math.min(480, parseInt(e.target.value) || 1));
+                                        updateCampaignField("roadblockDurationMinutes", minutes);
+                                      }}
+                                      className="text-center"
+                                    />
+                                    <span className="text-sm text-gray-500">minutes</span>
+                                  </div>
+                                </div>
+                                <div>
+                                  <Label className="text-xs text-gray-600">Display Format</Label>
+                                  <div className="mt-1 p-2 bg-gray-50 rounded text-center text-sm font-medium">
+                                    {Math.floor(campaignData.roadblockDurationMinutes / 60) > 0 
+                                      ? `${Math.floor(campaignData.roadblockDurationMinutes / 60)}h ${campaignData.roadblockDurationMinutes % 60}m`
+                                      : `${campaignData.roadblockDurationMinutes}m`
+                                    }
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              {/* Quick Duration Presets */}
+                              <div>
+                                <Label className="text-xs text-gray-600">Quick Presets</Label>
+                                <div className="flex flex-wrap gap-2 mt-1">
+                                  {[15, 30, 60, 120, 240, 480].map((preset) => (
+                                    <button
+                                      key={preset}
+                                      onClick={() => updateCampaignField("roadblockDurationMinutes", preset)}
+                                      className={`px-2 py-1 text-xs rounded border ${
+                                        campaignData.roadblockDurationMinutes === preset
+                                          ? "bg-blue-500 text-white border-blue-500"
+                                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                                      }`}
+                                    >
+                                      {preset >= 60 ? `${preset / 60}h` : `${preset}m`}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                              
+                              {/* Duration Warning */}
+                              {campaignData.roadblockDurationMinutes > 240 && (
+                                <div className="p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-700">
+                                  ⚠️ Long duration roadblocks may impact inventory availability and pricing
+                                </div>
+                              )}
                             </div>
                           </div>
                         )}
@@ -1391,8 +1460,23 @@ export default function PlanCampaignPage() {
                                       Play days: {schedule.playDays.join(', ')}
                                     </div>
                                     {schedule.isRoadblock && (
-                                      <div className="text-xs text-blue-600 font-medium mt-1">
-                                        🚧 Roadblock - Group {schedule.roadblockGroupId}
+                                      <div className="flex items-center gap-2 mt-1">
+                                        <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200">
+                                          🚧 Roadblock - Group {schedule.roadblockGroupId}
+                                        </Badge>
+                                        {schedule.roadblockDurationMinutes && (
+                                          <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+                                            {Math.floor(schedule.roadblockDurationMinutes / 60) > 0 
+                                              ? `${Math.floor(schedule.roadblockDurationMinutes / 60)}h ${schedule.roadblockDurationMinutes % 60}m`
+                                              : `${schedule.roadblockDurationMinutes}m`
+                                            }
+                                          </Badge>
+                                        )}
+                                        {schedule.roadblockStartTime && schedule.roadblockEndTime && (
+                                          <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                                            {schedule.roadblockStartTime} - {schedule.roadblockEndTime}
+                                          </Badge>
+                                        )}
                                       </div>
                                     )}
                                     {/* Enhanced Schedule visualization */}
@@ -1650,6 +1734,8 @@ export default function PlanCampaignPage() {
           campaignStartDate={campaignData.startDate}
           campaignEndDate={campaignData.endDate}
           roadblockModeEnabled={roadblockModeEnabled}
+          roadblockDurationMinutes={campaignData.roadblockDurationMinutes}
+          roadblockMaxDuration={campaignData.roadblockMaxDuration}
           existingRoadblockGroups={getRoadblockGroups()}
           onSOVConflictDetected={(conflictData) => {
             setSovConflictData(conflictData);

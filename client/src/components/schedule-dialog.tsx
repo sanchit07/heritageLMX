@@ -6,8 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon, Clock } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Calendar as CalendarIcon, Clock, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
+import { formatDuration, calculateDurationMinutes, validateRoadblockDuration } from "@/utils/roadblock-duration";
 
 interface ScheduleDialogProps {
   open: boolean;
@@ -19,6 +22,8 @@ interface ScheduleDialogProps {
   campaignStartDate?: string;
   campaignEndDate?: string;
   roadblockModeEnabled?: boolean;
+  roadblockDurationMinutes?: number;
+  roadblockMaxDuration?: number;
   existingRoadblockGroups?: Array<{id: string, sites: any[], timeSlots: string[]}>;
   onSOVConflictDetected?: (conflictData: any) => void;
 }
@@ -31,6 +36,9 @@ interface ScheduleData {
   timeSlots: { start: string; end: string }[];
   isRoadblock?: boolean;
   roadblockGroupId?: string;
+  roadblockDurationMinutes?: number;
+  roadblockStartTime?: string;
+  roadblockEndTime?: string;
 }
 
 const DAYS_OF_WEEK = [
@@ -50,7 +58,21 @@ const TIME_SLOTS = [
   '00:00', '01:00'
 ];
 
-export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, existingSchedule, campaignStartDate, campaignEndDate, roadblockModeEnabled = false, existingRoadblockGroups = [], onSOVConflictDetected }: ScheduleDialogProps) {
+export function ScheduleDialog({ 
+  open, 
+  onOpenChange, 
+  siteName, 
+  siteId, 
+  onSave, 
+  existingSchedule, 
+  campaignStartDate, 
+  campaignEndDate, 
+  roadblockModeEnabled = false, 
+  roadblockDurationMinutes = 60,
+  roadblockMaxDuration = 480,
+  existingRoadblockGroups = [], 
+  onSOVConflictDetected 
+}: ScheduleDialogProps) {
   const [startDate, setStartDate] = useState<Date>(new Date(campaignStartDate || '2025-06-10'));
   const [endDate, setEndDate] = useState<Date>(new Date(campaignEndDate || '2025-07-17'));
   const [selectedDays, setSelectedDays] = useState<string[]>(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
@@ -60,6 +82,9 @@ export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, e
   const [selectedRoadblockGroup, setSelectedRoadblockGroup] = useState<string>('');
   const [requestedSOV, setRequestedSOV] = useState<number>(20);
   const [showConflictDetected, setShowConflictDetected] = useState(false);
+  const [roadblockDuration, setRoadblockDuration] = useState<number>(roadblockDurationMinutes);
+  const [roadblockStartTime, setRoadblockStartTime] = useState<string>('09:00');
+  const [roadblockEndTime, setRoadblockEndTime] = useState<string>('10:00');
 
   // Initialize with existing schedule data if editing
   useEffect(() => {
@@ -163,7 +188,10 @@ export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, e
       scheduleType,
       timeSlots: selectedTimeSlots.map(slot => ({ start: slot, end: slot })),
       isRoadblock: roadblockModeEnabled && isRoadblock,
-      roadblockGroupId: roadblockModeEnabled && isRoadblock ? selectedRoadblockGroup || `RB-${Date.now()}` : undefined
+      roadblockGroupId: roadblockModeEnabled && isRoadblock ? selectedRoadblockGroup || `RB-${Date.now()}` : undefined,
+      roadblockDurationMinutes: roadblockModeEnabled && isRoadblock ? roadblockDuration : undefined,
+      roadblockStartTime: roadblockModeEnabled && isRoadblock ? roadblockStartTime : undefined,
+      roadblockEndTime: roadblockModeEnabled && isRoadblock ? roadblockEndTime : undefined
     };
     onSave(scheduleData);
     onOpenChange(false);
@@ -384,9 +412,134 @@ export function ScheduleDialog({ open, onOpenChange, siteName, siteId, onSave, e
                       </div>
                     </div>
                     
+                    {/* Roadblock Duration Controls */}
+                    <div className="space-y-3">
+                      <Label className="text-sm font-medium">Roadblock Duration per Day</Label>
+                      
+                      {/* Duration Input */}
+                      <div className="grid grid-cols-3 gap-3">
+                        <div>
+                          <Label className="text-xs text-gray-600">Start Time</Label>
+                          <Input
+                            type="time"
+                            value={roadblockStartTime}
+                            onChange={(e) => {
+                              setRoadblockStartTime(e.target.value);
+                              const duration = calculateDurationMinutes(e.target.value, roadblockEndTime);
+                              setRoadblockDuration(duration);
+                            }}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-gray-600">End Time</Label>
+                          <Input
+                            type="time"
+                            value={roadblockEndTime}
+                            onChange={(e) => {
+                              setRoadblockEndTime(e.target.value);
+                              const duration = calculateDurationMinutes(roadblockStartTime, e.target.value);
+                              setRoadblockDuration(duration);
+                            }}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-gray-600">Duration</Label>
+                          <div className="p-2 bg-gray-50 rounded text-center text-sm font-medium">
+                            {formatDuration(roadblockDuration)}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Duration Slider */}
+                      <div className="space-y-2">
+                        <Label className="text-xs text-gray-600">Quick Duration (1 min - 8 hours)</Label>
+                        <Slider
+                          value={[roadblockDuration]}
+                          onValueChange={(value) => {
+                            const minutes = value[0];
+                            setRoadblockDuration(minutes);
+                            // Update start/end times based on duration
+                            const startMinutes = 9 * 60; // 09:00
+                            const endMinutes = startMinutes + minutes;
+                            setRoadblockStartTime('09:00');
+                            setRoadblockEndTime(`${Math.floor(endMinutes / 60).toString().padStart(2, '0')}:${(endMinutes % 60).toString().padStart(2, '0')}`);
+                          }}
+                          max={roadblockMaxDuration}
+                          min={1}
+                          step={15}
+                          className="w-full"
+                        />
+                        <div className="flex justify-between text-xs text-gray-500">
+                          <span>1 min</span>
+                          <span>{formatDuration(roadblockMaxDuration)}</span>
+                        </div>
+                      </div>
+
+                      {/* Duration Validation */}
+                      {(() => {
+                        const validation = validateRoadblockDuration(roadblockDuration, 0, roadblockMaxDuration);
+                        if (!validation.isValid && validation.error) {
+                          return (
+                            <Alert variant="destructive">
+                              <AlertTriangle className="h-4 w-4" />
+                              <AlertDescription className="text-sm">
+                                {validation.error}
+                              </AlertDescription>
+                            </Alert>
+                          );
+                        }
+                        if (validation.warning) {
+                          return (
+                            <Alert>
+                              <AlertTriangle className="h-4 w-4" />
+                              <AlertDescription className="text-sm">
+                                {validation.warning}
+                              </AlertDescription>
+                            </Alert>
+                          );
+                        }
+                        return null;
+                      })()}
+
+                      {/* Quick Presets */}
+                      <div>
+                        <Label className="text-xs text-gray-600">Quick Presets</Label>
+                        <div className="flex flex-wrap gap-2 mt-1">
+                          {[15, 30, 60, 120, 240, 480].map((preset) => {
+                            const isValid = preset <= roadblockMaxDuration;
+                            return (
+                              <button
+                                key={preset}
+                                onClick={() => {
+                                  if (isValid) {
+                                    setRoadblockDuration(preset);
+                                    setRoadblockStartTime('09:00');
+                                    const endMinutes = 9 * 60 + preset;
+                                    setRoadblockEndTime(`${Math.floor(endMinutes / 60).toString().padStart(2, '0')}:${(endMinutes % 60).toString().padStart(2, '0')}`);
+                                  }
+                                }}
+                                disabled={!isValid}
+                                className={`px-2 py-1 text-xs rounded border ${
+                                  roadblockDuration === preset
+                                    ? "bg-blue-500 text-white border-blue-500"
+                                    : isValid
+                                    ? "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                                    : "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                                }`}
+                              >
+                                {formatDuration(preset)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
                     <div className="bg-blue-50 border border-blue-200 rounded p-3">
                       <div className="text-xs text-blue-700">
-                        💡 Roadblock schedules will play simultaneously across all selected sites at the same time slots.
+                        🚧 Roadblock schedules will play simultaneously across all selected sites for {formatDuration(roadblockDuration)} per day.
                       </div>
                     </div>
                   </div>

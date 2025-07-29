@@ -286,6 +286,17 @@ The build process creates optimized bundles for both client and server code, wit
   - Created detailed integration guide with dependencies, configuration, and setup instructions
   - Package includes split invoice functionality, status management, custom fees, change history
   - Export validated as production-ready with comprehensive documentation and manifest
+- January 29, 2025. Implemented Time-Based Roadblock Duration Constraints:
+  - Enhanced roadblock functionality with minimum 1 minute to maximum 8 hours per day duration constraints
+  - Built comprehensive RoadblockDurationPicker component with real-time validation and visual feedback
+  - Added roadblock duration controls to campaign creation with quick preset buttons (15m, 30m, 1h, 2h, 4h, 8h)
+  - Enhanced ScheduleDialog with time picker inputs, duration slider, and constraint validation
+  - Created roadblock-duration utility functions for time calculations, validation, and formatting
+  - Updated database schema with roadblockDurationMinutes and roadblockMaxDuration fields
+  - Added visual duration indicators in schedule cards showing duration badges and time ranges
+  - Implemented real-time duration calculation with start/end time inputs and slider controls
+  - Enhanced schedule visualization with roadblock group, duration, and time range badges
+  - Added comprehensive validation alerts for duration limits and usage warnings
 
 ## User Preferences
 

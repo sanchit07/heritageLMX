@@ -23,6 +23,8 @@ export const campaigns = pgTable("campaigns", {
   status: text("status").notNull().default("active"),
   budget: integer("budget").default(0),
   isRoadblock: boolean("is_roadblock").default(false),
+  roadblockDurationMinutes: integer("roadblock_duration_minutes").default(60), // Total duration per day in minutes (1 hour default)
+  roadblockMaxDuration: integer("roadblock_max_duration").default(480), // 8 hours = 480 minutes
 });
 
 export const billboards = pgTable("billboards", {
